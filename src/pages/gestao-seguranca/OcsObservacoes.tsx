@@ -217,6 +217,8 @@ export default function OcsObservacoes() {
     const evidenciaAnterior = targetId
       ? observacoes.find((o) => o.id === targetId)?.evidencia_foto_path || null
       : null
+    // Colunas novas (nao_conformidade) podem não constar nos tipos gerados —
+    // payload tipado como Record<string, any> e cast `as any` no insert/update.
     const payload: Record<string, any> = {
       observador: campos.observador || profile?.id || null,
       data_observacao: campos.data_observacao,
@@ -230,7 +232,10 @@ export default function OcsObservacoes() {
     }
     let novoId = targetId
     if (targetId) {
-      const { error } = await supabase.from('ocs_observacoes').update(payload).eq('id', targetId)
+      const { error } = await supabase
+        .from('ocs_observacoes')
+        .update(payload as any)
+        .eq('id', targetId)
       if (error) throw error
     } else {
       if (!scopedClientId) throw new Error('Selecione uma empresa no topo antes de criar a OCS.')
@@ -243,7 +248,8 @@ export default function OcsObservacoes() {
           // Placeholder obrigatório (coluna NOT NULL): o trigger set_ocs_number
           // substitui qualquer valor <= 0 pelo sequencial real do cliente.
           number: 0,
-        })
+          // evidencia_foto_path é gravado após o upload, fora deste insert.
+        } as any)
         .select('id')
         .single()
       if (error) throw error
@@ -258,7 +264,8 @@ export default function OcsObservacoes() {
         const path = await uploadEvidencia(novoId, campos.fotoFile)
         const { error: fotoError } = await supabase
           .from('ocs_observacoes')
-          .update({ evidencia_foto_path: path })
+          // Coluna nova ainda não presente nos tipos gerados — cast seguro.
+          .update({ evidencia_foto_path: path } as any)
           .eq('id', novoId)
         if (fotoError) throw fotoError
       } else if (evidenciaAnterior && !campos.fotoMantida) {
@@ -266,7 +273,7 @@ export default function OcsObservacoes() {
         await removerEvidencia(evidenciaAnterior)
         const { error: fotoError } = await supabase
           .from('ocs_observacoes')
-          .update({ evidencia_foto_path: null })
+          .update({ evidencia_foto_path: null } as any)
           .eq('id', novoId)
         if (fotoError) throw fotoError
       }

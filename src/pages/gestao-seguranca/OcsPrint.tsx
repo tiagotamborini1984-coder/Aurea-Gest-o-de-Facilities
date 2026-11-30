@@ -251,6 +251,77 @@ function CartaoOcs({
 }
 
 /**
+ * Bloco de NC + foto de evidência na PRÉ-VISUALIZAÇÃO do dialog de impressão
+ * (o cartão impresso do portal já traz os mesmos blocos via CartaoOcs).
+ */
+function CartaoExtras({
+  observacao,
+  usuarios,
+}: {
+  observacao: OcsObservacao
+  usuarios: Usuario[]
+}) {
+  const usuarioNome = (id: string | null) =>
+    id ? usuarios.find((u) => u.id === id)?.name || '—' : '—'
+  const [fotoUrl, setFotoUrl] = useState<string | null>(null)
+
+  // Foto de evidência na pré-visualização (URL assinada do bucket privado)
+  useEffect(() => {
+    let cancelado = false
+    setFotoUrl(null)
+    if (observacao.evidencia_foto_path) {
+      criarUrlAssinada(observacao.evidencia_foto_path).then((url) => {
+        if (!cancelado) setFotoUrl(url)
+      })
+    }
+    return () => {
+      cancelado = true
+    }
+  }, [observacao.evidencia_foto_path])
+
+  return (
+    <>
+      {observacao.nao_conformidade && (
+        <div className="border border-black p-2 mb-3">
+          <p className="font-bold text-[12px]">NÃO CONFORMIDADE APONTADA</p>
+          <p className="text-[12px]">
+            Item: {observacao.nao_conformidade.item}
+            {observacao.nao_conformidade.categoria
+              ? ` · ${observacao.nao_conformidade.categoria}`
+              : ''}
+          </p>
+          <p className="text-[12px]">
+            Responsável pela resolução:{' '}
+            {usuarioNome(observacao.nao_conformidade.responsavel_id || null)}
+            {observacao.nao_conformidade.prazo
+              ? ` · SLA/prazo: ${format(
+                  new Date(`${observacao.nao_conformidade.prazo}T12:00:00`),
+                  'dd/MM/yyyy',
+                )}`
+              : ''}
+          </p>
+          {observacao.nao_conformidade.observacao && (
+            <p className="text-[11px] text-gray-700">
+              Obs.: {observacao.nao_conformidade.observacao}
+            </p>
+          )}
+        </div>
+      )}
+      {fotoUrl && (
+        <div className="mb-3">
+          <p className="font-bold text-[12px] mb-1">FOTO DE EVIDÊNCIA</p>
+          <img
+            src={fotoUrl}
+            alt="Foto de evidência da observação"
+            className="max-h-56 border border-black"
+          />
+        </div>
+      )}
+    </>
+  )
+}
+
+/**
  * Dialog de impressão do Cartão de Observação completo.
  * O cartão impresso é renderizado num portal (irmão de #root) e fica oculto na
  * tela; na impressão (body.ocs-printing) o main.css esconde o app e o dialog e
