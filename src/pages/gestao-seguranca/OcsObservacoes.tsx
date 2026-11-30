@@ -29,6 +29,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Plus, Eye, ClipboardList, Loader2, Printer } from 'lucide-react'
 import { format } from 'date-fns'
 import { OcsFormDialog } from './OcsFormDialog'
+import type { OcsNaoConformidade } from './OcsFormDialog'
 import { OcsDetailDialog } from './OcsDetailDialog'
 import OcsDashboard from './OcsDashboard'
 import { OcsPrintDialog } from './OcsPrint'
@@ -50,6 +51,9 @@ export type OcsObservacao = {
   atividade: string | null
   respostas: ChecklistAnswer[]
   status: string
+  evidencia_foto_path?: string | null
+  nao_conformidade?: OcsNaoConformidade | null
+  nc_task_id?: string | null
 }
 
 const STATUS_VARIANT: Record<string, string> = {
@@ -94,6 +98,7 @@ export default function OcsObservacoes() {
   const [acaoResponsavel, setAcaoResponsavel] = useState('')
   const [acaoPrazo, setAcaoPrazo] = useState('')
   const [acaoSaving, setAcaoSaving] = useState(false)
+  const [ncTaskGerando, setNcTaskGerando] = useState(false)
 
   const scopedClientId =
     profile?.role === 'Master'
@@ -209,7 +214,10 @@ export default function OcsObservacoes() {
   }
 
   async function salvarRespostas(respostas: ChecklistAnswer[], campos: any, targetId?: string) {
-    const payload = {
+    const evidenciaAnterior = targetId
+      ? observacoes.find((o) => o.id === targetId)?.evidencia_foto_path || null
+      : null
+    const payload: Record<string, any> = {
       observador: campos.observador || profile?.id || null,
       data_observacao: campos.data_observacao,
       turno: campos.turno || null,
@@ -218,23 +226,105 @@ export default function OcsObservacoes() {
       observado_name: campos.observado_name || null,
       respostas,
       status: campos.status || 'Em elaboração',
+      nao_conformidade: campos.nao_conformidade || null,
     }
+    let novoId = targetId
     if (targetId) {
       const { error } = await supabase.from('ocs_observacoes').update(payload).eq('id', targetId)
       if (error) throw error
     } else {
       if (!scopedClientId) throw new Error('Selecione uma empresa no topo antes de criar a OCS.')
-      const { error } = await supabase.from('ocs_observacoes').insert({
-        ...payload,
-        client_id: scopedClientId,
-        plant_id: campos.plant_id || null,
-        // Placeholder obrigatório (coluna NOT NULL): o trigger set_ocs_number
-        // substitui qualquer valor <= 0 pelo sequencial real do cliente.
-        number: 0,
-      })
+      const { data, error } = await supabase
+        .from('ocs_observacoes')
+        .insert({
+          ...payload,
+          client_id: scopedClientId,
+          plant_id: campos.plant_id || null,
+          // Placeholder obrigatório (coluna NOT NULL): o trigger set_ocs_number
+          // substitui qualquer valor <= 0 pelo sequencial real do cliente.
+          number: 0,
+        })
+        .select('id')
+        .single()
       if (error) throw error
+      novoId = data.id
+    }
+
+    // Foto de evidência: upload APÓS a observação existir (pasta = ocs_id).
+    // Ao remover no formulário, o objeto antigo sai do bucket.
+    if (novoId) {
+      if (campos.fotoFile) {
+        const { uploadEvidencia } = await import('@/lib/ocs-attachment')
+        const path = await uploadEvidencia(novoId, campos.fotoFile)
+        const { error: fotoError } = await supabase
+          .from('ocs_observacoes')
+          .update({ evidencia_foto_path: path })
+          .eq('id', novoId)
+        if (fotoError) throw fotoError
+      } else if (evidenciaAnterior && !campos.fotoMantida) {
+        const { removerEvidencia } = await import('@/lib/ocs-attachment')
+        await removerEvidencia(evidenciaAnterior)
+        const { error: fotoError } = await supabase
+          .from('ocs_observacoes')
+          .update({ evidencia_foto_path: null })
+          .eq('id', novoId)
+        if (fotoError) throw fotoError
+      }
     }
     await carregar()
+  }
+
+  /** Gera a Tarefa de Não Conformidade a partir da NC apontada na OCS. */
+  async function gerarTarefaNc(o: OcsObservacao) {
+    const nc = o.nao_conformidade
+    if (!nc?.responsavel_id) {
+      toast({
+        title: 'Não conformidade sem responsável',
+        description:
+          'Edite a observação e aponte o responsável pela resolução antes de abrir a tarefa.',
+        variant: 'destructive',
+      })
+      return
+    }
+    if (!o.client_id) {
+      toast({
+        title: 'Empresa não identificada',
+        description: 'Não foi possível determinar a empresa da OCS para gerar a tarefa.',
+        variant: 'destructive',
+      })
+      return
+    }
+    setNcTaskGerando(true)
+    try {
+      const { gerarTarefaNaoConformidade } = await import('./ocs-actions')
+      await gerarTarefaNaoConformidade({
+        ocs_id: o.id,
+        client_id: o.client_id,
+        plant_id: o.plant_id,
+        number_label: o.number_label || `#${o.number}`,
+        item: nc.item,
+        categoria: nc.categoria,
+        descricao: nc.observacao,
+        responsavel_id: nc.responsavel_id,
+        prazo: nc.prazo,
+        requester_id: profile?.id || nc.responsavel_id,
+      })
+      toast({
+        title: 'Tarefa de não conformidade gerada!',
+        description:
+          'A tarefa foi aberta no Gestão de Tarefas com o responsável e o SLA apontados. O solicitante pode Aprovar/Reprovar na tela da tarefa.',
+        className: 'bg-green-50 text-green-900 border-green-200',
+      })
+      await carregar()
+    } catch (err: any) {
+      toast({
+        title: 'Erro ao gerar a tarefa de não conformidade',
+        description: err.message,
+        variant: 'destructive',
+      })
+    } finally {
+      setNcTaskGerando(false)
+    }
   }
 
   async function criarAcao() {
@@ -433,6 +523,8 @@ export default function OcsObservacoes() {
         }}
         onNovaAcao={(o) => setAcaoDialogFor(o)}
         onPrint={(o) => setPrintObs(o)}
+        onGerarTarefaNC={gerarTarefaNc}
+        ncTaskGerando={ncTaskGerando}
       />
 
       {/* Dialog de impressão do Cartão de Observação completo */}

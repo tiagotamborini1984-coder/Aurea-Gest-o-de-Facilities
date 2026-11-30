@@ -9,9 +9,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Loader2, Pencil, Plus, Printer } from 'lucide-react'
+import { Loader2, Pencil, Plus, Printer, ShieldAlert } from 'lucide-react'
 import { format } from 'date-fns'
 import { cn } from '@/lib/utils'
+import { criarUrlAssinada } from '@/lib/ocs-attachment'
 import { statusOcsVariant } from './OcsObservacoes'
 import type { OcsObservacao } from './OcsObservacoes'
 import type { OcsAcao } from './ocs-actions'
@@ -26,6 +27,8 @@ type Props = {
   onEdit: (o: OcsObservacao) => void
   onNovaAcao: (o: OcsObservacao) => void
   onPrint?: (o: OcsObservacao) => void
+  onGerarTarefaNC?: (o: OcsObservacao) => void
+  ncTaskGerando?: boolean
 }
 
 export function OcsDetailDialog({
@@ -35,9 +38,12 @@ export function OcsDetailDialog({
   onEdit,
   onNovaAcao,
   onPrint,
+  onGerarTarefaNC,
+  ncTaskGerando = false,
 }: Props) {
   const [acoes, setAcoes] = useState<OcsAcao[]>([])
   const [loading, setLoading] = useState(false)
+  const [fotoUrl, setFotoUrl] = useState<string | null>(null)
 
   useEffect(() => {
     if (!observacao?.id) {
@@ -61,6 +67,20 @@ export function OcsDetailDialog({
       cancelado = true
     }
   }, [observacao?.id])
+
+  // Foto de evidência: URL assinada do bucket privado, aberta no detalhe
+  useEffect(() => {
+    let cancelado = false
+    setFotoUrl(null)
+    if (observacao?.evidencia_foto_path) {
+      criarUrlAssinada(observacao.evidencia_foto_path).then((url) => {
+        if (!cancelado) setFotoUrl(url)
+      })
+    }
+    return () => {
+      cancelado = true
+    }
+  }, [observacao?.evidencia_foto_path])
 
   const respostas = (observacao?.respostas || []) as ChecklistAnswer[]
   const naoConformes = respostas.filter((r) => r.resposta === 'Não Conforme')
@@ -160,6 +180,81 @@ export function OcsDetailDialog({
                 </ul>
               )}
             </div>
+
+            {/* Foto de evidência aberta (renderizada como imagem) */}
+            {observacao.evidencia_foto_path && (
+              <div className="border rounded-lg p-3 space-y-2">
+                <h4 className="text-sm font-semibold">Foto de evidência</h4>
+                {fotoUrl ? (
+                  <img
+                    src={fotoUrl}
+                    alt="Foto de evidência da observação"
+                    className="w-full max-h-72 rounded-lg border object-contain bg-muted"
+                  />
+                ) : (
+                  <div className="flex justify-center py-4">
+                    <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Não conformidade apontada: responsável, SLA e tarefa de NC */}
+            {observacao.nao_conformidade && (
+              <div className="border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 rounded-lg p-3 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-semibold text-red-700 dark:text-red-300">
+                      Não conformidade apontada
+                    </h4>
+                    <p className="text-xs text-foreground mt-0.5">
+                      {observacao.nao_conformidade.item}
+                      {observacao.nao_conformidade.categoria
+                        ? ` · ${observacao.nao_conformidade.categoria}`
+                        : ''}
+                    </p>
+                  </div>
+                  {observacao.nc_task_id ? (
+                    <Badge
+                      variant="outline"
+                      className="shrink-0 bg-green-100 text-green-800 border-green-200 dark:bg-green-500/15 dark:text-green-300"
+                    >
+                      Tarefa de NC gerada
+                    </Badge>
+                  ) : (
+                    onGerarTarefaNC && (
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        disabled={ncTaskGerando}
+                        onClick={() => onGerarTarefaNC(observacao)}
+                      >
+                        {ncTaskGerando ? (
+                          <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" />
+                        ) : (
+                          <ShieldAlert className="w-3.5 h-3.5 mr-1" />
+                        )}
+                        Abrir tarefa de NC
+                      </Button>
+                    )
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Responsável pela resolução: {userName(observacao.nao_conformidade.responsavel_id)}
+                  {observacao.nao_conformidade.prazo
+                    ? ` · SLA/prazo: ${format(
+                        new Date(`${observacao.nao_conformidade.prazo}T12:00:00`),
+                        'dd/MM/yyyy',
+                      )}`
+                    : ''}
+                </p>
+                {observacao.nao_conformidade.observacao && (
+                  <p className="text-xs text-muted-foreground">
+                    {observacao.nao_conformidade.observacao}
+                  </p>
+                )}
+              </div>
+            )}
 
             <div className="border rounded-lg p-3 space-y-2">
               <div className="flex items-center justify-between">

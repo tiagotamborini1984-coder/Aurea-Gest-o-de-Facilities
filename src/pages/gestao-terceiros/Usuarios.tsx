@@ -37,6 +37,7 @@ const ALL_MODULES = [
   'Dashboard Estratégico',
   'Organograma e Fluxos',
   'Gestão de Acidentes',
+  'Gestão de Segurança',
   'Gestão de Budget',
   'Gestão da Manutenção',
   'Gestão de Manutenção',
@@ -62,6 +63,16 @@ export const MAINTENANCE_MODULE_VARIATIONS = [
 export const isMaintenanceModule = (mod?: string | null): boolean => {
   if (!mod) return false
   return MAINTENANCE_MODULE_VARIATIONS.includes(mod)
+}
+
+// 'Gestão de Segurança' (nome novo) e 'Gestão de Acidentes' (nome antigo) são o
+// mesmo módulo: marcar um vale para o outro, e salvamos na variação que o
+// cliente usa para o AccessGuard reconhecer.
+export const SECURITY_MODULE_VARIATIONS = ['Gestão de Segurança', 'Gestão de Acidentes']
+
+export const isSecurityModule = (mod?: string | null): boolean => {
+  if (!mod) return false
+  return SECURITY_MODULE_VARIATIONS.includes(mod)
 }
 
 export default function Usuarios() {
@@ -348,6 +359,9 @@ export default function Usuarios() {
       if (isMaintenanceModule(mod)) {
         return accModules.some((m) => isMaintenanceModule(m))
       }
+      if (isSecurityModule(mod)) {
+        return accModules.some((m) => isSecurityModule(m))
+      }
       return accModules.includes(mod)
     }
 
@@ -376,6 +390,15 @@ export default function Usuarios() {
           const clientMaintenanceMod = availableModules.find((m) => isMaintenanceModule(m))
           const modToSave = clientMaintenanceMod || mod
           newModules.push(modToSave)
+        }
+      } else if (isSecurityModule(mod)) {
+        const currentlyHas = newModules.some((m) => isSecurityModule(m))
+        if (currentlyHas) {
+          newModules = newModules.filter((m) => !isSecurityModule(m))
+        } else {
+          // Persistir a variação exata do cliente (ou o nome novo como fallback)
+          const clientSecurityMod = availableModules.find((m) => isSecurityModule(m))
+          newModules.push(clientSecurityMod || mod)
         }
       } else {
         if (newModules.includes(mod)) {
@@ -512,35 +535,34 @@ export default function Usuarios() {
               .filter(
                 (m) =>
                   !(
-                    m === 'Gestão de Acidentes' &&
-                    availableModules.includes('Gestão de Segurança')
+                    m === 'Gestão de Acidentes' && availableModules.includes('Gestão de Segurança')
                   ),
               )
               .map((m) => (
-              <div key={m} className="flex items-center space-x-2">
-                <Checkbox
-                  id={`mod-${m}`}
-                  checked={isModuleSelected(m)}
-                  onCheckedChange={() => toggleModule(m)}
-                />
-                <Label
-                  htmlFor={`mod-${m}`}
-                  className="font-medium cursor-pointer text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  {isMaintenanceModule(m) ? `${m} (Gestão de Chamados)` : m}
-                </Label>
-              </div>
-            ))}
-          {availableModules.length === 0 && (
-            <span className="text-sm text-muted-foreground">
-              Nenhum módulo disponível no cliente.
-            </span>
-          )}
+                <div key={m} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`mod-${m}`}
+                    checked={isModuleSelected(m)}
+                    onCheckedChange={() => toggleModule(m)}
+                  />
+                  <Label
+                    htmlFor={`mod-${m}`}
+                    className="font-medium cursor-pointer text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    {isMaintenanceModule(m) ? `${m} (Gestão de Chamados)` : m}
+                  </Label>
+                </div>
+              ))}
+            {availableModules.length === 0 && (
+              <span className="text-sm text-muted-foreground">
+                Nenhum módulo disponível no cliente.
+              </span>
+            )}
+          </div>
         </div>
-      </div>
 
-      <div>
-        <h4 className="text-sm font-semibold text-brand-graphite mb-3">Menus Administrativos</h4>
+        <div>
+          <h4 className="text-sm font-semibold text-brand-graphite mb-3">Menus Administrativos</h4>
           <div className="grid grid-cols-1 gap-3 p-4 border border-gray-200 rounded-lg bg-gray-50/30">
             <div className="flex items-center space-x-2">
               <Checkbox

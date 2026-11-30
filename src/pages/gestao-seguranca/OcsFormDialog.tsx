@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useToast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -19,10 +20,11 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
-import { Loader2, Save } from 'lucide-react'
+import { Loader2, Save, ImagePlus, X } from 'lucide-react'
 import { format } from 'date-fns'
 import { OCS_CATEGORIAS, OCS_RESPOSTAS, OCS_TURNOS } from './ocs-checklist'
 import type { ChecklistAnswer } from './ocs-checklist'
+import { isEvidenciaValida, criarUrlAssinada, OCS_EVIDENCIA_MAX_BYTES } from '@/lib/ocs-attachment'
 
 export type OcsObservacaoForForm = {
   id?: string
@@ -35,6 +37,20 @@ export type OcsObservacaoForForm = {
   atividade?: string | null
   respostas?: ChecklistAnswer[]
   status?: string
+  evidencia_foto_path?: string | null
+  nao_conformidade?: OcsNaoConformidade | null
+}
+
+/**
+ * Não conformidade apontada no checklist: item marcado como "Não Conforme" com
+ * o responsável pela resolução e o SLA (prazo) — alimenta a tarefa de NC.
+ */
+export type OcsNaoConformidade = {
+  item: string
+  categoria: string | null
+  observacao: string | null
+  responsavel_id: string | null
+  prazo: string | null
 }
 
 type Usuario = { id: string; name: string; authorized_plants?: string[] | null }
@@ -67,6 +83,7 @@ export function OcsFormDialog({
   currentUserId,
   onSave,
 }: Props) {
+  const { toast } = useToast()
   const isEditing = !!editing?.id
   const [saving, setSaving] = useState(false)
   const [plantId, setPlantId] = useState('')
@@ -78,6 +95,16 @@ export function OcsFormDialog({
   const [atividade, setAtividade] = useState('')
   const [status, setStatus] = useState('Em elaboração')
   const [respostas, setRespostas] = useState<Record<string, ChecklistAnswer>>({})
+  // Evidência fotográfica: nova foto escolhida (File) e foto já salva (path)
+  const [fotoFile, setFotoFile] = useState<File | null>(null)
+  const [fotoPreview, setFotoPreview] = useState<string | null>(null)
+  const [fotoSalvaPath, setFotoSalvaPath] = useState<string | null>(null)
+  const fotoPreviewRef = useRef<string | null>(null)
+  const fotoInputRef = useRef<HTMLInputElement>(null)
+  // NC: último item marcado como "Não Conforme" pede responsável + SLA
+  const [ncChave, setNcChave] = useState<string | null>(null)
+  const [ncResponsavel, setNcResponsavel] = useState('')
+  const [ncPrazo, setNcPrazo] = useState('')
 
   // Estado inicial em cada abertura (evita herdar dados do diálogo anterior)
   useEffect(() => {
@@ -99,6 +126,21 @@ export function OcsFormDialog({
     setLocal(editing?.local || '')
     setAtividade(editing?.atividade || '')
     setStatus(editing?.status || 'Em elaboração')
+    // Evidência existente: assina URL para pré-visualizar (bucket privado)
+    setFotoFile(null)
+    setNcChave(null)
+    setNcResponsavel('')
+    setNcPrazo('')
+    const pathExistente = editing?.evidencia_foto_path || null
+    setFotoSalvaPath(pathExistente)
+    if (fotoPreviewRef.current) {
+      URL.revokeObjectURL(fotoPreviewRef.current)
+      fotoPreviewRef.current = null
+    }
+    setFotoPreview(null)
+    if (pathExistente) {
+      criarUrlAssinada(pathExistente).then((url) => setFotoPreview(url))
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, editing, currentUserId])
 
@@ -124,6 +166,21 @@ export function OcsFormDialog({
   const respondidos = Object.keys(respostas).length
   const naoConformes = Object.values(respostas).filter((r) => r.resposta === 'Não Conforme').length
 
+  const naoConformeKeys = useMemo(
+    () =>
+      Object.entries(respostas)
+        .filter(([, r]) => r.resposta === 'Não Conforme')
+        .map(([k]) => k),
+    [respostas],
+  )
+  // A NC editável é o último item marcado como "Não Conforme" (o painel mostra
+  // a mais recente; ao marcar outro item, os campos abrem para ele).
+  const ncAtual =
+    ncChave && naoConformeKeys.includes(ncChave)
+      ? ncChave
+      : naoConformeKeys[naoConformeKeys.length - 1] || null
+  const ncItemAtual = ncAtual ? respostas[ncAtual] : null
+
   const setResposta = (
     categoria: string,
     idx: number,
@@ -143,6 +200,8 @@ export function OcsFormDialog({
           observacao: next[key]?.observacao || '',
         }
       }
+      // Ao marcar "Não Conforme", os campos de responsável/SLA abrem para o item
+      if (resposta === 'Não Conforme') setNcChave(key)
       return next
     })
   }
@@ -172,6 +231,16 @@ export function OcsFormDialog({
           .map((item, idx) => respostas[CHAVE_ITEM(c.categoria, idx)])
           .filter((r): r is ChecklistAnswer => !!r),
       )
+      // NC apontada: responsável e SLA seguem salvos com a observação
+      const nc = ncItemAtual
+        ? {
+            item: ncItemAtual.subcategoria,
+            categoria: ncItemAtual.categoria,
+            observacao: ncItemAtual.observacao || null,
+            responsavel_id: ncResponsavel || null,
+            prazo: ncPrazo || null,
+          }
+        : null
       await onSave(
         respostasList,
         {
@@ -183,9 +252,15 @@ export function OcsFormDialog({
           local: local.trim() || null,
           atividade: atividade.trim() || null,
           status,
+          nao_conformidade: nc,
+          fotoFile,
         },
         editing?.id,
       )
+      if (fotoPreviewRef.current) {
+        URL.revokeObjectURL(fotoPreviewRef.current)
+        fotoPreviewRef.current = null
+      }
       onOpenChange(false)
     } finally {
       setSaving(false)
@@ -320,6 +395,69 @@ export function OcsFormDialog({
             />
           </div>
 
+          {/* Evidência fotográfica (JPEG/PNG, bucket privado ocs-evidencias) */}
+          <div className="space-y-1.5">
+            <Label htmlFor="ocs-foto-input">Foto de evidência (JPEG/PNG, até 10 MB)</Label>
+            <input
+              ref={fotoInputRef}
+              id="ocs-foto-input"
+              type="file"
+              accept="image/jpeg,image/png"
+              className="hidden"
+              autoComplete="off"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (!file) return
+                const erro = isEvidenciaValida(file)
+                if (erro) {
+                  toast({ title: 'Foto inválida', description: erro, variant: 'destructive' })
+                  e.target.value = ''
+                  return
+                }
+                if (fotoPreviewRef.current) URL.revokeObjectURL(fotoPreviewRef.current)
+                const url = URL.createObjectURL(file)
+                fotoPreviewRef.current = url
+                setFotoFile(file)
+                setFotoPreview(url)
+              }}
+            />
+            {fotoPreview ? (
+              <div className="relative inline-block">
+                <img
+                  src={fotoPreview}
+                  alt="Pré-visualização da foto de evidência"
+                  className="h-40 rounded-lg border object-cover"
+                  width={160}
+                  height={160}
+                />
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="destructive"
+                  className="absolute -top-2 -right-2 h-6 w-6"
+                  aria-label="Remover foto de evidência"
+                  onClick={() => {
+                    if (fotoPreviewRef.current) {
+                      URL.revokeObjectURL(fotoPreviewRef.current)
+                      fotoPreviewRef.current = null
+                    }
+                    setFotoFile(null)
+                    setFotoPreview(null)
+                    setFotoSalvaPath(null)
+                    if (fotoInputRef.current) fotoInputRef.current.value = ''
+                  }}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            ) : (
+              <Button type="button" variant="outline" onClick={() => fotoInputRef.current?.click()}>
+                <ImagePlus className="w-4 h-4 mr-2" />
+                Anexar foto
+              </Button>
+            )}
+          </div>
+
           <div className="pt-2 border-t">
             <div className="flex items-center justify-between mb-2">
               <h4 className="text-sm font-semibold">Checklist do COC</h4>
@@ -387,6 +525,56 @@ export function OcsFormDialog({
               ))}
             </div>
           </div>
+
+          {/* Não conforme: abre campos de responsável pela resolução e SLA */}
+          {ncItemAtual && (
+            <div className="border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 rounded-lg p-3 space-y-3">
+              <div>
+                <h4 className="text-sm font-semibold text-red-700 dark:text-red-300">
+                  Não conformidade apontada
+                </h4>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {ncItemAtual.subcategoria}
+                  {ncItemAtual.categoria ? ` · ${ncItemAtual.categoria}` : ''}
+                  {ncItemAtual.observacao ? ` — ${ncItemAtual.observacao}` : ''}
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="ocs-nc-responsavel">Responsável pela resolução</Label>
+                  <Select value={ncResponsavel} onValueChange={setNcResponsavel}>
+                    <SelectTrigger id="ocs-nc-responsavel">
+                      <SelectValue
+                        placeholder={
+                          plantId ? 'Selecione o responsável' : 'Selecione a unidade primeiro'
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {usuariosDaPlanta.map((u) => (
+                        <SelectItem key={u.id} value={u.id}>
+                          {u.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Somente usuários cadastrados na unidade selecionada. O responsável poderá abrir
+                    a tarefa de não conformidade depois de lançada a OCS.
+                  </p>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ocs-nc-prazo">SLA / prazo</Label>
+                  <Input
+                    id="ocs-nc-prazo"
+                    type="date"
+                    value={ncPrazo}
+                    onChange={(e) => setNcPrazo(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         <DialogFooter>

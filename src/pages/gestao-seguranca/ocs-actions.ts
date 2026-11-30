@@ -106,6 +106,49 @@ export async function criarAcaoComTarefa(params: {
 }
 
 /**
+ * Gera a TAREFA DE NÃO CONFORMIDADE da OCS no Gestão de Tarefas, a partir da
+ * NC apontada no formulário (ocs_observacoes.nao_conformidade: item apontado
+ * como "Não Conforme" com responsável pela resolução e SLA/prazo). Usa o MESMO
+ * fluxo de criarAcaoComTarefa: tipo "Observação de Segurança" (LAZY por
+ * client_id), status inicial da fila, assignee = responsável da resolução,
+ * due_date = SLA — e o fluxo de aprovação do solicitante do TaskDetailsSheet
+ * (Aprovar/Reprovar) já cobre a tarefa gerada.
+ * Também registra uma ação correspondente em ocs_acoes (mesma trilha da ação
+ * manual) e vincula o task_id.
+ */
+export async function gerarTarefaNaoConformidade(params: {
+  ocs_id: string
+  client_id: string
+  plant_id: string | null
+  number_label: string | null
+  item: string
+  categoria: string | null
+  descricao: string | null
+  responsavel_id: string
+  prazo: string | null
+  requester_id: string
+}): Promise<{ acaoId: string; taskId: string }> {
+  const titulo = `NC: ${params.item}`
+  const descricao = params.descricao
+    ? `${params.descricao}\n\nItem do COC apontado como Não Conforme: ${params.item}${
+        params.categoria ? ` (categoria: ${params.categoria})` : ''
+      }`
+    : `Item do COC apontado como Não Conforme: ${params.item}`
+
+  return criarAcaoComTarefa({
+    ocs_id: params.ocs_id,
+    client_id: params.client_id,
+    plant_id: params.plant_id,
+    number_label: params.number_label,
+    titulo,
+    descricao,
+    responsavel_id: params.responsavel_id,
+    prazo: params.prazo,
+    requester_id: params.requester_id,
+  })
+}
+
+/**
  * Conclui a ação da OCS quando a tarefa vinculada é APROVADA no
  * TaskDetailsSheet. Retorna o id da ação atualizada (ou null).
  */

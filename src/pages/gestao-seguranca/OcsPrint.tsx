@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils'
 import type { OcsObservacao } from './OcsObservacoes'
 import type { OcsAcao } from './ocs-actions'
 import type { ChecklistAnswer } from './ocs-checklist'
+import { criarUrlAssinada } from '@/lib/ocs-attachment'
 
 type Usuario = { id: string; name: string }
 
@@ -109,6 +110,21 @@ function CartaoOcs({
   const usuarioNome = (id: string | null) =>
     id ? usuarios.find((u) => u.id === id)?.name || '—' : '—'
   const respostas = useMemo(() => (observacao.respostas || []) as ChecklistAnswer[], [observacao])
+  const [fotoUrl, setFotoUrl] = useState<string | null>(null)
+
+  // Foto de evidência aberta no relatório (URL assinada do bucket privado)
+  useEffect(() => {
+    let cancelado = false
+    setFotoUrl(null)
+    if (observacao.evidencia_foto_path) {
+      criarUrlAssinada(observacao.evidencia_foto_path).then((url) => {
+        if (!cancelado) setFotoUrl(url)
+      })
+    }
+    return () => {
+      cancelado = true
+    }
+  }, [observacao.evidencia_foto_path])
 
   return (
     <div>
@@ -149,6 +165,46 @@ function CartaoOcs({
           )}
         </tbody>
       </table>
+
+      {/* Não conformidade apontada: responsável e SLA */}
+      {observacao.nao_conformidade && (
+        <div className="border border-black p-2 mb-4">
+          <p className="font-bold text-[12px]">NÃO CONFORMIDADE APONTADA</p>
+          <p className="text-[12px]">
+            Item: {observacao.nao_conformidade.item}
+            {observacao.nao_conformidade.categoria
+              ? ` · ${observacao.nao_conformidade.categoria}`
+              : ''}
+          </p>
+          <p className="text-[12px]">
+            Responsável pela resolução:{' '}
+            {usuarioNome(observacao.nao_conformidade.responsavel_id || null)}
+            {observacao.nao_conformidade.prazo
+              ? ` · SLA/prazo: ${format(
+                  new Date(`${observacao.nao_conformidade.prazo}T12:00:00`),
+                  'dd/MM/yyyy',
+                )}`
+              : ''}
+          </p>
+          {observacao.nao_conformidade.observacao && (
+            <p className="text-[11px] text-gray-700">
+              Obs.: {observacao.nao_conformidade.observacao}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Foto de evidência ABERTA no relatório (imagem, não link) */}
+      {fotoUrl && (
+        <div className="mb-4">
+          <h2 className="text-base font-bold border-b border-black pb-1 mb-2">Foto de evidência</h2>
+          <img
+            src={fotoUrl}
+            alt="Foto de evidência da observação"
+            className="max-h-72 border border-black"
+          />
+        </div>
+      )}
 
       <h2 className="text-base font-bold border-b border-black pb-1 mb-2">
         Ações ({acoes.length})
@@ -240,6 +296,7 @@ export function OcsPrintDialog({
           <div className="border rounded-lg p-4 bg-white text-[13px] text-black max-h-[55dvh] overflow-y-auto">
             <Cabecalho observacao={observacao} plantas={plantas} />
             <DadosGerais observacao={observacao} plantas={plantas} usuarios={usuarios} />
+            <CartaoExtras observacao={observacao} usuarios={usuarios} />
             <h3 className="text-sm font-bold border-b border-black pb-1 mb-2">Checklist</h3>
             <ul className="space-y-1 mb-3">
               {respostas.length === 0 ? (
