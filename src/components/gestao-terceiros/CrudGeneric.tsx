@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Badge } from '@/components/ui/badge'
+import { Label } from '@/components/ui/label'
 import {
   Table,
   TableBody,
@@ -410,12 +411,14 @@ export function CrudGeneric({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-        <div>
+      {/* Cabeçalho no padrão v0.0.1895 (Quadro Contratado): botões alinhados ao
+      título, flex-wrap garante que nada suma em janela estreita. */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
           <h2 className="text-3xl font-bold tracking-tight text-brand-graphite">{title}</h2>
           {subtitle && <p className="text-muted-foreground mt-1 text-sm">{subtitle}</p>}
         </div>
-        <div className="flex gap-3 items-center flex-wrap">
+        <div className="flex flex-wrap items-center gap-2">
           {extraActions}
           {canAdd !== false && (
             <Button onClick={openAdd} variant="tech" className="shadow-sm">
@@ -426,12 +429,16 @@ export function CrudGeneric({
       </div>
 
       <div className="space-y-4">
+        {/* Grade de filtros alinhada (padrão Quadro Contratado v0.0.1895):
+        rótulo sobre cada seletor, itens alinhados pela base e quebra de
+        linha organizada em janela estreita. */}
         {(plantField || extraFilters) && (
-          <div className="flex flex-col sm:flex-row items-center gap-4 bg-white p-2 rounded-xl shadow-sm border border-gray-100">
+          <div className="flex flex-col lg:flex-row lg:items-end gap-2 lg:gap-4 bg-white p-3 rounded-xl shadow-sm border border-gray-100">
             {plantField && plants && plants.length > 0 && (
-              <div className="w-full sm:w-72">
+              <div className="w-full lg:w-72 min-w-0">
+                <Label>Planta</Label>
                 <Select value={selectedPlant} onValueChange={setSelectedPlant}>
-                  <SelectTrigger className="border-0 shadow-none focus:ring-0 bg-transparent h-10">
+                  <SelectTrigger className="h-10">
                     <SelectValue placeholder="Selecione a planta" />
                   </SelectTrigger>
                   <SelectContent>
@@ -446,7 +453,9 @@ export function CrudGeneric({
               </div>
             )}
             {extraFilters && (
-              <div className="flex items-center gap-4 flex-wrap w-full">{extraFilters}</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 flex-1 min-w-0">
+                {extraFilters}
+              </div>
             )}
           </div>
         )}

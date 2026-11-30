@@ -13,7 +13,9 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
-import { Copy } from 'lucide-react'
+import { Label } from '@/components/ui/label'
+import { Copy, X } from 'lucide-react'
+import { usePersistentScreenFilters, useFilterField } from '@/hooks/use-persistent-screen-filters'
 import { useCadastrosConfig } from './useCadastrosConfig'
 import QuadroContratado from './QuadroContratado'
 import { DuplicateHeadcountDialog } from '@/components/gestao-terceiros/DuplicateHeadcountDialog'
@@ -79,6 +81,23 @@ export default function Cadastros() {
 
   const config = useCadastrosConfig(type, plants, locations, functions, equipment, companies)
 
+  // Filtros de Empresa e Função (padrão do Quadro Contratado v0.0.1895):
+  // combináveis, com "Todas" e botão "Limpar" no cabeçalho. Na rota de
+  // cadastros, o único tipo que guarda empresa e função é 'colaboradores'
+  // (employees.company_id / employees.function_id) — os demais tipos não têm
+  // esses campos e por isso não recebem filtro (nada inventado). Persistidos
+  // em localStorage por tela; restauração defensiva do hook cobre valores
+  // malformados. Sem useEffect de reset aqui: o filtro de função sempre se
+  // aplica a colaboradores (não há troca de tipo que o desligue), então não
+  // existe o bug da v0.0.1835 (reset na montagem) por construção.
+  const supportsCompanyFunctionFilters = type === 'colaboradores'
+  const cadastrosFilters = usePersistentScreenFilters('gestao-terceiros:cadastros:colaboradores', {
+    selectedCompany: 'all',
+    selectedFunction: 'all',
+  })
+  const [filterCompany, setFilterCompany] = useFilterField(cadastrosFilters, 'selectedCompany')
+  const [filterFunction, setFilterFunction] = useFilterField(cadastrosFilters, 'selectedFunction')
+
   // Assegura que o menuName seja avaliado corretamente mesmo para componentes customizados
   let menuName = ''
   const typeMenuMap: Record<string, string> = {
@@ -139,25 +158,76 @@ export default function Cadastros() {
         plants={plants}
         extraFormContent={renderExtraFormContent}
         extraActions={
-          config.hasMonthFilter ? (
-            <>
-              <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-                <SelectTrigger className="w-[180px] bg-white">
-                  <SelectValue placeholder="Mês" />
-                </SelectTrigger>
-                <SelectContent>
-                  {monthOptions.map((m) => (
-                    <SelectItem key={m.value} value={m.value}>
-                      {m.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button variant="outline" onClick={() => setIsDuplicateOpen(true)}>
-                <Copy className="w-4 h-4 mr-2" /> Duplicar Mês
+          <>
+            {supportsCompanyFunctionFilters && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setFilterCompany('all')
+                  setFilterFunction('all')
+                }}
+              >
+                <X className="w-4 h-4 mr-2" /> Limpar
               </Button>
+            )}
+            {config.hasMonthFilter ? (
+              <>
+                <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+                  <SelectTrigger className="w-[180px] bg-white">
+                    <SelectValue placeholder="Mês" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {monthOptions.map((m) => (
+                      <SelectItem key={m.value} value={m.value}>
+                        {m.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button variant="outline" onClick={() => setIsDuplicateOpen(true)}>
+                  <Copy className="w-4 h-4 mr-2" /> Duplicar Mês
+                </Button>
+              </>
+            ) : null}
+          </>
+        }
+        extraFilters={
+          supportsCompanyFunctionFilters ? (
+            <>
+              <div className="min-w-0 w-full sm:w-56">
+                <Label>Empresa</Label>
+                <Select value={filterCompany} onValueChange={setFilterCompany}>
+                  <SelectTrigger className="border-0 shadow-none focus:ring-0 bg-transparent h-10">
+                    <SelectValue placeholder="Todas as Empresas" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todas as Empresas</SelectItem>
+                    {companies.map((c: any) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="min-w-0 w-full sm:w-56">
+                <Label>Função</Label>
+                <Select value={filterFunction} onValueChange={setFilterFunction}>
+                  <SelectTrigger className="border-0 shadow-none focus:ring-0 bg-transparent h-10">
+                    <SelectValue placeholder="Todas as Funções" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todas as Funções</SelectItem>
+                    {functions.map((f: any) => (
+                      <SelectItem key={f.id} value={f.id}>
+                        {f.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </>
-          ) : null
+          ) : undefined
         }
         fetchQuery={async () => {
           const selectFields = config.tableName === 'employees' ? '*, functions(name)' : '*'
@@ -186,6 +256,17 @@ export default function Cadastros() {
 
           if (config.plantField && globalSelectedPlant && globalSelectedPlant !== 'all') {
             q = q.eq(config.plantField, globalSelectedPlant)
+          }
+
+          // Filtros de Empresa/Função (só nos cadastros que têm os campos),
+          // aplicados no banco — a lista atualiza na hora junto do refetch.
+          if (supportsCompanyFunctionFilters) {
+            if (filterCompany !== 'all') {
+              q = q.eq('company_id', filterCompany)
+            }
+            if (filterFunction !== 'all') {
+              q = q.eq('function_id', filterFunction)
+            }
           }
 
           const { data } = await q
