@@ -507,7 +507,16 @@ export default function Usuarios() {
         <div>
           <h4 className="text-sm font-semibold text-brand-graphite mb-3">Módulos Permitidos</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-48 overflow-y-auto p-4 border border-gray-200 rounded-lg bg-gray-50/30">
-            {availableModules.map((m) => (
+            {availableModules
+              // Se o cliente já lista o nome novo, não repetir a variação antiga do mesmo módulo
+              .filter(
+                (m) =>
+                  !(
+                    m === 'Gestão de Acidentes' &&
+                    availableModules.includes('Gestão de Segurança')
+                  ),
+              )
+              .map((m) => (
               <div key={m} className="flex items-center space-x-2">
                 <Checkbox
                   id={`mod-${m}`}
@@ -522,16 +531,16 @@ export default function Usuarios() {
                 </Label>
               </div>
             ))}
-            {availableModules.length === 0 && (
-              <span className="text-sm text-muted-foreground">
-                Nenhum módulo disponível no cliente.
-              </span>
-            )}
-          </div>
+          {availableModules.length === 0 && (
+            <span className="text-sm text-muted-foreground">
+              Nenhum módulo disponível no cliente.
+            </span>
+          )}
         </div>
+      </div>
 
-        <div>
-          <h4 className="text-sm font-semibold text-brand-graphite mb-3">Menus Administrativos</h4>
+      <div>
+        <h4 className="text-sm font-semibold text-brand-graphite mb-3">Menus Administrativos</h4>
           <div className="grid grid-cols-1 gap-3 p-4 border border-gray-200 rounded-lg bg-gray-50/30">
             <div className="flex items-center space-x-2">
               <Checkbox
