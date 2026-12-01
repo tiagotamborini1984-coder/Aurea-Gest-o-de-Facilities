@@ -1,11 +1,17 @@
 // AVOID UPDATING THIS FILE DIRECTLY. It is automatically generated.
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: '14.4'
+    PostgrestVersion: "14.4"
   }
   public: {
     Tables: {
@@ -24,6 +30,7 @@ export type Database = {
           plant_id: string
           severity: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           company_id?: string | null
@@ -54,32 +61,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'accidents_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "accidents_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'accidents_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "accidents_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'accidents_company_id_fkey'
-            columns: ['company_id']
+            foreignKeyName: "accidents_company_id_fkey"
+            columns: ["company_id"]
             isOneToOne: false
-            referencedRelation: 'companies'
-            referencedColumns: ['id']
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'accidents_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "accidents_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -95,6 +102,7 @@ export type Database = {
           title: string
           weight: number
         }
+        ComputedFields: never
         Insert: {
           audit_id: string
           category_id?: string | null
@@ -119,24 +127,24 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'audit_actions_audit_id_fkey'
-            columns: ['audit_id']
+            foreignKeyName: "audit_actions_audit_id_fkey"
+            columns: ["audit_id"]
             isOneToOne: false
-            referencedRelation: 'audits'
-            referencedColumns: ['id']
+            referencedRelation: "audits"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audit_actions_category_id_fkey'
-            columns: ['category_id']
+            foreignKeyName: "audit_actions_category_id_fkey"
+            columns: ["category_id"]
             isOneToOne: false
-            referencedRelation: 'audit_question_categories'
-            referencedColumns: ['id']
+            referencedRelation: "audit_question_categories"
+            referencedColumns: ["id"]
           },
         ]
       }
       audit_ai_reports: {
         Row: {
-          action_plan: Json
+          action_plan: NonNullable<Json>
           audit_id: string | null
           audit_type: string
           client_id: string
@@ -144,17 +152,18 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
-          insights: Json
+          insights: NonNullable<Json>
           period_label: string | null
           plant_id: string | null
-          ranking: Json
-          summary: Json
+          ranking: NonNullable<Json>
+          summary: NonNullable<Json>
           title: string
           total_executions: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          action_plan?: Json
+          action_plan?: NonNullable<Json>
           audit_id?: string | null
           audit_type: string
           client_id: string
@@ -162,17 +171,17 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
-          insights?: Json
+          insights?: NonNullable<Json>
           period_label?: string | null
           plant_id?: string | null
-          ranking?: Json
-          summary?: Json
+          ranking?: NonNullable<Json>
+          summary?: NonNullable<Json>
           title: string
           total_executions?: number
           updated_at?: string
         }
         Update: {
-          action_plan?: Json
+          action_plan?: NonNullable<Json>
           audit_id?: string | null
           audit_type?: string
           client_id?: string
@@ -180,50 +189,50 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
-          insights?: Json
+          insights?: NonNullable<Json>
           period_label?: string | null
           plant_id?: string | null
-          ranking?: Json
-          summary?: Json
+          ranking?: NonNullable<Json>
+          summary?: NonNullable<Json>
           title?: string
           total_executions?: number
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: 'audit_ai_reports_audit_id_fkey'
-            columns: ['audit_id']
+            foreignKeyName: "audit_ai_reports_audit_id_fkey"
+            columns: ["audit_id"]
             isOneToOne: false
-            referencedRelation: 'audits'
-            referencedColumns: ['id']
+            referencedRelation: "audits"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audit_ai_reports_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "audit_ai_reports_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audit_ai_reports_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "audit_ai_reports_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audit_ai_reports_created_by_fkey'
-            columns: ['created_by']
+            foreignKeyName: "audit_ai_reports_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audit_ai_reports_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "audit_ai_reports_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -235,6 +244,7 @@ export type Database = {
           id: string
           plant_id: string
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id: string
@@ -251,25 +261,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'audit_assignments_assignee_id_fkey'
-            columns: ['assignee_id']
+            foreignKeyName: "audit_assignments_assignee_id_fkey"
+            columns: ["assignee_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audit_assignments_audit_id_fkey'
-            columns: ['audit_id']
+            foreignKeyName: "audit_assignments_audit_id_fkey"
+            columns: ["audit_id"]
             isOneToOne: false
-            referencedRelation: 'audits'
-            referencedColumns: ['id']
+            referencedRelation: "audits"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audit_assignments_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "audit_assignments_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -286,6 +296,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id: string
           corrective_assignee_id?: string | null
@@ -312,25 +323,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'audit_execution_answers_action_id_fkey'
-            columns: ['action_id']
+            foreignKeyName: "audit_execution_answers_action_id_fkey"
+            columns: ["action_id"]
             isOneToOne: false
-            referencedRelation: 'audit_actions'
-            referencedColumns: ['id']
+            referencedRelation: "audit_actions"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audit_execution_answers_corrective_assignee_id_fkey'
-            columns: ['corrective_assignee_id']
+            foreignKeyName: "audit_execution_answers_corrective_assignee_id_fkey"
+            columns: ["corrective_assignee_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audit_execution_answers_execution_id_fkey'
-            columns: ['execution_id']
+            foreignKeyName: "audit_execution_answers_execution_id_fkey"
+            columns: ["execution_id"]
             isOneToOne: false
-            referencedRelation: 'audit_executions'
-            referencedColumns: ['id']
+            referencedRelation: "audit_executions"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -350,6 +361,7 @@ export type Database = {
           status: string
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id: string
@@ -382,32 +394,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'audit_executions_assignee_id_fkey'
-            columns: ['assignee_id']
+            foreignKeyName: "audit_executions_assignee_id_fkey"
+            columns: ["assignee_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audit_executions_audit_id_fkey'
-            columns: ['audit_id']
+            foreignKeyName: "audit_executions_audit_id_fkey"
+            columns: ["audit_id"]
             isOneToOne: false
-            referencedRelation: 'audits'
-            referencedColumns: ['id']
+            referencedRelation: "audits"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audit_executions_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "audit_executions_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audit_executions_task_id_fkey'
-            columns: ['task_id']
+            foreignKeyName: "audit_executions_task_id_fkey"
+            columns: ["task_id"]
             isOneToOne: false
-            referencedRelation: 'tasks'
-            referencedColumns: ['id']
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -420,6 +432,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           client_id: string
@@ -438,18 +451,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'audit_logs_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "audit_logs_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audit_logs_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "audit_logs_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -463,6 +476,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           color?: string | null
@@ -483,18 +497,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'audit_question_categories_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "audit_question_categories_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audit_question_categories_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "audit_question_categories_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -515,6 +529,7 @@ export type Database = {
           title: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id: string
@@ -549,25 +564,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'audits_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "audits_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audits_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "audits_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'audits_parent_audit_id_fkey'
-            columns: ['parent_audit_id']
+            foreignKeyName: "audits_parent_audit_id_fkey"
+            columns: ["parent_audit_id"]
             isOneToOne: false
-            referencedRelation: 'audits'
-            referencedColumns: ['id']
+            referencedRelation: "audits"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -577,6 +592,7 @@ export type Database = {
           origem: string | null
           registro: Json | null
         }
+        ComputedFields: never
         Insert: {
           backup_at?: string | null
           origem?: string | null
@@ -597,6 +613,7 @@ export type Database = {
           id: string
           old_accessible_menus: Json | null
         }
+        ComputedFields: never
         Insert: {
           backup_timestamp?: string | null
           deduped_accessible_menus?: Json | null
@@ -629,6 +646,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -677,6 +695,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -725,6 +744,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           audit_frequency?: string | null
           audit_id?: string | null
@@ -775,6 +795,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           audit_frequency?: string | null
           audit_id?: string | null
@@ -831,6 +852,7 @@ export type Database = {
           type_id: string | null
           type_name: string | null
         }
+        ComputedFields: never
         Insert: {
           audit_frequency?: string | null
           audit_id?: string | null
@@ -876,15 +898,16 @@ export type Database = {
           created_at: string
           deleted_user_id: string
           id: number
-          row_data: Json
+          row_data: NonNullable<Json>
           source_column: string | null
           source_table: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_user_id: string
           id?: never
-          row_data: Json
+          row_data: NonNullable<Json>
           source_column?: string | null
           source_table: string
         }
@@ -892,7 +915,7 @@ export type Database = {
           created_at?: string
           deleted_user_id?: string
           id?: never
-          row_data?: Json
+          row_data?: NonNullable<Json>
           source_column?: string | null
           source_table?: string
         }
@@ -907,6 +930,7 @@ export type Database = {
           name: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           code?: string | null
@@ -925,18 +949,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'budget_accounts_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "budget_accounts_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'budget_accounts_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "budget_accounts_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -948,6 +972,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           code?: string | null
@@ -964,18 +989,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'budget_cost_centers_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "budget_cost_centers_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'budget_cost_centers_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "budget_cost_centers_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -992,6 +1017,7 @@ export type Database = {
           reference_month: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           budgeted_amount?: number
@@ -1018,32 +1044,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'budget_entries_account_id_fkey'
-            columns: ['account_id']
+            foreignKeyName: "budget_entries_account_id_fkey"
+            columns: ["account_id"]
             isOneToOne: false
-            referencedRelation: 'budget_accounts'
-            referencedColumns: ['id']
+            referencedRelation: "budget_accounts"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'budget_entries_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "budget_entries_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'budget_entries_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "budget_entries_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'budget_entries_cost_center_id_fkey'
-            columns: ['cost_center_id']
+            foreignKeyName: "budget_entries_cost_center_id_fkey"
+            columns: ["cost_center_id"]
             isOneToOne: false
-            referencedRelation: 'budget_cost_centers'
-            referencedColumns: ['id']
+            referencedRelation: "budget_cost_centers"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1059,6 +1085,7 @@ export type Database = {
           target_percentage: number | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -1083,25 +1110,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'cleaning_gardening_areas_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "cleaning_gardening_areas_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'cleaning_gardening_areas_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "cleaning_gardening_areas_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'cleaning_gardening_areas_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "cleaning_gardening_areas_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1116,6 +1143,7 @@ export type Database = {
           target_percentage: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id: string
@@ -1138,32 +1166,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'cleaning_gardening_goals_area_id_fkey'
-            columns: ['area_id']
+            foreignKeyName: "cleaning_gardening_goals_area_id_fkey"
+            columns: ["area_id"]
             isOneToOne: false
-            referencedRelation: 'cleaning_gardening_areas'
-            referencedColumns: ['id']
+            referencedRelation: "cleaning_gardening_areas"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'cleaning_gardening_goals_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "cleaning_gardening_goals_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'cleaning_gardening_goals_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "cleaning_gardening_goals_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'cleaning_gardening_goals_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "cleaning_gardening_goals_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1184,6 +1212,7 @@ export type Database = {
           start_time: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           activity_date: string
           area_id: string
@@ -1218,32 +1247,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'cleaning_gardening_schedules_area_id_fkey'
-            columns: ['area_id']
+            foreignKeyName: "cleaning_gardening_schedules_area_id_fkey"
+            columns: ["area_id"]
             isOneToOne: false
-            referencedRelation: 'cleaning_gardening_areas'
-            referencedColumns: ['id']
+            referencedRelation: "cleaning_gardening_areas"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'cleaning_gardening_schedules_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "cleaning_gardening_schedules_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'cleaning_gardening_schedules_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "cleaning_gardening_schedules_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'cleaning_gardening_schedules_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "cleaning_gardening_schedules_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1253,7 +1282,7 @@ export type Database = {
           created_at: string
           id: string
           logo_url: string | null
-          modules: Json
+          modules: NonNullable<Json>
           name: string
           next_billing_date: string | null
           package_alert_days: number
@@ -1267,12 +1296,13 @@ export type Database = {
           updated_at: string
           url_slug: string
         }
+        ComputedFields: never
         Insert: {
           admin_name?: string
           created_at?: string
           id?: string
           logo_url?: string | null
-          modules?: Json
+          modules?: NonNullable<Json>
           name: string
           next_billing_date?: string | null
           package_alert_days?: number
@@ -1291,7 +1321,7 @@ export type Database = {
           created_at?: string
           id?: string
           logo_url?: string | null
-          modules?: Json
+          modules?: NonNullable<Json>
           name?: string
           next_billing_date?: string | null
           package_alert_days?: number
@@ -1317,6 +1347,7 @@ export type Database = {
           name: string
           service_type: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -1337,18 +1368,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'companies_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "companies_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'companies_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "companies_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1366,6 +1397,7 @@ export type Database = {
           reference_month: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           company_id?: string | null
@@ -1394,53 +1426,53 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'contracted_headcount_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "contracted_headcount_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'contracted_headcount_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "contracted_headcount_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'contracted_headcount_company_id_fkey'
-            columns: ['company_id']
+            foreignKeyName: "contracted_headcount_company_id_fkey"
+            columns: ["company_id"]
             isOneToOne: false
-            referencedRelation: 'companies'
-            referencedColumns: ['id']
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'contracted_headcount_equipment_id_fkey'
-            columns: ['equipment_id']
+            foreignKeyName: "contracted_headcount_equipment_id_fkey"
+            columns: ["equipment_id"]
             isOneToOne: false
-            referencedRelation: 'equipment'
-            referencedColumns: ['id']
+            referencedRelation: "equipment"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'contracted_headcount_function_id_fkey'
-            columns: ['function_id']
+            foreignKeyName: "contracted_headcount_function_id_fkey"
+            columns: ["function_id"]
             isOneToOne: false
-            referencedRelation: 'functions'
-            referencedColumns: ['id']
+            referencedRelation: "functions"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'contracted_headcount_location_id_fkey'
-            columns: ['location_id']
+            foreignKeyName: "contracted_headcount_location_id_fkey"
+            columns: ["location_id"]
             isOneToOne: false
-            referencedRelation: 'locations'
-            referencedColumns: ['id']
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'contracted_headcount_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "contracted_headcount_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1457,6 +1489,7 @@ export type Database = {
           status: boolean
           type: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string
           created_at?: string
@@ -1483,32 +1516,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'daily_logs_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "daily_logs_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'daily_logs_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "daily_logs_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'daily_logs_location_id_fkey'
-            columns: ['location_id']
+            foreignKeyName: "daily_logs_location_id_fkey"
+            columns: ["location_id"]
             isOneToOne: false
-            referencedRelation: 'locations'
-            referencedColumns: ['id']
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'daily_logs_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "daily_logs_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1527,6 +1560,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           completion_date: string
@@ -1557,32 +1591,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'employee_training_records_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "employee_training_records_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'employee_training_records_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "employee_training_records_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'employee_training_records_employee_id_fkey'
-            columns: ['employee_id']
+            foreignKeyName: "employee_training_records_employee_id_fkey"
+            columns: ["employee_id"]
             isOneToOne: false
-            referencedRelation: 'employees'
-            referencedColumns: ['id']
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'employee_training_records_training_id_fkey'
-            columns: ['training_id']
+            foreignKeyName: "employee_training_records_training_id_fkey"
+            columns: ["training_id"]
             isOneToOne: false
-            referencedRelation: 'trainings'
-            referencedColumns: ['id']
+            referencedRelation: "trainings"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1602,6 +1636,7 @@ export type Database = {
           status: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           company_id?: string | null
@@ -1634,46 +1669,46 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'employees_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "employees_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'employees_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "employees_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'employees_company_id_fkey'
-            columns: ['company_id']
+            foreignKeyName: "employees_company_id_fkey"
+            columns: ["company_id"]
             isOneToOne: false
-            referencedRelation: 'companies'
-            referencedColumns: ['id']
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'employees_function_id_fkey'
-            columns: ['function_id']
+            foreignKeyName: "employees_function_id_fkey"
+            columns: ["function_id"]
             isOneToOne: false
-            referencedRelation: 'functions'
-            referencedColumns: ['id']
+            referencedRelation: "functions"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'employees_location_id_fkey'
-            columns: ['location_id']
+            foreignKeyName: "employees_location_id_fkey"
+            columns: ["location_id"]
             isOneToOne: false
-            referencedRelation: 'locations'
-            referencedColumns: ['id']
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'employees_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "employees_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1688,6 +1723,7 @@ export type Database = {
           status: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -1710,25 +1746,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'equipment_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "equipment_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'equipment_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "equipment_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'equipment_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "equipment_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1743,6 +1779,7 @@ export type Database = {
           sources: Json | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           answer: string
           client_id: string
@@ -1765,18 +1802,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'facilita_answer_cache_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "facilita_answer_cache_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'facilita_answer_cache_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "facilita_answer_cache_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1790,6 +1827,7 @@ export type Database = {
           id: string
           keywords: string[] | null
         }
+        ComputedFields: never
         Insert: {
           chunk_index: number
           client_id?: string | null
@@ -1810,25 +1848,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'facilita_chunks_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "facilita_chunks_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'facilita_chunks_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "facilita_chunks_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'facilita_chunks_document_id_fkey'
-            columns: ['document_id']
+            foreignKeyName: "facilita_chunks_document_id_fkey"
+            columns: ["document_id"]
             isOneToOne: false
-            referencedRelation: 'facilita_documents'
-            referencedColumns: ['id']
+            referencedRelation: "facilita_documents"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1841,6 +1879,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string
@@ -1859,18 +1898,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'facilita_conversations_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "facilita_conversations_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'facilita_conversations_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "facilita_conversations_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1880,17 +1919,18 @@ export type Database = {
           computed_at: string
           created_at: string
           id: string
-          metrics: Json
+          metrics: NonNullable<Json>
           period_end: string | null
           period_start: string | null
           source: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           computed_at?: string
           created_at?: string
           id?: string
-          metrics: Json
+          metrics: NonNullable<Json>
           period_end?: string | null
           period_start?: string | null
           source?: string
@@ -1900,25 +1940,25 @@ export type Database = {
           computed_at?: string
           created_at?: string
           id?: string
-          metrics?: Json
+          metrics?: NonNullable<Json>
           period_end?: string | null
           period_start?: string | null
           source?: string
         }
         Relationships: [
           {
-            foreignKeyName: 'facilita_dashboard_snapshot_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "facilita_dashboard_snapshot_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'facilita_dashboard_snapshot_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "facilita_dashboard_snapshot_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1938,6 +1978,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -1970,18 +2011,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'facilita_documents_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "facilita_documents_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'facilita_documents_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "facilita_documents_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1995,6 +2036,7 @@ export type Database = {
           sources: Json | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           content: string
           conversation_id: string
@@ -2015,11 +2057,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'facilita_messages_conversation_id_fkey'
-            columns: ['conversation_id']
+            foreignKeyName: "facilita_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
             isOneToOne: false
-            referencedRelation: 'facilita_conversations'
-            referencedColumns: ['id']
+            referencedRelation: "facilita_conversations"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2030,6 +2072,7 @@ export type Database = {
           id: string
           training_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           function_id: string
@@ -2044,32 +2087,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'function_required_trainings_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "function_required_trainings_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'function_required_trainings_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "function_required_trainings_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'function_required_trainings_function_id_fkey'
-            columns: ['function_id']
+            foreignKeyName: "function_required_trainings_function_id_fkey"
+            columns: ["function_id"]
             isOneToOne: false
-            referencedRelation: 'functions'
-            referencedColumns: ['id']
+            referencedRelation: "functions"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'function_required_trainings_training_id_fkey'
-            columns: ['training_id']
+            foreignKeyName: "function_required_trainings_training_id_fkey"
+            columns: ["training_id"]
             isOneToOne: false
-            referencedRelation: 'trainings'
-            referencedColumns: ['id']
+            referencedRelation: "trainings"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2083,6 +2126,7 @@ export type Database = {
           name: string
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -2103,32 +2147,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'functions_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "functions_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'functions_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "functions_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'functions_location_id_fkey'
-            columns: ['location_id']
+            foreignKeyName: "functions_location_id_fkey"
+            columns: ["location_id"]
             isOneToOne: false
-            referencedRelation: 'locations'
-            referencedColumns: ['id']
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'functions_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "functions_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2141,6 +2185,7 @@ export type Database = {
           is_active: boolean
           name: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -2159,18 +2204,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'goals_book_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "goals_book_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'goals_book_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "goals_book_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2188,6 +2233,7 @@ export type Database = {
           name: string
           revoked_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           company_id: string
@@ -2216,32 +2262,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'horas_extras_api_keys_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "horas_extras_api_keys_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_api_keys_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "horas_extras_api_keys_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_api_keys_company_id_fkey'
-            columns: ['company_id']
+            foreignKeyName: "horas_extras_api_keys_company_id_fkey"
+            columns: ["company_id"]
             isOneToOne: false
-            referencedRelation: 'companies'
-            referencedColumns: ['id']
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_api_keys_created_by_fkey'
-            columns: ['created_by']
+            foreignKeyName: "horas_extras_api_keys_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2254,6 +2300,7 @@ export type Database = {
           mode: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -2272,25 +2319,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'horas_extras_config_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "horas_extras_config_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: true
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_config_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "horas_extras_config_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: true
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_config_default_approver_id_fkey'
-            columns: ['default_approver_id']
+            foreignKeyName: "horas_extras_config_default_approver_id_fkey"
+            columns: ["default_approver_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2303,6 +2350,7 @@ export type Database = {
           plant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approver_id?: string | null
           client_id: string
@@ -2321,32 +2369,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'horas_extras_plant_approvers_approver_id_fkey'
-            columns: ['approver_id']
+            foreignKeyName: "horas_extras_plant_approvers_approver_id_fkey"
+            columns: ["approver_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_plant_approvers_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "horas_extras_plant_approvers_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_plant_approvers_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "horas_extras_plant_approvers_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_plant_approvers_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "horas_extras_plant_approvers_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2382,6 +2430,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -2446,60 +2495,60 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'horas_extras_solicitacoes_approved_by_fkey'
-            columns: ['approved_by']
+            foreignKeyName: "horas_extras_solicitacoes_approved_by_fkey"
+            columns: ["approved_by"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_solicitacoes_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "horas_extras_solicitacoes_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_solicitacoes_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "horas_extras_solicitacoes_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_solicitacoes_company_id_fkey'
-            columns: ['company_id']
+            foreignKeyName: "horas_extras_solicitacoes_company_id_fkey"
+            columns: ["company_id"]
             isOneToOne: false
-            referencedRelation: 'companies'
-            referencedColumns: ['id']
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_solicitacoes_cost_center_id_fkey'
-            columns: ['cost_center_id']
+            foreignKeyName: "horas_extras_solicitacoes_cost_center_id_fkey"
+            columns: ["cost_center_id"]
             isOneToOne: false
-            referencedRelation: 'budget_cost_centers'
-            referencedColumns: ['id']
+            referencedRelation: "budget_cost_centers"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_solicitacoes_created_by_fkey'
-            columns: ['created_by']
+            foreignKeyName: "horas_extras_solicitacoes_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_solicitacoes_employee_id_fkey'
-            columns: ['employee_id']
+            foreignKeyName: "horas_extras_solicitacoes_employee_id_fkey"
+            columns: ["employee_id"]
             isOneToOne: false
-            referencedRelation: 'employees'
-            referencedColumns: ['id']
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'horas_extras_solicitacoes_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "horas_extras_solicitacoes_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2510,23 +2559,24 @@ export type Database = {
           created_at: string
           created_by: string
           id: string
-          inserted_products: Json
+          inserted_products: NonNullable<Json>
           module: string
           plant_id: string | null
           total_products: number
-          updated_products: Json
+          updated_products: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           action_type?: string
           client_id: string
           created_at?: string
           created_by: string
           id?: string
-          inserted_products?: Json
+          inserted_products?: NonNullable<Json>
           module?: string
           plant_id?: string | null
           total_products?: number
-          updated_products?: Json
+          updated_products?: NonNullable<Json>
         }
         Update: {
           action_type?: string
@@ -2534,40 +2584,40 @@ export type Database = {
           created_at?: string
           created_by?: string
           id?: string
-          inserted_products?: Json
+          inserted_products?: NonNullable<Json>
           module?: string
           plant_id?: string | null
           total_products?: number
-          updated_products?: Json
+          updated_products?: NonNullable<Json>
         }
         Relationships: [
           {
-            foreignKeyName: 'import_logs_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "import_logs_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'import_logs_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "import_logs_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'import_logs_created_by_fkey'
-            columns: ['created_by']
+            foreignKeyName: "import_logs_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'import_logs_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "import_logs_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2578,6 +2628,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -2592,18 +2643,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'inventory_categories_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "inventory_categories_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'inventory_categories_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "inventory_categories_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2624,6 +2675,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -2658,18 +2710,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'inventory_products_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "inventory_products_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'inventory_products_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "inventory_products_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2681,6 +2733,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           product_id?: string | null
@@ -2697,25 +2750,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'inventory_request_items_product_id_fkey'
-            columns: ['product_id']
+            foreignKeyName: "inventory_request_items_product_id_fkey"
+            columns: ["product_id"]
             isOneToOne: false
-            referencedRelation: 'inventory_products'
-            referencedColumns: ['id']
+            referencedRelation: "inventory_products"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'inventory_request_items_product_id_fkey'
-            columns: ['product_id']
+            foreignKeyName: "inventory_request_items_product_id_fkey"
+            columns: ["product_id"]
             isOneToOne: false
-            referencedRelation: 'v_inventory_product_diagnostics'
-            referencedColumns: ['id']
+            referencedRelation: "v_inventory_product_diagnostics"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'inventory_request_items_request_id_fkey'
-            columns: ['request_id']
+            foreignKeyName: "inventory_request_items_request_id_fkey"
+            columns: ["request_id"]
             isOneToOne: false
-            referencedRelation: 'inventory_requests'
-            referencedColumns: ['id']
+            referencedRelation: "inventory_requests"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2735,6 +2788,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -2767,46 +2821,46 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'inventory_requests_area_id_fkey'
-            columns: ['area_id']
+            foreignKeyName: "inventory_requests_area_id_fkey"
+            columns: ["area_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_areas'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_areas"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'inventory_requests_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "inventory_requests_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'inventory_requests_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "inventory_requests_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'inventory_requests_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "inventory_requests_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'inventory_requests_processed_by_fkey'
-            columns: ['processed_by']
+            foreignKeyName: "inventory_requests_processed_by_fkey"
+            columns: ["processed_by"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'inventory_requests_requester_id_fkey'
-            columns: ['requester_id']
+            foreignKeyName: "inventory_requests_requester_id_fkey"
+            columns: ["requester_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2819,6 +2873,7 @@ export type Database = {
           name: string
           plant_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -2837,25 +2892,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'locations_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "locations_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'locations_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "locations_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'locations_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "locations_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2871,6 +2926,7 @@ export type Database = {
           phone: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           company?: string | null
@@ -2895,25 +2951,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'locker_collaborators_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "locker_collaborators_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'locker_collaborators_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "locker_collaborators_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'locker_collaborators_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "locker_collaborators_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2929,6 +2985,7 @@ export type Database = {
           status: string
           term_url: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           collaborator_id: string
@@ -2953,32 +3010,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'locker_occupations_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "locker_occupations_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'locker_occupations_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "locker_occupations_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'locker_occupations_collaborator_id_fkey'
-            columns: ['collaborator_id']
+            foreignKeyName: "locker_occupations_collaborator_id_fkey"
+            columns: ["collaborator_id"]
             isOneToOne: false
-            referencedRelation: 'locker_collaborators'
-            referencedColumns: ['id']
+            referencedRelation: "locker_collaborators"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'locker_occupations_locker_id_fkey'
-            columns: ['locker_id']
+            foreignKeyName: "locker_occupations_locker_id_fkey"
+            columns: ["locker_id"]
             isOneToOne: false
-            referencedRelation: 'lockers'
-            referencedColumns: ['id']
+            referencedRelation: "lockers"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2992,6 +3049,7 @@ export type Database = {
           location: string
           plant_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -3012,25 +3070,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'lockers_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "lockers_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'lockers_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "lockers_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'lockers_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "lockers_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3042,6 +3100,7 @@ export type Database = {
           name: string
           plant_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -3058,25 +3117,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'maintenance_areas_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_areas_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_areas_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_areas_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_areas_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "maintenance_areas_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3093,6 +3152,7 @@ export type Database = {
           status: string
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id: string
@@ -3119,46 +3179,46 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'maintenance_assets_area_id_fkey'
-            columns: ['area_id']
+            foreignKeyName: "maintenance_assets_area_id_fkey"
+            columns: ["area_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_areas'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_areas"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_assets_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_assets_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_assets_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_assets_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_assets_location_id_fkey'
-            columns: ['location_id']
+            foreignKeyName: "maintenance_assets_location_id_fkey"
+            columns: ["location_id"]
             isOneToOne: false
-            referencedRelation: 'locations'
-            referencedColumns: ['id']
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_assets_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "maintenance_assets_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_assets_sublocation_id_fkey'
-            columns: ['sublocation_id']
+            foreignKeyName: "maintenance_assets_sublocation_id_fkey"
+            columns: ["sublocation_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_sublocations'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_sublocations"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3170,6 +3230,7 @@ export type Database = {
           order_index: number
           plan_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
@@ -3186,11 +3247,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'maintenance_plan_checklist_items_plan_id_fkey'
-            columns: ['plan_id']
+            foreignKeyName: "maintenance_plan_checklist_items_plan_id_fkey"
+            columns: ["plan_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_preventive_plans'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_preventive_plans"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3214,6 +3275,7 @@ export type Database = {
           title: string
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number
           area_id?: string | null
@@ -3254,60 +3316,60 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'maintenance_preventive_plans_area_id_fkey'
-            columns: ['area_id']
+            foreignKeyName: "maintenance_preventive_plans_area_id_fkey"
+            columns: ["area_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_areas'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_areas"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_preventive_plans_asset_id_fkey'
-            columns: ['asset_id']
+            foreignKeyName: "maintenance_preventive_plans_asset_id_fkey"
+            columns: ["asset_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_assets'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_assets"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_preventive_plans_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_preventive_plans_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_preventive_plans_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_preventive_plans_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_preventive_plans_location_id_fkey'
-            columns: ['location_id']
+            foreignKeyName: "maintenance_preventive_plans_location_id_fkey"
+            columns: ["location_id"]
             isOneToOne: false
-            referencedRelation: 'locations'
-            referencedColumns: ['id']
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_preventive_plans_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "maintenance_preventive_plans_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_preventive_plans_priority_id_fkey'
-            columns: ['priority_id']
+            foreignKeyName: "maintenance_preventive_plans_priority_id_fkey"
+            columns: ["priority_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_priorities'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_priorities"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_preventive_plans_type_id_fkey'
-            columns: ['type_id']
+            foreignKeyName: "maintenance_preventive_plans_type_id_fkey"
+            columns: ["type_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_types'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_types"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3320,6 +3382,7 @@ export type Database = {
           name: string
           sla_hours: number
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           color?: string
@@ -3338,18 +3401,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'maintenance_priorities_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_priorities_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_priorities_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_priorities_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3364,6 +3427,7 @@ export type Database = {
           order_index: number
           step: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           color?: string
@@ -3386,18 +3450,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'maintenance_statuses_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_statuses_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_statuses_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_statuses_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3410,6 +3474,7 @@ export type Database = {
           location_id: string | null
           name: string
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id: string
@@ -3428,32 +3493,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'maintenance_sublocations_area_id_fkey'
-            columns: ['area_id']
+            foreignKeyName: "maintenance_sublocations_area_id_fkey"
+            columns: ["area_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_areas'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_areas"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_sublocations_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_sublocations_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_sublocations_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_sublocations_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_sublocations_location_id_fkey'
-            columns: ['location_id']
+            foreignKeyName: "maintenance_sublocations_location_id_fkey"
+            columns: ["location_id"]
             isOneToOne: false
-            referencedRelation: 'locations'
-            referencedColumns: ['id']
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3467,6 +3532,7 @@ export type Database = {
           ticket_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           created_at?: string
@@ -3487,11 +3553,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'maintenance_ticket_logs_ticket_id_fkey'
-            columns: ['ticket_id']
+            foreignKeyName: "maintenance_ticket_logs_ticket_id_fkey"
+            columns: ["ticket_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_tickets'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_tickets"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3529,6 +3595,7 @@ export type Database = {
           type_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -3597,95 +3664,95 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'maintenance_tickets_area_id_fkey'
-            columns: ['area_id']
+            foreignKeyName: "maintenance_tickets_area_id_fkey"
+            columns: ["area_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_areas'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_areas"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_tickets_asset_id_fkey'
-            columns: ['asset_id']
+            foreignKeyName: "maintenance_tickets_asset_id_fkey"
+            columns: ["asset_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_assets'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_assets"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_tickets_assignee_id_fkey'
-            columns: ['assignee_id']
+            foreignKeyName: "maintenance_tickets_assignee_id_fkey"
+            columns: ["assignee_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_tickets_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_tickets_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_tickets_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_tickets_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_tickets_location_id_fkey'
-            columns: ['location_id']
+            foreignKeyName: "maintenance_tickets_location_id_fkey"
+            columns: ["location_id"]
             isOneToOne: false
-            referencedRelation: 'locations'
-            referencedColumns: ['id']
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_tickets_parent_ticket_id_fkey'
-            columns: ['parent_ticket_id']
+            foreignKeyName: "maintenance_tickets_parent_ticket_id_fkey"
+            columns: ["parent_ticket_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_tickets'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_tickets"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_tickets_plan_id_fkey'
-            columns: ['plan_id']
+            foreignKeyName: "maintenance_tickets_plan_id_fkey"
+            columns: ["plan_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_preventive_plans'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_preventive_plans"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_tickets_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "maintenance_tickets_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_tickets_priority_id_fkey'
-            columns: ['priority_id']
+            foreignKeyName: "maintenance_tickets_priority_id_fkey"
+            columns: ["priority_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_priorities'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_priorities"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_tickets_status_id_fkey'
-            columns: ['status_id']
+            foreignKeyName: "maintenance_tickets_status_id_fkey"
+            columns: ["status_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_statuses'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_statuses"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_tickets_sublocation_id_fkey'
-            columns: ['sublocation_id']
+            foreignKeyName: "maintenance_tickets_sublocation_id_fkey"
+            columns: ["sublocation_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_sublocations'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_sublocations"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_tickets_type_id_fkey'
-            columns: ['type_id']
+            foreignKeyName: "maintenance_tickets_type_id_fkey"
+            columns: ["type_id"]
             isOneToOne: false
-            referencedRelation: 'maintenance_types'
-            referencedColumns: ['id']
+            referencedRelation: "maintenance_types"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3697,6 +3764,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           color?: string
@@ -3713,18 +3781,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'maintenance_types_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_types_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_types_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_types_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3738,6 +3806,7 @@ export type Database = {
           name: string
           plant_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           company: string
@@ -3758,25 +3827,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'maintenance_workers_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_workers_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_workers_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "maintenance_workers_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'maintenance_workers_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "maintenance_workers_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3790,6 +3859,7 @@ export type Database = {
           reference_month: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -3810,32 +3880,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'monthly_goals_data_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "monthly_goals_data_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'monthly_goals_data_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "monthly_goals_data_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'monthly_goals_data_goal_id_fkey'
-            columns: ['goal_id']
+            foreignKeyName: "monthly_goals_data_goal_id_fkey"
+            columns: ["goal_id"]
             isOneToOne: false
-            referencedRelation: 'goals_book'
-            referencedColumns: ['id']
+            referencedRelation: "goals_book"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'monthly_goals_data_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "monthly_goals_data_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3851,6 +3921,7 @@ export type Database = {
           status: string
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string
@@ -3875,39 +3946,39 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'ocs_acoes_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "ocs_acoes_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ocs_acoes_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "ocs_acoes_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ocs_acoes_ocs_id_fkey'
-            columns: ['ocs_id']
+            foreignKeyName: "ocs_acoes_ocs_id_fkey"
+            columns: ["ocs_id"]
             isOneToOne: false
-            referencedRelation: 'ocs_observacoes'
-            referencedColumns: ['id']
+            referencedRelation: "ocs_observacoes"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ocs_acoes_responsavel_id_fkey'
-            columns: ['responsavel_id']
+            foreignKeyName: "ocs_acoes_responsavel_id_fkey"
+            columns: ["responsavel_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ocs_acoes_task_id_fkey'
-            columns: ['task_id']
+            foreignKeyName: "ocs_acoes_task_id_fkey"
+            columns: ["task_id"]
             isOneToOne: false
-            referencedRelation: 'tasks'
-            referencedColumns: ['id']
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -3926,11 +3997,12 @@ export type Database = {
           observado_name: string | null
           observador: string | null
           plant_id: string | null
-          respostas: Json
+          respostas: NonNullable<Json>
           status: string
           turno: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           atividade?: string | null
           client_id: string
@@ -3945,7 +4017,7 @@ export type Database = {
           observado_name?: string | null
           observador?: string | null
           plant_id?: string | null
-          respostas?: Json
+          respostas?: NonNullable<Json>
           status?: string
           turno?: string | null
           updated_at?: string
@@ -3964,39 +4036,39 @@ export type Database = {
           observado_name?: string | null
           observador?: string | null
           plant_id?: string | null
-          respostas?: Json
+          respostas?: NonNullable<Json>
           status?: string
           turno?: string | null
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: 'ocs_observacoes_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "ocs_observacoes_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ocs_observacoes_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "ocs_observacoes_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ocs_observacoes_observador_fkey'
-            columns: ['observador']
+            foreignKeyName: "ocs_observacoes_observador_fkey"
+            columns: ["observador"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ocs_observacoes_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "ocs_observacoes_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4008,6 +4080,7 @@ export type Database = {
           id: string
           plant_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           collaborator_id: string
@@ -4024,32 +4097,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'org_collaborator_plants_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "org_collaborator_plants_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'org_collaborator_plants_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "org_collaborator_plants_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'org_collaborator_plants_collaborator_id_fkey'
-            columns: ['collaborator_id']
+            foreignKeyName: "org_collaborator_plants_collaborator_id_fkey"
+            columns: ["collaborator_id"]
             isOneToOne: false
-            referencedRelation: 'org_collaborators'
-            referencedColumns: ['id']
+            referencedRelation: "org_collaborators"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'org_collaborator_plants_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "org_collaborator_plants_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4068,6 +4141,7 @@ export type Database = {
           plant_id: string | null
           unit_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -4098,46 +4172,46 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'org_collaborators_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "org_collaborators_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'org_collaborators_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "org_collaborators_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'org_collaborators_function_id_fkey'
-            columns: ['function_id']
+            foreignKeyName: "org_collaborators_function_id_fkey"
+            columns: ["function_id"]
             isOneToOne: false
-            referencedRelation: 'org_functions'
-            referencedColumns: ['id']
+            referencedRelation: "org_functions"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'org_collaborators_manager_id_fkey'
-            columns: ['manager_id']
+            foreignKeyName: "org_collaborators_manager_id_fkey"
+            columns: ["manager_id"]
             isOneToOne: false
-            referencedRelation: 'org_collaborators'
-            referencedColumns: ['id']
+            referencedRelation: "org_collaborators"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'org_collaborators_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "org_collaborators_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'org_collaborators_unit_id_fkey'
-            columns: ['unit_id']
+            foreignKeyName: "org_collaborators_unit_id_fkey"
+            columns: ["unit_id"]
             isOneToOne: false
-            referencedRelation: 'org_units'
-            referencedColumns: ['id']
+            referencedRelation: "org_units"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4149,6 +4223,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -4165,18 +4240,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'org_functions_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "org_functions_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'org_functions_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "org_functions_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4189,6 +4264,7 @@ export type Database = {
           name: string
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -4207,25 +4283,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'org_units_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "org_units_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'org_units_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "org_units_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'org_units_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "org_units_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4236,6 +4312,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -4250,18 +4327,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'package_types_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "package_types_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'package_types_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "package_types_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4284,6 +4361,7 @@ export type Database = {
           status: string
           tracking_code: string | null
         }
+        ComputedFields: never
         Insert: {
           arrival_date: string
           attachment_url?: string | null
@@ -4322,32 +4400,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'packages_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "packages_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'packages_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "packages_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'packages_package_type_id_fkey'
-            columns: ['package_type_id']
+            foreignKeyName: "packages_package_type_id_fkey"
+            columns: ["package_type_id"]
             isOneToOne: false
-            referencedRelation: 'package_types'
-            referencedColumns: ['id']
+            referencedRelation: "package_types"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'packages_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "packages_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4360,6 +4438,7 @@ export type Database = {
           id: string
           plant_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -4378,25 +4457,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'plant_non_working_days_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "plant_non_working_days_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'plant_non_working_days_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "plant_non_working_days_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'plant_non_working_days_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "plant_non_working_days_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4412,6 +4491,7 @@ export type Database = {
           updated_at: string
           usage_instructions: string
         }
+        ComputedFields: never
         Insert: {
           asset_number?: string | null
           client_id: string
@@ -4436,25 +4516,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'plant_tools_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "plant_tools_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'plant_tools_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "plant_tools_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'plant_tools_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "plant_tools_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4468,6 +4548,7 @@ export type Database = {
           map_url: string | null
           name: string
         }
+        ComputedFields: never
         Insert: {
           city: string
           client_id: string
@@ -4488,18 +4569,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'plants_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "plants_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'plants_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "plants_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4515,6 +4596,7 @@ export type Database = {
           plant_id: string
           total_quantity: number
         }
+        ComputedFields: never
         Insert: {
           ca_number?: string | null
           client_id: string
@@ -4539,25 +4621,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'ppe_items_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "ppe_items_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ppe_items_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "ppe_items_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ppe_items_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "ppe_items_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4577,6 +4659,7 @@ export type Database = {
           status: string
           visitor_name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           collaborator_id?: string | null
@@ -4609,39 +4692,39 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'ppe_loans_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "ppe_loans_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ppe_loans_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "ppe_loans_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ppe_loans_collaborator_id_fkey'
-            columns: ['collaborator_id']
+            foreignKeyName: "ppe_loans_collaborator_id_fkey"
+            columns: ["collaborator_id"]
             isOneToOne: false
-            referencedRelation: 'org_collaborators'
-            referencedColumns: ['id']
+            referencedRelation: "org_collaborators"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ppe_loans_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "ppe_loans_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ppe_loans_ppe_id_fkey'
-            columns: ['ppe_id']
+            foreignKeyName: "ppe_loans_ppe_id_fkey"
+            columns: ["ppe_id"]
             isOneToOne: false
-            referencedRelation: 'ppe_items'
-            referencedColumns: ['id']
+            referencedRelation: "ppe_items"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4650,16 +4733,17 @@ export type Database = {
           client_id: string
           created_at: string
           description: string | null
-          flow_data: Json
+          flow_data: NonNullable<Json>
           id: string
           name: string
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
           description?: string | null
-          flow_data?: Json
+          flow_data?: NonNullable<Json>
           id?: string
           name: string
           plant_id?: string | null
@@ -4668,32 +4752,32 @@ export type Database = {
           client_id?: string
           created_at?: string
           description?: string | null
-          flow_data?: Json
+          flow_data?: NonNullable<Json>
           id?: string
           name?: string
           plant_id?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: 'process_flowcharts_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "process_flowcharts_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'process_flowcharts_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "process_flowcharts_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'process_flowcharts_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "process_flowcharts_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4710,6 +4794,7 @@ export type Database = {
           name: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           accessible_menus?: Json | null
           authorized_plants?: Json | null
@@ -4736,18 +4821,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'profiles_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "profiles_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'profiles_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "profiles_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4761,8 +4846,9 @@ export type Database = {
           description: string | null
           id: string
           name: string
-          photos: Json
+          photos: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           address: string
           city: string
@@ -4772,7 +4858,7 @@ export type Database = {
           description?: string | null
           id?: string
           name: string
-          photos?: Json
+          photos?: NonNullable<Json>
         }
         Update: {
           address?: string
@@ -4783,22 +4869,22 @@ export type Database = {
           description?: string | null
           id?: string
           name?: string
-          photos?: Json
+          photos?: NonNullable<Json>
         }
         Relationships: [
           {
-            foreignKeyName: 'properties_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "properties_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'properties_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "properties_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4809,6 +4895,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -4823,18 +4910,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'property_cost_centers_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "property_cost_centers_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'property_cost_centers_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "property_cost_centers_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4849,6 +4936,7 @@ export type Database = {
           name: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           cost_center_id?: string | null
@@ -4871,25 +4959,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'property_guests_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "property_guests_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'property_guests_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "property_guests_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'property_guests_cost_center_id_fkey'
-            columns: ['cost_center_id']
+            foreignKeyName: "property_guests_cost_center_id_fkey"
+            columns: ["cost_center_id"]
             isOneToOne: false
-            referencedRelation: 'property_cost_centers'
-            referencedColumns: ['id']
+            referencedRelation: "property_cost_centers"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4908,6 +4996,7 @@ export type Database = {
           total_amount: number
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number
           check_in_date: string
@@ -4938,39 +5027,39 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'property_reservations_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "property_reservations_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'property_reservations_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "property_reservations_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'property_reservations_guest_id_fkey'
-            columns: ['guest_id']
+            foreignKeyName: "property_reservations_guest_id_fkey"
+            columns: ["guest_id"]
             isOneToOne: false
-            referencedRelation: 'property_guests'
-            referencedColumns: ['id']
+            referencedRelation: "property_guests"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'property_reservations_property_id_fkey'
-            columns: ['property_id']
+            foreignKeyName: "property_reservations_property_id_fkey"
+            columns: ["property_id"]
             isOneToOne: false
-            referencedRelation: 'properties'
-            referencedColumns: ['id']
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'property_reservations_room_id_fkey'
-            columns: ['room_id']
+            foreignKeyName: "property_reservations_room_id_fkey"
+            columns: ["room_id"]
             isOneToOne: false
-            referencedRelation: 'property_rooms'
-            referencedColumns: ['id']
+            referencedRelation: "property_rooms"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4986,6 +5075,7 @@ export type Database = {
           name: string
           property_id: string
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string
           beds_quantity?: number
@@ -5010,25 +5100,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'property_rooms_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "property_rooms_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'property_rooms_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "property_rooms_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'property_rooms_property_id_fkey'
-            columns: ['property_id']
+            foreignKeyName: "property_rooms_property_id_fkey"
+            columns: ["property_id"]
             isOneToOne: false
-            referencedRelation: 'properties'
-            referencedColumns: ['id']
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -5041,6 +5131,7 @@ export type Database = {
           phone: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -5066,27 +5157,28 @@ export type Database = {
           id: string
           is_conditional: boolean
           is_required: boolean
-          options: Json
+          options: NonNullable<Json>
           order_index: number
           parent_question_id: string | null
           question_type: string
           survey_id: string
           title: string
-          trigger_values: Json
+          trigger_values: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
           id?: string
           is_conditional?: boolean
           is_required?: boolean
-          options?: Json
+          options?: NonNullable<Json>
           order_index?: number
           parent_question_id?: string | null
           question_type: string
           survey_id: string
           title: string
-          trigger_values?: Json
+          trigger_values?: NonNullable<Json>
         }
         Update: {
           created_at?: string
@@ -5094,28 +5186,28 @@ export type Database = {
           id?: string
           is_conditional?: boolean
           is_required?: boolean
-          options?: Json
+          options?: NonNullable<Json>
           order_index?: number
           parent_question_id?: string | null
           question_type?: string
           survey_id?: string
           title?: string
-          trigger_values?: Json
+          trigger_values?: NonNullable<Json>
         }
         Relationships: [
           {
-            foreignKeyName: 'satisfaction_survey_questions_parent_question_id_fkey'
-            columns: ['parent_question_id']
+            foreignKeyName: "satisfaction_survey_questions_parent_question_id_fkey"
+            columns: ["parent_question_id"]
             isOneToOne: false
-            referencedRelation: 'satisfaction_survey_questions'
-            referencedColumns: ['id']
+            referencedRelation: "satisfaction_survey_questions"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'satisfaction_survey_questions_survey_id_fkey'
-            columns: ['survey_id']
+            foreignKeyName: "satisfaction_survey_questions_survey_id_fkey"
+            columns: ["survey_id"]
             isOneToOne: false
-            referencedRelation: 'satisfaction_surveys'
-            referencedColumns: ['id']
+            referencedRelation: "satisfaction_surveys"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -5128,6 +5220,7 @@ export type Database = {
           response_id: string
           text_value: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -5146,18 +5239,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'satisfaction_survey_response_answers_question_id_fkey'
-            columns: ['question_id']
+            foreignKeyName: "satisfaction_survey_response_answers_question_id_fkey"
+            columns: ["question_id"]
             isOneToOne: false
-            referencedRelation: 'satisfaction_survey_questions'
-            referencedColumns: ['id']
+            referencedRelation: "satisfaction_survey_questions"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'satisfaction_survey_response_answers_response_id_fkey'
-            columns: ['response_id']
+            foreignKeyName: "satisfaction_survey_response_answers_response_id_fkey"
+            columns: ["response_id"]
             isOneToOne: false
-            referencedRelation: 'satisfaction_survey_responses'
-            referencedColumns: ['id']
+            referencedRelation: "satisfaction_survey_responses"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -5171,6 +5264,7 @@ export type Database = {
           submitted_at: string
           survey_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           device_info?: Json | null
@@ -5191,32 +5285,32 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'satisfaction_survey_responses_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "satisfaction_survey_responses_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'satisfaction_survey_responses_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "satisfaction_survey_responses_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'satisfaction_survey_responses_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "satisfaction_survey_responses_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'satisfaction_survey_responses_survey_id_fkey'
-            columns: ['survey_id']
+            foreignKeyName: "satisfaction_survey_responses_survey_id_fkey"
+            columns: ["survey_id"]
             isOneToOne: false
-            referencedRelation: 'satisfaction_surveys'
-            referencedColumns: ['id']
+            referencedRelation: "satisfaction_surveys"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -5230,6 +5324,7 @@ export type Database = {
           start_time: string
           survey_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           days_of_week?: number[] | null
@@ -5250,11 +5345,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'satisfaction_survey_schedules_survey_id_fkey'
-            columns: ['survey_id']
+            foreignKeyName: "satisfaction_survey_schedules_survey_id_fkey"
+            columns: ["survey_id"]
             isOneToOne: false
-            referencedRelation: 'satisfaction_surveys'
-            referencedColumns: ['id']
+            referencedRelation: "satisfaction_surveys"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -5274,6 +5369,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           allow_multiple_responses?: boolean
           client_id: string
@@ -5306,25 +5402,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'satisfaction_surveys_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "satisfaction_surveys_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'satisfaction_surveys_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "satisfaction_surveys_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'satisfaction_surveys_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "satisfaction_surveys_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -5342,6 +5438,7 @@ export type Database = {
           name: string
           plant_id: string
         }
+        ComputedFields: never
         Insert: {
           alert_lead_days?: number
           client_id: string
@@ -5370,25 +5467,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'sector_documents_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "sector_documents_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'sector_documents_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "sector_documents_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'sector_documents_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "sector_documents_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -5407,6 +5504,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -5452,6 +5550,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -5497,6 +5596,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -5542,6 +5642,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -5587,6 +5688,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -5632,6 +5734,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -5677,6 +5780,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -5722,6 +5826,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -5767,6 +5872,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -5812,6 +5918,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -5857,6 +5964,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -5902,6 +6010,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -5947,6 +6056,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -5992,6 +6102,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -6037,6 +6148,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -6082,6 +6194,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -6127,6 +6240,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -6172,6 +6286,7 @@ export type Database = {
           plant_id: string | null
           severity: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -6214,6 +6329,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6250,6 +6366,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6286,6 +6403,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6322,6 +6440,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6358,6 +6477,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6394,6 +6514,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6430,6 +6551,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6466,6 +6588,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6502,6 +6625,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6538,6 +6662,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6574,6 +6699,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6610,6 +6736,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6646,6 +6773,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6682,6 +6810,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6718,6 +6847,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6754,6 +6884,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6790,6 +6921,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6826,6 +6958,7 @@ export type Database = {
           title: string | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string | null
           category_id?: string | null
@@ -6869,6 +7002,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -6926,6 +7060,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -6983,6 +7118,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7040,6 +7176,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7097,6 +7234,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7154,6 +7292,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7211,6 +7350,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7268,6 +7408,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7325,6 +7466,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7382,6 +7524,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7439,6 +7582,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7496,6 +7640,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7553,6 +7698,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7610,6 +7756,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7667,6 +7814,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7724,6 +7872,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7781,6 +7930,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7838,6 +7988,7 @@ export type Database = {
           total_executions: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           action_plan?: Json | null
           audit_id?: string | null
@@ -7884,6 +8035,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -7908,6 +8060,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -7932,6 +8085,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -7956,6 +8110,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -7980,6 +8135,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -8004,6 +8160,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -8028,6 +8185,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -8052,6 +8210,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -8076,6 +8235,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -8100,6 +8260,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -8124,6 +8285,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -8148,6 +8310,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -8172,6 +8335,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -8196,6 +8360,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -8220,6 +8385,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -8244,6 +8410,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -8268,6 +8435,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -8292,6 +8460,7 @@ export type Database = {
           id: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -8321,6 +8490,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8360,6 +8530,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8399,6 +8570,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8438,6 +8610,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8477,6 +8650,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8516,6 +8690,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8555,6 +8730,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8594,6 +8770,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8633,6 +8810,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8672,6 +8850,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8711,6 +8890,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8750,6 +8930,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8789,6 +8970,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8828,6 +9010,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8867,6 +9050,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8906,6 +9090,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8945,6 +9130,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -8984,6 +9170,7 @@ export type Database = {
           observations: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           corrective_assignee_id?: string | null
@@ -9026,6 +9213,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9074,6 +9262,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9122,6 +9311,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9170,6 +9360,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9218,6 +9409,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9266,6 +9458,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9314,6 +9507,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9362,6 +9556,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9410,6 +9605,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9458,6 +9654,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9506,6 +9703,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9554,6 +9752,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9602,6 +9801,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9650,6 +9850,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9698,6 +9899,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9746,6 +9948,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9794,6 +9997,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9842,6 +10046,7 @@ export type Database = {
           status: string | null
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           audit_id?: string | null
@@ -9884,6 +10089,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -9914,6 +10120,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -9944,6 +10151,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -9974,6 +10182,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10004,6 +10213,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10034,6 +10244,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10064,6 +10275,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10094,6 +10306,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10124,6 +10337,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10154,6 +10368,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10184,6 +10399,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10214,6 +10430,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10244,6 +10461,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10274,6 +10492,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10304,6 +10523,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10334,6 +10554,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10364,6 +10585,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10394,6 +10616,7 @@ export type Database = {
           name: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -10430,6 +10653,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -10478,6 +10702,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -10526,6 +10751,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -10574,6 +10800,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -10622,6 +10849,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -10670,6 +10898,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -10718,6 +10947,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -10766,6 +10996,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -10815,6 +11046,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -10866,6 +11098,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -10917,6 +11150,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -10968,6 +11202,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -11019,6 +11254,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -11070,6 +11306,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -11121,6 +11358,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -11172,6 +11410,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -11223,6 +11462,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -11274,6 +11514,7 @@ export type Database = {
           title: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_notice_days?: number | null
           client_id?: string | null
@@ -11317,6 +11558,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11344,6 +11586,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11371,6 +11614,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11398,6 +11642,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11425,6 +11670,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11452,6 +11698,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11479,6 +11726,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11506,6 +11754,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11533,6 +11782,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11560,6 +11810,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11587,6 +11838,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11614,6 +11866,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11641,6 +11894,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11668,6 +11922,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11695,6 +11950,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11722,6 +11978,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11749,6 +12006,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11776,6 +12034,7 @@ export type Database = {
           name: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11802,6 +12061,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11826,6 +12086,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11850,6 +12111,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11874,6 +12136,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11898,6 +12161,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11922,6 +12186,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11946,6 +12211,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11970,6 +12236,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -11994,6 +12261,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -12018,6 +12286,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -12042,6 +12311,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -12066,6 +12336,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -12090,6 +12361,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -12114,6 +12386,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -12138,6 +12411,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -12162,6 +12436,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -12186,6 +12461,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -12210,6 +12486,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           code?: string | null
@@ -12239,6 +12516,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12278,6 +12556,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12317,6 +12596,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12356,6 +12636,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12395,6 +12676,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12434,6 +12716,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12473,6 +12756,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12512,6 +12796,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12551,6 +12836,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12590,6 +12876,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12629,6 +12916,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12668,6 +12956,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12707,6 +12996,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12746,6 +13036,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12785,6 +13076,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12824,6 +13116,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12863,6 +13156,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12902,6 +13196,7 @@ export type Database = {
           reference_month: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           budgeted_amount?: number | null
@@ -12939,6 +13234,7 @@ export type Database = {
           polygon_data: Json | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -12972,6 +13268,7 @@ export type Database = {
           polygon_data: Json | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13005,6 +13302,7 @@ export type Database = {
           polygon_data: Json | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13038,6 +13336,7 @@ export type Database = {
           polygon_data: Json | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13071,6 +13370,7 @@ export type Database = {
           polygon_data: Json | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13104,6 +13404,7 @@ export type Database = {
           polygon_data: Json | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13137,6 +13438,7 @@ export type Database = {
           polygon_data: Json | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13170,6 +13472,7 @@ export type Database = {
           polygon_data: Json | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13203,6 +13506,7 @@ export type Database = {
           polygon_data: Json | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13237,6 +13541,7 @@ export type Database = {
           target_percentage: number | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13273,6 +13578,7 @@ export type Database = {
           target_percentage: number | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13309,6 +13615,7 @@ export type Database = {
           target_percentage: number | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13345,6 +13652,7 @@ export type Database = {
           target_percentage: number | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13381,6 +13689,7 @@ export type Database = {
           target_percentage: number | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13417,6 +13726,7 @@ export type Database = {
           target_percentage: number | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13453,6 +13763,7 @@ export type Database = {
           target_percentage: number | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13489,6 +13800,7 @@ export type Database = {
           target_percentage: number | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13525,6 +13837,7 @@ export type Database = {
           target_percentage: number | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -13566,6 +13879,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -13617,6 +13931,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -13668,6 +13983,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -13719,6 +14035,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -13770,6 +14087,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -13821,6 +14139,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -13872,6 +14191,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -13923,6 +14243,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -13974,6 +14295,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -14025,6 +14347,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -14076,6 +14399,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -14127,6 +14451,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -14178,6 +14503,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -14229,6 +14555,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -14280,6 +14607,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -14331,6 +14659,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -14382,6 +14711,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -14433,6 +14763,7 @@ export type Database = {
           start_time: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           area_id?: string | null
@@ -14474,6 +14805,7 @@ export type Database = {
           modules: Json | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           backed_up_at?: string
           id?: string | null
@@ -14496,6 +14828,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14520,6 +14853,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14544,6 +14878,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14568,6 +14903,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14592,6 +14928,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14616,6 +14953,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14640,6 +14978,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14664,6 +15003,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14688,6 +15028,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14712,6 +15053,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14736,6 +15078,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14760,6 +15103,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14784,6 +15128,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14808,6 +15153,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14832,6 +15178,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14856,6 +15203,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14880,6 +15228,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14904,6 +15253,7 @@ export type Database = {
           name: string | null
           service_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -14934,6 +15284,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -14976,6 +15327,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15018,6 +15370,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15060,6 +15413,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15102,6 +15456,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15144,6 +15499,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15186,6 +15542,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15228,6 +15585,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15270,6 +15628,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15312,6 +15671,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15354,6 +15714,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15396,6 +15757,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15438,6 +15800,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15480,6 +15843,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15522,6 +15886,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15564,6 +15929,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15606,6 +15972,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15648,6 +16015,7 @@ export type Database = {
           reference_month: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -15689,6 +16057,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -15728,6 +16097,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -15767,6 +16137,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -15806,6 +16177,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -15845,6 +16217,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -15884,6 +16257,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -15923,6 +16297,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -15962,6 +16337,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -16001,6 +16377,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -16040,6 +16417,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -16079,6 +16457,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -16118,6 +16497,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -16157,6 +16537,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -16196,6 +16577,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -16235,6 +16617,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -16274,6 +16657,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -16313,6 +16697,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -16352,6 +16737,7 @@ export type Database = {
           status: boolean | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -16383,16 +16769,17 @@ export type Database = {
           id: string
           new_email: string
           old_email: string
-          row_data: Json
+          row_data: NonNullable<Json>
           source_table: string
           taken_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           new_email: string
           old_email: string
-          row_data: Json
+          row_data: NonNullable<Json>
           source_table: string
           taken_at?: string
           user_id: string
@@ -16401,7 +16788,7 @@ export type Database = {
           id?: string
           new_email?: string
           old_email?: string
-          row_data?: Json
+          row_data?: NonNullable<Json>
           source_table?: string
           taken_at?: string
           user_id?: string
@@ -16423,6 +16810,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -16468,6 +16856,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -16513,6 +16902,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -16558,6 +16948,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -16603,6 +16994,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -16648,6 +17040,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -16693,6 +17086,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -16738,6 +17132,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -16783,6 +17178,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -16828,6 +17224,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -16873,6 +17270,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -16918,6 +17316,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -16963,6 +17362,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -17008,6 +17408,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -17053,6 +17454,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -17098,6 +17500,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -17143,6 +17546,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -17188,6 +17592,7 @@ export type Database = {
           verification_status: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           completion_date?: string | null
@@ -17234,6 +17639,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17282,6 +17688,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17330,6 +17737,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17378,6 +17786,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17426,6 +17835,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17474,6 +17884,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17522,6 +17933,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17570,6 +17982,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17618,6 +18031,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17666,6 +18080,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17714,6 +18129,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17762,6 +18178,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17810,6 +18227,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17858,6 +18276,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17906,6 +18325,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -17954,6 +18374,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -18002,6 +18423,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -18050,6 +18472,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company_id?: string | null
@@ -18089,6 +18512,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18110,6 +18534,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18131,6 +18556,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18152,6 +18578,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18173,6 +18600,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18194,6 +18622,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18215,6 +18644,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18236,6 +18666,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18257,6 +18688,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18278,6 +18710,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18299,6 +18732,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18320,6 +18754,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18341,6 +18776,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18362,6 +18798,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18383,6 +18820,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18404,6 +18842,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18425,6 +18864,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18446,6 +18886,7 @@ export type Database = {
           id: string | null
           training_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           function_id?: string | null
@@ -18464,15 +18905,16 @@ export type Database = {
         Row: {
           email: string
           id: string
-          row_data: Json
+          row_data: NonNullable<Json>
           source_table: string
           taken_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           email: string
           id?: string
-          row_data: Json
+          row_data: NonNullable<Json>
           source_table: string
           taken_at?: string
           user_id: string
@@ -18480,7 +18922,7 @@ export type Database = {
         Update: {
           email?: string
           id?: string
-          row_data?: Json
+          row_data?: NonNullable<Json>
           source_table?: string
           taken_at?: string
           user_id?: string
@@ -18494,6 +18936,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18515,6 +18958,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18536,6 +18980,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18557,6 +19002,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18578,6 +19024,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18599,6 +19046,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18620,6 +19068,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18641,6 +19090,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18662,6 +19112,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18683,6 +19134,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18704,6 +19156,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18725,6 +19178,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18746,6 +19200,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18767,6 +19222,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18788,6 +19244,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18809,6 +19266,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18830,6 +19288,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18851,6 +19310,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -18882,6 +19342,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -18933,6 +19394,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -18984,6 +19446,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19035,6 +19498,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19086,6 +19550,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19137,6 +19602,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19188,6 +19654,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19239,6 +19706,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19290,6 +19758,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19341,6 +19810,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19392,6 +19862,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19443,6 +19914,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19494,6 +19966,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19545,6 +20018,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19596,6 +20070,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19647,6 +20122,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19698,6 +20174,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19749,6 +20226,7 @@ export type Database = {
           unit_of_measure: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           client_id?: string | null
@@ -19791,6 +20269,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -19815,6 +20294,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -19839,6 +20319,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -19863,6 +20344,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -19887,6 +20369,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -19911,6 +20394,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -19935,6 +20419,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -19959,6 +20444,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -19983,6 +20469,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -20007,6 +20494,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -20031,6 +20519,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -20055,6 +20544,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -20079,6 +20569,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -20103,6 +20594,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -20127,6 +20619,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -20151,6 +20644,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -20175,6 +20669,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -20199,6 +20694,7 @@ export type Database = {
           request_id: string | null
           reserved_quantity: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           product_id?: string | null
@@ -20231,6 +20727,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20279,6 +20776,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20327,6 +20825,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20375,6 +20874,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20423,6 +20923,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20471,6 +20972,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20519,6 +21021,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20567,6 +21070,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20615,6 +21119,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20663,6 +21168,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20711,6 +21217,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20759,6 +21266,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20807,6 +21315,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20855,6 +21364,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20903,6 +21413,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20951,6 +21462,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -20999,6 +21511,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -21047,6 +21560,7 @@ export type Database = {
           status: string | null
           total_items: number | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -21087,6 +21601,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21111,6 +21626,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21135,6 +21651,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21159,6 +21676,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21183,6 +21701,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21207,6 +21726,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21231,6 +21751,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21255,6 +21776,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21279,6 +21801,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21303,6 +21826,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21327,6 +21851,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21351,6 +21876,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21375,6 +21901,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21399,6 +21926,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21423,6 +21951,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21447,6 +21976,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21471,6 +22001,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21495,6 +22026,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -21524,6 +22056,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -21563,6 +22096,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -21602,6 +22136,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -21641,6 +22176,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -21680,6 +22216,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -21719,6 +22256,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -21758,6 +22296,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -21797,6 +22336,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -21836,6 +22376,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -21875,6 +22416,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -21914,6 +22456,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -21953,6 +22496,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -21992,6 +22536,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -22031,6 +22576,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -22070,6 +22616,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -22109,6 +22656,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -22148,6 +22696,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -22187,6 +22736,7 @@ export type Database = {
           status: string | null
           sublocation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -22221,6 +22771,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22245,6 +22796,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22269,6 +22821,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22293,6 +22846,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22317,6 +22871,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22341,6 +22896,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22365,6 +22921,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22389,6 +22946,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22413,6 +22971,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22437,6 +22996,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22461,6 +23021,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22485,6 +23046,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22509,6 +23071,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22533,6 +23096,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22557,6 +23121,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22581,6 +23146,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22605,6 +23171,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22629,6 +23196,7 @@ export type Database = {
           order_index: number | null
           plan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -22665,6 +23233,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -22725,6 +23294,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -22785,6 +23355,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -22845,6 +23416,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -22905,6 +23477,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -22965,6 +23538,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -23025,6 +23599,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -23085,6 +23660,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -23145,6 +23721,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -23205,6 +23782,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -23265,6 +23843,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -23325,6 +23904,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -23385,6 +23965,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -23445,6 +24026,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -23505,6 +24087,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -23565,6 +24148,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -23625,6 +24209,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -23685,6 +24270,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           advance_days?: number | null
           area_id?: string | null
@@ -23734,6 +24320,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -23761,6 +24348,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -23788,6 +24376,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -23815,6 +24404,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -23842,6 +24432,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -23869,6 +24460,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -23896,6 +24488,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -23923,6 +24516,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -23950,6 +24544,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -23977,6 +24572,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24004,6 +24600,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24031,6 +24628,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24058,6 +24656,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24085,6 +24684,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24112,6 +24712,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24139,6 +24740,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24166,6 +24768,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24193,6 +24796,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24222,6 +24826,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24255,6 +24860,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24288,6 +24894,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24321,6 +24928,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24354,6 +24962,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24387,6 +24996,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24420,6 +25030,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24453,6 +25064,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24486,6 +25098,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24519,6 +25132,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24552,6 +25166,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24585,6 +25200,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24618,6 +25234,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24651,6 +25268,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24684,6 +25302,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24717,6 +25336,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24750,6 +25370,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24783,6 +25404,7 @@ export type Database = {
           order_index: number | null
           step: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -24814,6 +25436,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -24841,6 +25464,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -24868,6 +25492,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -24895,6 +25520,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -24922,6 +25548,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -24949,6 +25576,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -24976,6 +25604,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -25003,6 +25632,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -25030,6 +25660,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -25057,6 +25688,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -25084,6 +25716,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -25111,6 +25744,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -25138,6 +25772,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -25165,6 +25800,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -25192,6 +25828,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -25219,6 +25856,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -25246,6 +25884,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -25273,6 +25912,7 @@ export type Database = {
           location_id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           client_id?: string | null
@@ -25301,6 +25941,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25331,6 +25972,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25361,6 +26003,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25391,6 +26034,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25421,6 +26065,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25451,6 +26096,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25481,6 +26127,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25511,6 +26158,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25541,6 +26189,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25571,6 +26220,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25601,6 +26251,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25631,6 +26282,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25661,6 +26313,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25691,6 +26344,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25721,6 +26375,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25751,6 +26406,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25781,6 +26437,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25811,6 +26468,7 @@ export type Database = {
           ticket_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           created_at?: string | null
@@ -25865,6 +26523,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -25967,6 +26626,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -26069,6 +26729,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -26171,6 +26832,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -26273,6 +26935,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -26375,6 +27038,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -26477,6 +27141,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -26579,6 +27244,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -26681,6 +27347,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -26783,6 +27450,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -26885,6 +27553,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -26987,6 +27656,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -27089,6 +27759,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -27191,6 +27862,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -27293,6 +27965,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -27395,6 +28068,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -27497,6 +28171,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -27599,6 +28274,7 @@ export type Database = {
           type_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_end?: string | null
           actual_start?: string | null
@@ -27675,6 +28351,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -27699,6 +28376,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -27723,6 +28401,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -27747,6 +28426,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -27771,6 +28451,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -27795,6 +28476,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -27819,6 +28501,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -27843,6 +28526,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -27867,6 +28551,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -27891,6 +28576,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -27915,6 +28601,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -27939,6 +28626,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -27963,6 +28651,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -27987,6 +28676,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -28011,6 +28701,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -28035,6 +28726,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -28059,6 +28751,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -28083,6 +28776,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -28109,6 +28803,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28139,6 +28834,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28169,6 +28865,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28199,6 +28896,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28229,6 +28927,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28259,6 +28958,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28289,6 +28989,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28319,6 +29020,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28349,6 +29051,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28379,6 +29082,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28409,6 +29113,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28439,6 +29144,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28469,6 +29175,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28499,6 +29206,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28529,6 +29237,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28559,6 +29268,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28589,6 +29299,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28619,6 +29330,7 @@ export type Database = {
           name: string | null
           plant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           company?: string | null
@@ -28652,6 +29364,7 @@ export type Database = {
           name: string | null
           role: string | null
         }
+        ComputedFields: never
         Insert: {
           accessible_menus?: Json | null
           authorized_plants?: Json | null
@@ -28690,6 +29403,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -28726,6 +29440,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -28762,6 +29477,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -28798,6 +29514,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -28834,6 +29551,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -28870,6 +29588,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -28906,6 +29625,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -28942,6 +29662,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -28978,6 +29699,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -29014,6 +29736,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -29050,6 +29773,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -29086,6 +29810,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -29122,6 +29847,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -29158,6 +29884,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -29194,6 +29921,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -29230,6 +29958,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -29266,6 +29995,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -29302,6 +30032,7 @@ export type Database = {
           name: string | null
           photos: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -29333,6 +30064,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29354,6 +30086,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29375,6 +30108,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29396,6 +30130,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29417,6 +30152,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29438,6 +30174,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29459,6 +30196,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29480,6 +30218,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29501,6 +30240,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29522,6 +30262,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29543,6 +30284,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29564,6 +30306,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29585,6 +30328,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29606,6 +30350,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29627,6 +30372,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29648,6 +30394,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29669,6 +30416,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29690,6 +30438,7 @@ export type Database = {
           id: string | null
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -29715,6 +30464,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -29748,6 +30498,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -29781,6 +30532,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -29814,6 +30566,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -29847,6 +30600,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -29880,6 +30634,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -29913,6 +30668,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -29946,6 +30702,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -29979,6 +30736,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -30012,6 +30770,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -30045,6 +30804,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -30078,6 +30838,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -30111,6 +30872,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -30144,6 +30906,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -30177,6 +30940,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -30210,6 +30974,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -30243,6 +31008,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -30276,6 +31042,7 @@ export type Database = {
           name: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           cost_center_id?: string | null
@@ -30313,6 +31080,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30358,6 +31126,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30403,6 +31172,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30448,6 +31218,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30493,6 +31264,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30538,6 +31310,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30583,6 +31356,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30628,6 +31402,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30673,6 +31448,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30718,6 +31494,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30763,6 +31540,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30808,6 +31586,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30853,6 +31632,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30898,6 +31678,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30943,6 +31724,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -30988,6 +31770,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -31033,6 +31816,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -31078,6 +31862,7 @@ export type Database = {
           total_amount: number | null
           voucher: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_number?: number | null
           check_in_date?: string | null
@@ -31120,6 +31905,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31156,6 +31942,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31192,6 +31979,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31228,6 +32016,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31264,6 +32053,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31300,6 +32090,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31336,6 +32127,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31372,6 +32164,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31408,6 +32201,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31444,6 +32238,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31480,6 +32275,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31516,6 +32312,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31552,6 +32349,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31588,6 +32386,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31624,6 +32423,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31660,6 +32460,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31696,6 +32497,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31732,6 +32534,7 @@ export type Database = {
           name: string | null
           property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bed_type?: string | null
           beds_quantity?: number | null
@@ -31770,6 +32573,7 @@ export type Database = {
           tablename: string
           with_check: string | null
         }
+        ComputedFields: never
         Insert: {
           backup_tag?: string
           cmd?: string | null
@@ -31811,6 +32615,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -31850,6 +32655,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -31889,6 +32695,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -31928,6 +32735,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -31967,6 +32775,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -32006,6 +32815,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -32045,6 +32855,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -32084,6 +32895,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -32123,6 +32935,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -32162,6 +32975,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -32201,6 +33015,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -32240,6 +33055,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -32279,6 +33095,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -32318,6 +33135,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -32357,6 +33175,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -32396,6 +33215,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -32435,6 +33255,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -32474,6 +33295,7 @@ export type Database = {
           return_to_requester: boolean | null
           sla_days: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           color?: string | null
@@ -32509,6 +33331,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32536,6 +33359,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32563,6 +33387,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32590,6 +33415,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32617,6 +33443,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32644,6 +33471,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32671,6 +33499,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32698,6 +33527,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32725,6 +33555,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32752,6 +33583,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32779,6 +33611,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32806,6 +33639,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32833,6 +33667,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32860,6 +33695,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32887,6 +33723,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32914,6 +33751,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32941,6 +33779,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32968,6 +33807,7 @@ export type Database = {
           task_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           content?: string | null
@@ -32994,6 +33834,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33018,6 +33859,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33042,6 +33884,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33066,6 +33909,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33090,6 +33934,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33114,6 +33959,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33138,6 +33984,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33162,6 +34009,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33186,6 +34034,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33210,6 +34059,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33234,6 +34084,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33258,6 +34109,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33282,6 +34134,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33306,6 +34159,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33330,6 +34184,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33354,6 +34209,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33378,6 +34234,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33402,6 +34259,7 @@ export type Database = {
           name: string | null
           sla_hours: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -33448,6 +34306,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -33538,6 +34397,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -33628,6 +34488,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -33718,6 +34579,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -33808,6 +34670,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -33898,6 +34761,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -33988,6 +34852,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -34078,6 +34943,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -34168,6 +35034,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -34258,6 +35125,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -34348,6 +35216,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -34438,6 +35307,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -34528,6 +35398,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -34618,6 +35489,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -34708,6 +35580,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -34798,6 +35671,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -34888,6 +35762,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -34978,6 +35853,7 @@ export type Database = {
           title: string | null
           type_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -35047,6 +35923,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35074,6 +35951,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35101,6 +35979,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35128,6 +36007,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35155,6 +36035,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35182,6 +36063,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35209,6 +36091,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35236,6 +36119,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35263,6 +36147,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35290,6 +36175,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35317,6 +36203,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35344,6 +36231,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35371,6 +36259,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35398,6 +36287,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35425,6 +36315,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35452,6 +36343,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35479,6 +36371,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35506,6 +36399,7 @@ export type Database = {
           name: string | null
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string | null
@@ -35535,6 +36429,7 @@ export type Database = {
           operation: string
           table_name: string
         }
+        ComputedFields: never
         Insert: {
           affected_estimate?: number | null
           block_reason?: string | null
@@ -35560,7 +36455,7 @@ export type Database = {
       system_snapshots_log: {
         Row: {
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           error_message: string | null
           execution_duration_ms: number | null
           id: string
@@ -35570,9 +36465,10 @@ export type Database = {
           tables_count: number
           total_records: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           error_message?: string | null
           execution_duration_ms?: number | null
           id?: string
@@ -35584,7 +36480,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           error_message?: string | null
           execution_duration_ms?: number | null
           id?: string
@@ -35609,6 +36505,7 @@ export type Database = {
           return_to_requester: boolean
           sla_days: number
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           color?: string
@@ -35635,18 +36532,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'task_statuses_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "task_statuses_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'task_statuses_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "task_statuses_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -35659,6 +36556,7 @@ export type Database = {
           task_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type?: string
           content: string
@@ -35677,18 +36575,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'task_timeline_task_id_fkey'
-            columns: ['task_id']
+            foreignKeyName: "task_timeline_task_id_fkey"
+            columns: ["task_id"]
             isOneToOne: false
-            referencedRelation: 'tasks'
-            referencedColumns: ['id']
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'task_timeline_user_id_fkey'
-            columns: ['user_id']
+            foreignKeyName: "task_timeline_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -35700,6 +36598,7 @@ export type Database = {
           name: string
           sla_hours: number
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -35716,18 +36615,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'task_types_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "task_types_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'task_types_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "task_types_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -35761,6 +36660,7 @@ export type Database = {
           title: string
           type_id: string
         }
+        ComputedFields: never
         Insert: {
           accident_id?: string | null
           approval_status?: string | null
@@ -35821,81 +36721,81 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'tasks_accident_id_fkey'
-            columns: ['accident_id']
+            foreignKeyName: "tasks_accident_id_fkey"
+            columns: ["accident_id"]
             isOneToOne: false
-            referencedRelation: 'accidents'
-            referencedColumns: ['id']
+            referencedRelation: "accidents"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'tasks_approved_by_fkey'
-            columns: ['approved_by']
+            foreignKeyName: "tasks_approved_by_fkey"
+            columns: ["approved_by"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'tasks_assignee_id_fkey'
-            columns: ['assignee_id']
+            foreignKeyName: "tasks_assignee_id_fkey"
+            columns: ["assignee_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'tasks_audit_id_fkey'
-            columns: ['audit_id']
+            foreignKeyName: "tasks_audit_id_fkey"
+            columns: ["audit_id"]
             isOneToOne: false
-            referencedRelation: 'audits'
-            referencedColumns: ['id']
+            referencedRelation: "audits"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'tasks_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "tasks_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'tasks_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "tasks_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'tasks_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "tasks_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'tasks_previous_assignee_id_fkey'
-            columns: ['previous_assignee_id']
+            foreignKeyName: "tasks_previous_assignee_id_fkey"
+            columns: ["previous_assignee_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'tasks_requester_id_fkey'
-            columns: ['requester_id']
+            foreignKeyName: "tasks_requester_id_fkey"
+            columns: ["requester_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'tasks_status_id_fkey'
-            columns: ['status_id']
+            foreignKeyName: "tasks_status_id_fkey"
+            columns: ["status_id"]
             isOneToOne: false
-            referencedRelation: 'task_statuses'
-            referencedColumns: ['id']
+            referencedRelation: "task_statuses"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'tasks_type_id_fkey'
-            columns: ['type_id']
+            foreignKeyName: "tasks_type_id_fkey"
+            columns: ["type_id"]
             isOneToOne: false
-            referencedRelation: 'task_types'
-            referencedColumns: ['id']
+            referencedRelation: "task_types"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -35916,6 +36816,7 @@ export type Database = {
           training_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           claimed_at?: string | null
           client_id?: string | null
@@ -35959,6 +36860,7 @@ export type Database = {
           name: string
           validity_months: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -35977,18 +36879,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'trainings_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "trainings_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'trainings_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "trainings_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -35999,6 +36901,7 @@ export type Database = {
           plant_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -36013,11 +36916,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'user_plants_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "user_plants_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -36034,6 +36937,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_by?: string | null
           client_id: string
@@ -36060,39 +36964,39 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'vacations_approved_by_fkey'
-            columns: ['approved_by']
+            foreignKeyName: "vacations_approved_by_fkey"
+            columns: ["approved_by"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'vacations_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "vacations_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'vacations_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "vacations_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'vacations_collaborator_id_fkey'
-            columns: ['collaborator_id']
+            foreignKeyName: "vacations_collaborator_id_fkey"
+            columns: ["collaborator_id"]
             isOneToOne: false
-            referencedRelation: 'org_collaborators'
-            referencedColumns: ['id']
+            referencedRelation: "org_collaborators"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'vacations_plant_id_fkey'
-            columns: ['plant_id']
+            foreignKeyName: "vacations_plant_id_fkey"
+            columns: ["plant_id"]
             isOneToOne: false
-            referencedRelation: 'plants'
-            referencedColumns: ['id']
+            referencedRelation: "plants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -36108,6 +37012,7 @@ export type Database = {
           status: string | null
           url_slug: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           logo_url?: string | null
@@ -36145,20 +37050,21 @@ export type Database = {
           updated_at: string | null
           visibility_status: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
-            foreignKeyName: 'inventory_products_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "inventory_products_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'clients'
-            referencedColumns: ['id']
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'inventory_products_client_id_fkey'
-            columns: ['client_id']
+            foreignKeyName: "inventory_products_client_id_fkey"
+            columns: ["client_id"]
             isOneToOne: false
-            referencedRelation: 'public_clients_branding'
-            referencedColumns: ['id']
+            referencedRelation: "public_clients_branding"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -36195,7 +37101,7 @@ export type Database = {
         }[]
       }
       execute_daily_database_snapshot:
-        | { Args: never; Returns: Json }
+        | { Args: Record<PropertyKey, never>; Returns: Json }
         | { Args: { p_target_date?: string }; Returns: Json }
       facilita_cache_lookup: {
         Args: { p_client: string; p_qnorm: string }
@@ -36245,8 +37151,8 @@ export type Database = {
               updated_at: string | null
             }[]
             SetofOptions: {
-              from: '*'
-              to: 'employees'
+              from: "*"
+              to: "employees"
               isOneToOne: false
               isSetofReturn: true
             }
@@ -36273,8 +37179,8 @@ export type Database = {
               updated_at: string | null
             }[]
             SetofOptions: {
-              from: '*'
-              to: 'employees'
+              from: "*"
+              to: "employees"
               isOneToOne: false
               isSetofReturn: true
             }
@@ -36312,10 +37218,13 @@ export type Database = {
         Args: { p_slug: string }
         Returns: Json
       }
-      get_user_authorized_plants: { Args: never; Returns: Json }
-      get_user_client_id: { Args: never; Returns: string }
-      get_user_role: { Args: never; Returns: string }
-      is_client_active: { Args: never; Returns: boolean }
+      get_user_authorized_plants: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_user_client_id: { Args: Record<PropertyKey, never>; Returns: string }
+      get_user_role: { Args: Record<PropertyKey, never>; Returns: string }
+      is_client_active: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_plant_authorized: { Args: { p_id: string }; Returns: boolean }
       migrate_client_data: {
         Args: { source_client_id: string; target_client_id: string }
@@ -36331,9 +37240,12 @@ export type Database = {
         Args: { p_execution_id: string }
         Returns: Json
       }
-      run_daily_snapshot_job: { Args: never; Returns: undefined }
-      show_limit: { Args: never; Returns: number }
-      show_trgm: { Args: { '': string }; Returns: string[] }
+      run_daily_snapshot_job: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
       submit_audit_execution: {
         Args: {
           p_answers: Json
@@ -36374,7 +37286,7 @@ export type Database = {
         Args: { p_client_id: string }
         Returns: Json
       }
-      unaccent: { Args: { '': string }; Returns: string }
+      unaccent: { Args: { "": string }; Returns: string }
     }
     Enums: {
       [_ in never]: never
@@ -36385,31 +37297,33 @@ export type Database = {
   }
 }
 
-type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
-    : never = never,
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
       Row: infer R
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
-    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
         Row: infer R
       }
       ? R
@@ -36418,23 +37332,23 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema['Tables']
+    | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
-    : never = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Insert: infer I
     }
     ? I
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
         Insert: infer I
       }
       ? I
@@ -36443,23 +37357,23 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema['Tables']
+    | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
-    : never = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U
     }
     ? U
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
         Update: infer U
       }
       ? U
@@ -36468,36 +37382,36 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema['Enums']
+    | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
-    : never = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
-    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
     : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema['CompositeTypes']
+    | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
-    : never = never,
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
-    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
     : never
 
 export const Constants = {
@@ -36505,3 +37419,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
