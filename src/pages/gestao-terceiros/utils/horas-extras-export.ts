@@ -4,6 +4,7 @@ interface ExportHeFilterMeta {
   plantName: string
   periodLabel: string
   companyName?: string
+  employeeName?: string
   statusLabel?: string
   clientName?: string
 }
@@ -257,6 +258,7 @@ export function exportHorasExtrasToPdf(
     <div class="filter-item"><strong>Planta / Unidade:</strong> ${esc(meta.plantName)}</div>
     <div class="filter-item"><strong>Período:</strong> ${esc(meta.periodLabel)}</div>
     ${meta.companyName ? `<div class="filter-item"><strong>Empresa:</strong> ${esc(meta.companyName)}</div>` : ''}
+    ${meta.employeeName ? `<div class="filter-item"><strong>Colaborador:</strong> ${esc(meta.employeeName)}</div>` : ''}
     ${meta.statusLabel ? `<div class="filter-item"><strong>Status:</strong> ${esc(meta.statusLabel)}</div>` : ''}
     <div class="filter-item"><strong>Registros:</strong> ${solicitacoes.length}</div>
   </div>
@@ -391,6 +393,7 @@ export function exportHorasExtrasToXml(
       <planta>${esc(meta.plantName)}</planta>
       <periodo>${esc(meta.periodLabel)}</periodo>
       <empresa>${esc(meta.companyName || 'Todas')}</empresa>
+      <colaborador>${esc(meta.employeeName || 'Todos')}</colaborador>
       <status>${esc(meta.statusLabel || 'Todos')}</status>
     </filtros_aplicados>
     <totais>

@@ -34,6 +34,7 @@ import {
   Building2,
   MapPin,
   FilterX,
+  Users,
   Wallet,
   FileSpreadsheet,
   FileText,
@@ -52,6 +53,7 @@ import { CostCenterEditDialog } from './components/CostCenterEditDialog'
 type FilterState = Record<string, unknown> & {
   plant: string
   company: string
+  employee: string
   status: string
   dateFrom: string
   dateTo: string
@@ -60,6 +62,7 @@ type FilterState = Record<string, unknown> & {
 const DEFAULT_FILTERS: FilterState = {
   plant: 'all',
   company: 'all',
+  employee: 'all',
   status: 'all',
   dateFrom: '',
   dateTo: '',
@@ -251,6 +254,10 @@ export default function HorasExtras() {
 
       if (filters.company && filters.company !== 'all') {
         q = q.eq('company_id', filters.company)
+      }
+
+      if (filters.employee && filters.employee !== 'all') {
+        q = q.eq('employee_id', filters.employee)
       }
 
       if (filters.status && filters.status !== 'all') {
@@ -579,6 +586,11 @@ export default function HorasExtras() {
         ? companies.find((c) => c.id === filters.company)
         : null
 
+    const employeeObj =
+      filters.employee && filters.employee !== 'all'
+        ? employees.find((e) => e.id === filters.employee)
+        : null
+
     const statusMap: Record<string, string> = {
       all: 'Todos os Status',
       pendente: 'Pendente',
@@ -590,10 +602,11 @@ export default function HorasExtras() {
       plantName: plantLabel,
       periodLabel,
       companyName: companyObj?.name,
+      employeeName: employeeObj?.name,
       statusLabel: statusMap[filters.status] || filters.status,
       clientName: activeClient?.name || 'Sistema Aurea',
     }
-  }, [filters, visiblePlants, isAdminOrMaster, companies, activeClient])
+  }, [filters, visiblePlants, isAdminOrMaster, companies, employees, activeClient])
 
   // Ações de exportação no Dashboard
   const handleExportPdf = () => {
@@ -802,7 +815,7 @@ export default function HorasExtras() {
       {/* Barra de Filtros Persistidos */}
       <Card className="bg-slate-50/50 border-slate-200">
         <CardContent className="p-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             <div className="space-y-1">
               <Label className="text-xs text-slate-600 flex items-center gap-1">
                 <MapPin className="h-3 w-3" /> Planta / Unidade
@@ -835,6 +848,25 @@ export default function HorasExtras() {
                   {companies.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-600 flex items-center gap-1">
+                <Users className="h-3 w-3" /> Colaborador
+              </Label>
+              <Select value={filters.employee} onValueChange={(val) => setFilter('employee', val)}>
+                <SelectTrigger className="h-9 text-xs bg-white">
+                  <SelectValue placeholder="Todos os Colaboradores" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os Colaboradores</SelectItem>
+                  {employees.map((e) => (
+                    <SelectItem key={e.id} value={e.id}>
+                      {e.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
