@@ -82,6 +82,11 @@ try {
  * interação a menos de GHOST_CLOSE_MS.
  */
 export function closeLooksLegit(): boolean {
+  // Endurecimento (v0.0.1913): com a janela/aba OCULTA neste instante, nenhum
+  // usuário consegue clicar, pressionar Esc ou clicar fora — todo fechamento
+  // observado agora é fantasma (retorno de foco, restauração de aba, evento
+  // sintético), mesmo que uma interação antiga pareça "recente".
+  if (typeof document !== 'undefined' && document.hidden) return false
   const since = msSinceLastUserInteraction()
   if (since === null || since >= GHOST_CLOSE_MS) return false
   if (lastFocusReturnAt > 0 && lastUserInteractionAt <= lastFocusReturnAt) return false

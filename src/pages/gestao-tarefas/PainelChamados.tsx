@@ -81,78 +81,11 @@ function SLACountdown({
   task: any
   status: any
   nonWorkingDays: string[]
-  }
-
-  const handleNewTicketOpenChange = (open: boolean) => { catch (e) {
-      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
-    }
-  })
-
-  useEffect(() => {
-=======
+}) {
   const [sla, setSla] = useState(() => {
     try {
       return calculateSLA(task, status, nonWorkingDays)
     } catch (e) {
-      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
-    }
-  })
-
-  useEffect(() => {
-=======
-    try {
-      return calculateSLA(task, status, nonWorkingDays)
-    } catch (e) {
-      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
-    }
-  })
-=======
-  }
-
-  const handleNewTicketOpenChange = (open: boolean) => { catch (e) {
-      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
-    }
-  })
-
-  useEffect(() => {
-=======
-  const [sla, setSla] = useState(() => {
-    try {
-      return calculateSLA(task, status, nonWorkingDays)
-    } catch (e) {
-      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
-    }
-  })
-=======
-  }
-
-  const handleNewTicketOpenChange = (open: boolean) => { catch (e) {
-      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
-    }
-  })
-
-  useEffect(() => {
-=======
-  const [sla, setSla] = useState(() => {
-    try {
-      return calculateSLA(task, status, nonWorkingDays)
-    } catch (e) {
-      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
-    }
-  })
-
-  useEffect(() => {
-=======
-    try {
-      return calculateSLA(task, status, nonWorkingDays)
-    } catch (e) {
-      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
-    }
-  })
-=======
-  }
-
-  const handleNewTicketOpenChange = (open: boolean) => { catch (e) {
       return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
     }
   })
@@ -284,7 +217,7 @@ export default function PainelChamados() {
   // usuário volta com tudo digitado; sem rascunho, reabre vazio (o diálogo
   // estava aberto, então era isso que ele via antes de sair).
   const newTicketReopenPendingRef = useRef(false)
-  const newTicketWasHiddenRef = useRef(false)
+  const isModalOpenRef = useRef(false)
 
   const guardNewTicketDismissWithLog = (e: Event) => {
     const legit = closeLooksLegit()
@@ -306,7 +239,6 @@ export default function PainelChamados() {
       newTicketReopenPendingRef.current = true
     }
   }
-=======
 
   const handleNewTicketOpenChange = (open: boolean) => {
     if (open) return
@@ -324,12 +256,16 @@ export default function PainelChamados() {
       // mantido", mas o diálogo fechava do mesmo jeito. O Dialog é controlado:
       // ignorar o onOpenChange mantém o formulário aberto (mesma técnica do
       // TaskDetailsSheet desde a v0.0.1886).
+      // Camada B: se o diálogo fechar mesmo assim por outro caminho, o
+      // restaurador de foco reabre com o rascunho.
+      newTicketReopenPendingRef.current = true
       return
     }
     // Fechamento LEGÍTIMO (clique fora real, Cancelar, X, ESC): rascunho
     // descartado — nada reabre sozinho depois de uma intenção real.
     clearNewTicketDraft()
     pendingTicketDraftRef.current = null
+    newTicketReopenPendingRef.current = false
     setIsModalOpen(false)
   }
 
@@ -396,18 +332,6 @@ export default function PainelChamados() {
     restorePendingRef.current = false
   }
 
-  useEffect(() => {
-    const handleVisibility = () => {
-      if (!document.hidden) restoreOpenTask()
-    }
-    window.addEventListener('focus', restoreOpenTask)
-    document.addEventListener('visibilitychange', handleVisibility)
-    return () => {
-      window.removeEventListener('focus', restoreOpenTask)
-      document.removeEventListener('visibilitychange', handleVisibility)
-    }
-  }, [])
-
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [taskToDelete, setTaskToDelete] = useState<any>(null)
   const [deleteJustification, setDeleteJustification] = useState('')
@@ -444,6 +368,57 @@ export default function PainelChamados() {
     if (!isModalOpen) return
     saveNewTicketDraft(form)
   }, [isModalOpen, form])
+
+  useEffect(() => {
+    isModalOpenRef.current = isModalOpen
+  }, [isModalOpen])
+
+  // Camada B (v0.0.1912): o MESMO gatilho de focus/visibilitychange que já
+  // restaura o selectedTask reabre o diálogo de Novo Chamado quando ele fechou
+  // sem fechamento legítimo — com o rascunho do sessionStorage reaplicado ao
+  // formulário (anexos não são restaurados; não são persistidos).
+  const reopenNewTicketIfPending = () => {
+    if (!newTicketReopenPendingRef.current) return
+    newTicketReopenPendingRef.current = false
+    if (isModalOpenRef.current) return
+    const savedDraft = loadNewTicketDraft()
+    pendingTicketDraftRef.current = savedDraft
+    if (savedDraft) {
+      setForm({
+        plant_id: savedDraft.plant_id,
+        type_id: savedDraft.type_id,
+        assignee_id: savedDraft.assignee_id,
+        title: savedDraft.title,
+        description: savedDraft.description,
+        participants_ids: [...savedDraft.participants_ids],
+        custom_due_date: savedDraft.custom_due_date,
+      })
+    }
+    logSheetCloseDiag({
+      trigger: 'focus_restore',
+      action: 'auto_restore_new_ticket',
+      documentHidden: document.hidden,
+    })
+    setIsModalOpen(true)
+  }
+
+  useEffect(() => {
+    const handleFocusReturn = () => {
+      restoreOpenTask()
+      reopenNewTicketIfPending()
+    }
+    const handleVisibility = () => {
+      if (!document.hidden) handleFocusReturn()
+    }
+    window.addEventListener('focus', handleFocusReturn)
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      window.removeEventListener('focus', handleFocusReturn)
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
+    // Os restauradores usam apenas refs e setters estáveis; rodam uma vez.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const effectiveClientId = isMaster ? selectedMasterClient : profile?.client_id
 
@@ -887,6 +862,7 @@ export default function PainelChamados() {
       // Envio concluído: fechamento LEGÍTIMO — o rascunho é consumido.
       clearNewTicketDraft()
       pendingTicketDraftRef.current = null
+      newTicketReopenPendingRef.current = false
       setIsModalOpen(false)
       await loadData()
     } catch (err: any) {
@@ -1373,9 +1349,9 @@ export default function PainelChamados() {
       <Dialog open={isModalOpen} onOpenChange={handleNewTicketOpenChange}>
         <DialogContent
           className="sm:max-w-xl max-h-[90vh] overflow-y-auto"
-          onPointerDownOutside={guardNewTicketDismiss}
-          onInteractOutside={guardNewTicketDismiss}
-          onFocusOutside={guardNewTicketDismiss}
+          onPointerDownOutside={guardNewTicketDismissWithLog}
+          onInteractOutside={guardNewTicketDismissWithLog}
+          onFocusOutside={guardNewTicketDismissWithLog}
         >
           <DialogHeader>
             <DialogTitle>Novo Chamado</DialogTitle>
@@ -1652,6 +1628,7 @@ export default function PainelChamados() {
                   // Cancelamento pelo botão: fechamento LEGÍTIMO — limpa o rascunho.
                   clearNewTicketDraft()
                   pendingTicketDraftRef.current = null
+                  newTicketReopenPendingRef.current = false
                   setIsModalOpen(false)
                 }}
               >
