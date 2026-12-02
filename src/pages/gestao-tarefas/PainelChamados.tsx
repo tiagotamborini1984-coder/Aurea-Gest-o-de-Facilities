@@ -637,6 +637,8 @@ export default function PainelChamados() {
         custom_due_date: '',
       })
     }
+    // Abertura intencional: nenhuma pendência de reabertura fantasma sobrevive.
+    newTicketReopenPendingRef.current = false
     setSelectedFiles([])
     setIsModalOpen(true)
   }
