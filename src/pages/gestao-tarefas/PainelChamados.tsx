@@ -51,7 +51,20 @@ import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/hooks/use-toast'
 import { usePersistentScreenFilters, useFilterField } from '@/hooks/use-persistent-screen-filters'
 import { TaskDetailsSheet } from './TaskDetailsSheet'
-import { getOpenTaskId, logSheetCloseDiag, saveOpenTaskId } from './sheet-session'
+import {
+  closeLooksLegit,
+  getOpenTaskId,
+  logSheetCloseDiag,
+  msSinceLastUserInteraction,
+  saveOpenTaskId,
+} from './sheet-session'
+import {
+  clearNewTicketDraft,
+  loadNewTicketDraft,
+  saveNewTicketDraft,
+  type NewTicketDraft,
+} from './new-ticket-draft'
+import { useWindowFocusGuard } from '@/hooks/use-window-focus-guard'
 import { calculateSLA } from '@/lib/sla-utils'
 import { cn } from '@/lib/utils'
 import { Navigate, useSearchParams, useLocation } from 'react-router-dom'
@@ -160,6 +173,15 @@ export default function PainelChamados() {
 
   const [selectedStatuses, setSelectedStatuses] = useFilterField(filters, 'selectedStatuses')
 
+  // Rascunho do "Novo Chamado" carregado UMA vez na montagem (antes de
+  // qualquer efeito/retorno de foco): se o diálogo fechou no fantasma do
+  // Alt+Tab (ou a aba recarregou), o que foi digitado volta exatamente como
+  // estava — v0.0.1890.
+  const pendingTicketDraftRef = useRef<NewTicketDraft | null | undefined>(undefined)
+  if (pendingTicketDraftRef.current === undefined) {
+    pendingTicketDraftRef.current = loadNewTicketDraft()
+  }
+
   const isMaster = profile?.role === 'Master'
   const isSuperAdmin = profile?.role === 'Administrador' || profile?.role === 'Master'
   const showTodos = isSuperAdmin
@@ -178,6 +200,32 @@ export default function PainelChamados() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
+
+  // Guarda de retorno de foco do diálogo de NOVO chamado (mesma técnica do
+  // TaskDetailsSheet, v0.0.1886): dentro de 2s do retorno de Alt+Tab, qualquer
+  // pointerdown/interact/focus "fora" é o eco fantasma do navegador — o
+  // preventDefault impede o dismiss e o formulário permanece aberto.
+  const guardNewTicketDismiss = useWindowFocusGuard(isModalOpen, {
+    isBusy: isSubmitting,
+  })
+
+  const handleNewTicketOpenChange = (open: boolean) => {
+    if (open) return
+    const legit = closeLooksLegit()
+    logSheetCloseDiag({
+      trigger: 'onOpenChange',
+      action: legit ? 'new_ticket_closed_legit' : 'new_ticket_ghost_close_draft_kept',
+      sinceInteractionMs: msSinceLastUserInteraction(),
+      documentHidden: document.hidden,
+    })
+    if (legit) {
+      // Fechamento LEGÍTIMO (clique fora real, Cancelar, X, ESC): rascunho
+      // descartado — nada reabre sozinho depois de uma intenção real.
+      clearNewTicketDraft()
+      pendingTicketDraftRef.current = null
+    }
+    setIsModalOpen(false)
+  }
 
   const [selectedTask, setSelectedTask] = useState<any>(null)
 
@@ -282,6 +330,14 @@ export default function PainelChamados() {
     participants_ids: [],
     custom_due_date: '',
   })
+
+  // Salva o rascunho do NOVO chamado conforme o usuário digita (sessionStorage):
+  // se o diálogo fechar no fantasma do Alt+Tab ou a aba recarregar, reabre com
+  // os dados. Rascunho sem nenhum conteúdo não é gravado (limpa o antigo).
+  useEffect(() => {
+    if (!isModalOpen) return
+    saveNewTicketDraft(form)
+  }, [isModalOpen, form])
 
   const effectiveClientId = isMaster ? selectedMasterClient : profile?.client_id
 
@@ -476,15 +532,30 @@ export default function PainelChamados() {
       })
       return
     }
-    setForm({
-      plant_id: '',
-      type_id: '',
-      assignee_id: '',
-      title: '',
-      description: '',
-      participants_ids: [],
-      custom_due_date: '',
-    })
+    // Se havia rascunho (fechamento fantasma anterior ou recarregamento da
+    // aba), reabre o diálogo COM os dados digitados — não zera o formulário.
+    const savedDraft = pendingTicketDraftRef.current
+    if (savedDraft) {
+      setForm({
+        plant_id: savedDraft.plant_id,
+        type_id: savedDraft.type_id,
+        assignee_id: savedDraft.assignee_id,
+        title: savedDraft.title,
+        description: savedDraft.description,
+        participants_ids: [...savedDraft.participants_ids],
+        custom_due_date: savedDraft.custom_due_date,
+      })
+    } else {
+      setForm({
+        plant_id: '',
+        type_id: '',
+        assignee_id: '',
+        title: '',
+        description: '',
+        participants_ids: [],
+        custom_due_date: '',
+      })
+    }
     setSelectedFiles([])
     setIsModalOpen(true)
   }
@@ -707,6 +778,9 @@ export default function PainelChamados() {
 
       // Atualiza o estado local imediatamente antes de recarregar do banco
       setTasks((prev) => [newTask, ...prev.filter((t) => t.id !== newTask.id)])
+      // Envio concluído: fechamento LEGÍTIMO — o rascunho é consumido.
+      clearNewTicketDraft()
+      pendingTicketDraftRef.current = null
       setIsModalOpen(false)
       await loadData()
     } catch (err: any) {
@@ -1190,8 +1264,13 @@ export default function PainelChamados() {
         </Table>
       </div>
 
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
+      <Dialog open={isModalOpen} onOpenChange={handleNewTicketOpenChange}>
+        <DialogContent
+          className="sm:max-w-xl max-h-[90vh] overflow-y-auto"
+          onPointerDownOutside={guardNewTicketDismiss}
+          onInteractOutside={guardNewTicketDismiss}
+          onFocusOutside={guardNewTicketDismiss}
+        >
           <DialogHeader>
             <DialogTitle>Novo Chamado</DialogTitle>
           </DialogHeader>
@@ -1460,7 +1539,16 @@ export default function PainelChamados() {
               </div>
             </div>
             <div className="flex justify-end gap-3 pt-4">
-              <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  // Cancelamento pelo botão: fechamento LEGÍTIMO — limpa o rascunho.
+                  clearNewTicketDraft()
+                  pendingTicketDraftRef.current = null
+                  setIsModalOpen(false)
+                }}
+              >
                 Cancelar
               </Button>
               <Button type="submit" variant="tech" disabled={isSubmitting}>
