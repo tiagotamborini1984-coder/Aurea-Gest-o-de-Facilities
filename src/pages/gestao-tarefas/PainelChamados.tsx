@@ -81,11 +81,78 @@ function SLACountdown({
   task: any
   status: any
   nonWorkingDays: string[]
-}) {
+  }
+
+  const handleNewTicketOpenChange = (open: boolean) => { catch (e) {
+      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
+    }
+  })
+
+  useEffect(() => {
+=======
   const [sla, setSla] = useState(() => {
     try {
       return calculateSLA(task, status, nonWorkingDays)
     } catch (e) {
+      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
+    }
+  })
+
+  useEffect(() => {
+=======
+    try {
+      return calculateSLA(task, status, nonWorkingDays)
+    } catch (e) {
+      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
+    }
+  })
+=======
+  }
+
+  const handleNewTicketOpenChange = (open: boolean) => { catch (e) {
+      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
+    }
+  })
+
+  useEffect(() => {
+=======
+  const [sla, setSla] = useState(() => {
+    try {
+      return calculateSLA(task, status, nonWorkingDays)
+    } catch (e) {
+      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
+    }
+  })
+=======
+  }
+
+  const handleNewTicketOpenChange = (open: boolean) => { catch (e) {
+      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
+    }
+  })
+
+  useEffect(() => {
+=======
+  const [sla, setSla] = useState(() => {
+    try {
+      return calculateSLA(task, status, nonWorkingDays)
+    } catch (e) {
+      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
+    }
+  })
+
+  useEffect(() => {
+=======
+    try {
+      return calculateSLA(task, status, nonWorkingDays)
+    } catch (e) {
+      return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
+    }
+  })
+=======
+  }
+
+  const handleNewTicketOpenChange = (open: boolean) => { catch (e) {
       return { text: 'N/A', color: 'text-slate-500', percentage: 0 }
     }
   })
@@ -209,21 +276,60 @@ export default function PainelChamados() {
     isBusy: isSubmitting,
   })
 
+  // REDE DE SEGURANÇA (camada B, v0.0.1912): se o diálogo de novo chamado fechar
+  // sem fechamento legítimo POR QUALQUER caminho (um dismiss que os guards não
+  // cobriram, onOpenChange inesperado, etc.), marca a pendência aqui — os
+  // handlers de focus/visibilitychange reabrem o diálogo sozinhos no retorno
+  // (mesmos gatilhos que já restauram o selectedTask). Se houver rascunho, o
+  // usuário volta com tudo digitado; sem rascunho, reabre vazio (o diálogo
+  // estava aberto, então era isso que ele via antes de sair).
+  const newTicketReopenPendingRef = useRef(false)
+  const newTicketWasHiddenRef = useRef(false)
+
+  const guardNewTicketDismissWithLog = (e: Event) => {
+    const legit = closeLooksLegit()
+    logSheetCloseDiag({
+      trigger: e.type,
+      action: legit ? 'new_ticket_dismiss_allowed' : 'new_ticket_dismiss_blocked_ghost',
+      sinceInteractionMs: msSinceLastUserInteraction(),
+      documentHidden: document.hidden,
+      isTrusted: (e as FocusEvent | PointerEvent).isTrusted,
+    })
+    guardNewTicketDismiss(e)
+    if (!legit && e.cancelable) {
+      // Reforço (mesma técnica do TaskDetailsSheet): guardas por-tempo podem
+      // não cobrir todos os caminhos; sem interação recente do usuário, o
+      // dismiss é fantasma — bloqueia em qualquer caso.
+      e.preventDefault()
+      // O preventDefault só existe quando o DialogContent está montado; se o
+      // close passar mesmo assim, o reopen cobre.
+      newTicketReopenPendingRef.current = true
+    }
+  }
+=======
+
   const handleNewTicketOpenChange = (open: boolean) => {
     if (open) return
     const legit = closeLooksLegit()
     logSheetCloseDiag({
       trigger: 'onOpenChange',
-      action: legit ? 'new_ticket_closed_legit' : 'new_ticket_ghost_close_draft_kept',
+      action: legit ? 'new_ticket_closed_legit' : 'new_ticket_ghost_close_ignored',
       sinceInteractionMs: msSinceLastUserInteraction(),
       documentHidden: document.hidden,
     })
-    if (legit) {
-      // Fechamento LEGÍTIMO (clique fora real, Cancelar, X, ESC): rascunho
-      // descartado — nada reabre sozinho depois de uma intenção real.
-      clearNewTicketDraft()
-      pendingTicketDraftRef.current = null
+    if (!legit) {
+      // CAUSA RAIZ (v0.0.1912): o fechamento fantasma do retorno de Alt+Tab
+      // chega aqui como onOpenChange(false). A v0.0.1911 chamava
+      // setIsModalOpen(false) INCONDICIONALMENTE — o log dizia "rascunho
+      // mantido", mas o diálogo fechava do mesmo jeito. O Dialog é controlado:
+      // ignorar o onOpenChange mantém o formulário aberto (mesma técnica do
+      // TaskDetailsSheet desde a v0.0.1886).
+      return
     }
+    // Fechamento LEGÍTIMO (clique fora real, Cancelar, X, ESC): rascunho
+    // descartado — nada reabre sozinho depois de uma intenção real.
+    clearNewTicketDraft()
+    pendingTicketDraftRef.current = null
     setIsModalOpen(false)
   }
 
