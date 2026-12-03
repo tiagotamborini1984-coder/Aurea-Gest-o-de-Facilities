@@ -4,6 +4,33 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===== Aurea Vista (beta) — layout de impressão ============================
+   Quando a pré-visualização de impressão está aberta (body.vista-printing),
+   esconde todo o app e mostra apenas o mapa. Também vale para window.print()
+   disparado na própria tela: @media print esconde header/sidebar e mostra o
+   root fixo. */
+body.vista-printing > #root {
+  display: none;
+}
+body.vista-printing .vista-print-root {
+  display: block;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .vista-print-root,
+  .vista-print-root * {
+    visibility: visible;
+  }
+  .vista-print-root {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+}
+
 @layer base {
   :root {
     /* UI/UX Layout - Clean White Content Area & Deep Blue Highlights */
