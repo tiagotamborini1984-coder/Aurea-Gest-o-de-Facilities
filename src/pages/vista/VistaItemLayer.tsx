@@ -88,7 +88,10 @@ export function VistaItemLayer({
         selecionado ? 'border-white ring-2 ring-sky-400/90 z-10 shadow-lg' : 'border-white/60'
       } ${interativo && selecionado ? 'focus-visible:ring-2 focus-visible:ring-white/80' : ''}`}
       onPointerDown={interativo ? (e) => aoPressionar(e, 'mover') : undefined}
-      onKeyDown={interativo ? (e) => e.stopPropagation() : undefined}
+      // SEM stopPropagation no keydown: o item focado (selecionado) precisa
+      // deixar Delete/Ctrl+D/setas chegarem ao handler de teclado do editor
+      // (escutado no window) — stopPropagation aqui engolia TODOS os atalhos
+      // com um item selecionado.
     >
       {/* preenchimento semitransparente + rótulo sempre legível */}
       <div
