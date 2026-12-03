@@ -28,6 +28,7 @@ import {
   Bot,
   KeyRound,
   Clock,
+  Images,
 } from 'lucide-react'
 import {
   Sidebar,
@@ -288,6 +289,14 @@ export function AppSidebar() {
         icon: KeyRound,
         path: '/admin/api-keys',
       },
+      {
+        // Aurea Vista — beta interna: item EXCLUSIVO do perfil Master, gate por
+        // papel (não passa por accessible_menus nem pelo filtro de módulos da
+        // empresa). Rota /beta/vista fica fora do Layout, com seletor próprio.
+        title: 'Aurea Vista',
+        icon: Images,
+        path: '/beta/vista',
+      },
     ],
     [],
   )
@@ -309,6 +318,13 @@ export function AppSidebar() {
           if (item.title === 'Log de Auditoria') {
             if (role !== 'Master' && role !== 'Administrador') return null
             return item
+          }
+
+          if (item.title === 'Aurea Vista') {
+            // BETA INTERNA: exclusividade de papel — só o Master vê. Não entra
+            // em accessible_menus/ALL_MODULES e não passa pelo filtro de
+            // módulos habilitados da empresa (clients.modules).
+            return role === 'Master' ? item : null
           }
 
           if (item.title === 'Chaves de API (HE)') {
