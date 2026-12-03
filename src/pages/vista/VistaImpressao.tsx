@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import { criarUrlAssinada, type VistaItem } from '@/services/vista-ambientes'
 import { VistaItemLayer } from './VistaItemLayer'
@@ -53,8 +54,16 @@ export function VistaImpressao({
     }
   }, [])
 
-  return (
-    <div className="vista-print-root fixed inset-0 z-[100] overflow-auto bg-white dark:bg-slate-950">
+  // Portal para document.body: o CSS de impressão (body.vista-printing) esconde
+  // #root inteira; renderizando fora dela a pré-visualização permanece visível
+  // tanto na tela quanto no papel.
+  return createPortal(
+    <div
+      className="vista-print-root fixed inset-0 z-[100] overflow-auto bg-white dark:bg-slate-950"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Pré-visualização de impressão do ambiente ${nome}`}
+    >
       <div className="mx-auto max-w-3xl p-6">
         <div className="fixed inset-x-0 top-0 flex items-center justify-between gap-2 border-b bg-white p-3 print:hidden dark:bg-slate-950">
           <Button variant="ghost" size="sm" onClick={onFechar}>
@@ -116,6 +125,7 @@ export function VistaImpressao({
           <p className="mt-2 text-[10px] text-slate-500">Aurea Vista (beta) · {VISTA_BETA_ROUTE}</p>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

@@ -66,6 +66,7 @@ export function VistaEditor({
   const fotoRef = useRef<HTMLDivElement>(null)
   const [fotoDim, setFotoDim] = useState({ w: 0, h: 0 })
   const [previaAberta, setPreviaAberta] = useState(false)
+  const [arrastando, setArrastando] = useState(false)
   const dragRef = useRef<{
     mode: Exclude<DragMode, null>
     id: string
@@ -103,12 +104,16 @@ export function VistaEditor({
         startItem: { ...alvo },
       }
       setSelecionadoId(id)
+      setArrastando(true)
     },
     [itens],
   )
 
+  // O efeito é rearmado por `arrastando` (não por itens.length === 0, que não
+  // muda ao iniciar o drag): enquanto arrastando=true, os listeners de janela
+  // ficam ativos; ao soltar, são removidos.
   useEffect(() => {
-    if (!dragRef.current) return
+    if (!arrastando) return
     const mover = (e: PointerEvent) => {
       const d = dragRef.current
       if (!d) return
@@ -130,20 +135,17 @@ export function VistaEditor({
     }
     const soltar = () => {
       dragRef.current = null
+      setArrastando(false)
     }
-    window.addEventListener('pointermove', onMoveWrapper(mover))
+    window.addEventListener('pointermove', mover)
     window.addEventListener('pointerup', soltar)
+    window.addEventListener('pointercancel', soltar)
     return () => {
-      window.removeEventListener('pointermove', onMoveWrapper(mover))
+      window.removeEventListener('pointermove', mover)
       window.removeEventListener('pointerup', soltar)
+      window.removeEventListener('pointercancel', soltar)
     }
-  }, [itens.length === 0, fotoDim.w, fotoDim.h]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // wrapper estável: os handlers são recriados a cada render do efeito acima,
-  // guardamos uma referência para o removeEventListener casar com o addEventListener.
-  function onMoveWrapper(fn: (e: PointerEvent) => void) {
-    return fn
-  }
+  }, [arrastando, fotoDim.w, fotoDim.h])
 
   // ------------------------- itens: CRUD local -------------------------
   const adicionarDaBiblioteca = (b: VistaItemBiblioteca) => {

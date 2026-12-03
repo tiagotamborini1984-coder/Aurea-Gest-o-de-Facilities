@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useToast } from '@/hooks/use-toast'
+import { useAppStore } from '@/store/AppContext'
 import { usePlantasDoCliente } from './use-plantas-do-cliente'
 import { useVistaData } from './use-vista-data'
 import { VistaEditor } from './VistaEditor'
@@ -42,6 +43,7 @@ type Tela = { tipo: 'lista' } | { tipo: 'editor'; ambiente: VistaAmbiente }
 
 export default function VistaPage() {
   const { toast } = useToast()
+  const { selectedMasterClient, setSelectedMasterClient } = useAppStore()
   const {
     ambientes,
     biblioteca,
@@ -169,9 +171,29 @@ export default function VistaPage() {
       </div>
 
       {!clientId && (
-        <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
-          Selecione uma empresa no seletor do topo para gerenciar os ambientes dela.
-        </p>
+        <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 space-y-2 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
+          <p>Selecione uma empresa para gerenciar os ambientes dela.</p>
+          {/* A rota beta fica fora do Layout (sem seletor de empresa do topo):
+              o Master escolhe a empresa aqui mesmo. */}
+          <Select
+            value={selectedMasterClient === 'all' ? '' : selectedMasterClient}
+            onValueChange={(id) => {
+              setSelectedMasterClient(id)
+              setPlantId('nenhuma')
+            }}
+          >
+            <SelectTrigger className="w-64 bg-white dark:bg-slate-900" aria-label="Empresa">
+              <SelectValue placeholder="Escolher empresa…" />
+            </SelectTrigger>
+            <SelectContent>
+              {clients.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       )}
 
       {loading ? (

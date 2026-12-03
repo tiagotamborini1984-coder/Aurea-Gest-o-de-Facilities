@@ -58,7 +58,7 @@ export function useVistaData() {
   }, [carregar, selectedMasterClient])
 
   const criar = useCallback(
-    async (nome: string, plantId: string | null, foto: File): Promise<VistaAmbiente | null> => {
+    async (nome: string, plantId: string | null, foto: File): Promise<VistaAmbiente> => {
       if (!scopedClientId.current) {
         throw new Error('Selecione uma empresa antes de criar o ambiente.')
       }
