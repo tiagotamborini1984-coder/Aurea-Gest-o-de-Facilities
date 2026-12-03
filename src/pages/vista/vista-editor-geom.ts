@@ -3,7 +3,8 @@ import type { VistaForma } from '@/services/vista-ambientes'
 /**
  * Aurea Vista — geometria do editor (unidades em PERCENTUAL da imagem, 0–100).
  * Funções puras, cobertas por vista-editor.test.ts: conversão pixel→percentual
- * (drag), redimensionamento por canto (handle SE) e clamp na área da foto.
+ * (drag), redimensionamento por canto, lasso (ponto dentro do retângulo),
+ * snapping, rotação e ordem z.
  */
 
 export interface GeomItem {
@@ -75,4 +76,174 @@ export function rotacaoPorPonteiro(
   // -90°: a rotação 0 significa "para cima" (handle no topo)
   const girado = ang + 90
   return Math.round(((girado % 360) + 360) % 360)
+}
+
+// ---------------------------------------------------------------------------
+// Design tools (v2): multiseleção, lasso, handles de canto, snap, z-order
+// ---------------------------------------------------------------------------
+
+/** Metade da diagonal da caixa girada (alcance real do item na foto). */
+function meiaDiagonal(item: GeomItem): { hw: number; hh: number } {
+  const rx = item.largura / 2
+  const ry = item.altura / 2
+  const rad = (item.rotacao * Math.PI) / 180
+  return {
+    hw: Math.abs(rx * Math.cos(rad)) + Math.abs(ry * Math.sin(rad)),
+    hh: Math.abs(rx * Math.sin(rad)) + Math.abs(ry * Math.cos(rad)),
+  }
+}
+
+/**
+ * Ponto (em percentual) dentro do retângulo do lasso? Testa a caixa não
+ * girada: o lasso de região compara centro do item contra o retângulo de
+ * seleção, comportamento padrão de ferramentas de desenho.
+ */
+export function pontoNoLasso(
+  item: Pick<GeomItem, 'x' | 'y'>,
+  lasso: { x1: number; y1: number; x2: number; y2: number },
+): boolean {
+  const x1 = Math.min(lasso.x1, lasso.x2)
+  const x2 = Math.max(lasso.x1, lasso.x2)
+  const y1 = Math.min(lasso.y1, lasso.y2)
+  const y2 = Math.max(lasso.y1, lasso.y2)
+  return item.x >= x1 && item.x <= x2 && item.y >= y1 && item.y <= y2
+}
+
+/**
+ * Snapping para grade: aproxima x/y de múltiplos do passo (percentual).
+ * Passo 0 desativa. Retorna novas coordenadas do centro.
+ */
+export function aplicarSnap(x: number, y: number, passo: number): { x: number; y: number } {
+  if (passo <= 0) return { x, y }
+  return {
+    x: Math.round(x / passo) * passo,
+    y: Math.round(y / passo) * passo,
+  }
+}
+
+/** Snap de tamanho (largura/altura) para múltiplos do passo, respeitando o mínimo. */
+export function aplicarSnapTamanho(
+  largura: number,
+  altura: number,
+  passo: number,
+  min = 2,
+): { largura: number; altura: number } {
+  if (passo <= 0) return { largura, altura }
+  return {
+    largura: Math.max(min, Math.round(largura / passo) * passo),
+    altura: Math.max(min, Math.round(altura / passo) * passo),
+  }
+}
+
+/**
+ * Delta de rotação acumulado a partir de dois ângulos absolutos do ponteiro
+ * (mantém o item girando de onde estava, sem saltar para o ângulo absoluto).
+ */
+export function deltaRotacao(anguloInicial: number, anguloAtual: number): number {
+  let d = anguloAtual - anguloInicial
+  while (d > 180) d -= 360
+  while (d < -180) d += 360
+  return d
+}
+
+/**
+ * Move um conjunto de itens pelo mesmo delta (px → %, pela escala da foto),
+ * respeitando o clamp individual. Usado no drag de multiseleção.
+ */
+export function moverGrupo(
+  itens: GeomItem[],
+  deltaXpx: number,
+  deltaYpx: number,
+  fotoW: number,
+  fotoH: number,
+): { x: number; y: number }[] {
+  return itens.map((i) => moverItem(i, deltaXpx, deltaYpx, fotoW, fotoH))
+}
+
+/**
+ * Clone da seleção: cópia com novo id local e deslocamento leve (diagonal),
+ * imediatamente editável. `deslocamento` em percentual da foto.
+ */
+export function clonarItens<T extends { id: string; x: number; y: number; tipo_item: string }>(
+  itens: T[],
+  novoId: () => string,
+  deslocamento = 3,
+): T[] {
+  return itens.map((i) => ({
+    ...i,
+    id: novoId(),
+    x: clampPct(i.x + deslocamento),
+    y: clampPct(i.y + deslocamento),
+  }))
+}
+
+/** Traz para frente: move os ids informados para o fim da lista (topo do z). */
+export function trazerParaFrente(ids: string[], ordem: string[]): string[] {
+  const alvo = ordem.filter((id) => ids.includes(id))
+  const resto = ordem.filter((id) => !ids.includes(id))
+  return [...resto, ...alvo]
+}
+
+/** Envia para trás: move os ids informados para o início da lista (fundo do z). */
+export function enviarParaTras(ids: string[], ordem: string[]): string[] {
+  const alvo = ordem.filter((id) => ids.includes(id))
+  const resto = ordem.filter((id) => !ids.includes(id))
+  return [...alvo, ...resto]
+}
+
+/**
+ * Redimensionamento por canto com canto OPOSTO fixo (comportamento de editor):
+ * `canto` diz qual handle está sendo arrastado; o ponteiro (percentual) e o
+ * item ORIGINAL definem o novo centro+largura+altura.
+ */
+export type CantoHandle = 'nw' | 'ne' | 'sw' | 'se'
+
+export function redimensionarPorCanto(
+  original: GeomItem,
+  canto: CantoHandle,
+  pointerXPct: number,
+  pointerYPct: number,
+  manterProporcao: boolean,
+): { x: number; y: number; largura: number; altura: number } | null {
+  const MIN = 2
+  const fx =
+    canto === 'nw' || canto === 'sw'
+      ? original.x + original.largura / 2
+      : original.x - original.largura / 2
+  const fy =
+    canto === 'nw' || canto === 'ne'
+      ? original.y + original.altura / 2
+      : original.y - original.altura / 2
+  let largura = Math.max(MIN, Math.abs(pointerXPct - fx))
+  let altura = Math.max(MIN, Math.abs(pointerYPct - fy))
+  if (manterProporcao && original.altura > 0) {
+    const proporcao = original.largura / original.altura
+    if (largura / altura > proporcao) {
+      altura = largura / proporcao
+    } else {
+      largura = altura * proporcao
+    }
+  }
+  if (largura < MIN || altura < MIN) return null
+  const cx = canto === 'nw' || canto === 'sw' ? fx + largura / 2 : fx - largura / 2
+  const cy = canto === 'nw' || canto === 'ne' ? fy + altura / 2 : fy - altura / 2
+  return {
+    x: clampPct(cx),
+    y: clampPct(cy),
+    largura: clampPct(largura),
+    altura: clampPct(altura),
+  }
+}
+
+/**
+ * Ponto em coordenadas de percentual dentro da caixa NÃO girada do item?
+ * (usado pelo clique de seleção em itens girados, aproximação da caixa).
+ */
+export function pontoNoItem(
+  item: Pick<GeomItem, 'x' | 'y' | 'largura' | 'altura'>,
+  px: number,
+  py: number,
+): boolean {
+  const { hw, hh } = meiaDiagonal(item as GeomItem)
+  return Math.abs(px - item.x) <= hw && Math.abs(py - item.y) <= hh
 }

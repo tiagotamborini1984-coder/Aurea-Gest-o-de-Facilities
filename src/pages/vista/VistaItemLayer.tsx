@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
-import type { VistaItem, VistaForma } from '@/services/vista-ambientes'
-import { moverItem, redimensionarItem, rotacaoPorPonteiro } from './vista-editor-geom'
+import type { VistaItem } from '@/services/vista-ambientes'
+import type { CantoHandle } from './vista-editor-geom'
 
 /**
  * Item posicionado sobre a foto do ambiente: arrastar (corpo), redimensionar
- * (handle do canto inferior direito) e girar (handle superior). Posições em
- * percentual da foto — a mesma camada serve para tela e impressão.
+ * (4 alças de canto) e girar (alça superior). Posições em percentual da foto —
+ * a mesma camada serve para tela e impressão (impressão: `interativo=false`).
  */
 
 export type DragMode = 'mover' | 'redimensionar' | 'girar' | null
@@ -15,7 +15,20 @@ interface VistaItemLayerProps {
   selecionado: boolean
   fotoW: number
   fotoH: number
-  onPointerDown: (e: React.PointerEvent, itemId: string, mode: Exclude<DragMode, null>) => void
+  interativo?: boolean
+  onPointerDown?: (
+    e: React.PointerEvent,
+    itemId: string,
+    mode: Exclude<DragMode, null>,
+    canto?: CantoHandle,
+  ) => void
+}
+
+const CURSOR_POR_CANTO: Record<CantoHandle, string> = {
+  nw: 'nwse-resize',
+  ne: 'nesw-resize',
+  sw: 'nesw-resize',
+  se: 'nwse-resize',
 }
 
 export function VistaItemLayer({
@@ -23,17 +36,18 @@ export function VistaItemLayer({
   selecionado,
   fotoW,
   fotoH,
+  interativo = true,
   onPointerDown,
 }: VistaItemLayerProps) {
   const ref = useRef<HTMLDivElement>(null)
 
   // Foco acessível: setas movem o item selecionado, Shift+setas giram.
   useEffect(() => {
-    if (!selecionado) return
+    if (!interativo || !selecionado) return
     const el = ref.current
     if (!el) return
     el.focus({ preventScroll: true })
-  }, [selecionado])
+  }, [interativo, selecionado])
 
   const estiloCaixa: React.CSSProperties = {
     position: 'absolute',
@@ -46,98 +60,74 @@ export function VistaItemLayer({
 
   const corpo = item.forma === 'circulo' ? 'rounded-full' : 'rounded-md'
 
+  const aoPressionar = (
+    e: React.PointerEvent,
+    mode: Exclude<DragMode, null>,
+    canto?: CantoHandle,
+  ) => {
+    if (!interativo || !onPointerDown) return
+    e.stopPropagation()
+    e.preventDefault()
+    onPointerDown(e, item.id, mode, canto)
+  }
+
   return (
     <div
       ref={ref}
-      role="button"
-      tabIndex={0}
-      aria-label={`${item.rotulo || item.tipo_item} (item do ambiente)`}
+      role={interativo ? 'button' : undefined}
+      tabIndex={interativo && selecionado ? 0 : undefined}
+      aria-label={
+        interativo
+          ? `${item.rotulo || item.tipo_item} (item do ambiente)`
+          : item.rotulo || item.tipo_item
+      }
       style={estiloCaixa}
-      className={`${corpo} border-2 cursor-move select-none touch-none outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${
-        selecionado ? 'border-white ring-2 ring-white/70 z-10' : 'border-white/60'
-      }`}
-      onPointerDown={(e) => {
-        e.stopPropagation()
-        onPointerDown(e, item.id, 'mover')
-      }}
-      onKeyDown={(e) => {
-        e.stopPropagation()
-      }}
+      className={`${corpo} border-2 select-none touch-none outline-none ${
+        interativo ? 'cursor-move' : ''
+      } ${
+        selecionado ? 'border-white ring-2 ring-sky-400/90 z-10 shadow-lg' : 'border-white/60'
+      } ${interativo && selecionado ? 'focus-visible:ring-2 focus-visible:ring-white/80' : ''}`}
+      onPointerDown={interativo ? (e) => aoPressionar(e, 'mover') : undefined}
+      onKeyDown={interativo ? (e) => e.stopPropagation() : undefined}
     >
       {/* preenchimento semitransparente + rótulo sempre legível */}
       <div
-        className={`w-full h-full ${corpo} opacity-60 flex items-center justify-center overflow-hidden`}
+        className={`w-full h-full ${corpo} opacity-60 flex items-center justify-center overflow-hidden pointer-events-none`}
         style={{ backgroundColor: item.cor }}
       >
-        <span className="text-[10px] font-semibold text-white leading-tight text-center px-1 line-clamp-2 drop-shadow">
+        <span className="text-[10px] font-semibold text-white leading-tight text-center px-1 line-clamp-2 drop-shadow pointer-events-none">
           {item.rotulo}
         </span>
       </div>
 
-      {selecionado && fotoW > 0 && (
+      {interativo && selecionado && fotoW > 0 && (
         <>
           <span
             role="button"
             aria-label={`Girar ${item.rotulo || item.tipo_item}`}
             className="absolute -top-3 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-slate-700 cursor-grab touch-none"
-            onPointerDown={(e) => {
-              e.stopPropagation()
-              onPointerDown(e, item.id, 'girar')
-            }}
+            onPointerDown={(e) => aoPressionar(e, 'girar')}
           />
-          <span
-            role="button"
-            aria-label={`Redimensionar ${item.rotulo || item.tipo_item}`}
-            className="absolute -bottom-2 -right-2 w-4 h-4 rounded-sm bg-white border-2 border-slate-700 cursor-nwse-resize touch-none"
-            onPointerDown={(e) => {
-              e.stopPropagation()
-              onPointerDown(e, item.id, 'redimensionar')
-            }}
-          />
+          {(['nw', 'ne', 'sw', 'se'] as CantoHandle[]).map((canto) => (
+            <span
+              key={canto}
+              role="button"
+              aria-label={`Redimensionar ${item.rotulo || item.tipo_item} (${canto})`}
+              className={`absolute w-3 h-3 rounded-sm bg-white border-2 border-slate-700 touch-none ${
+                canto === 'nw'
+                  ? '-top-1.5 -left-1.5'
+                  : canto === 'ne'
+                    ? '-top-1.5 -right-1.5'
+                    : canto === 'sw'
+                      ? '-bottom-1.5 -left-1.5'
+                      : '-bottom-1.5 -right-1.5'
+              }`}
+              style={{ cursor: CURSOR_POR_CANTO[canto] }}
+              onPointerDown={(e) => aoPressionar(e, 'redimensionar', canto)}
+            />
+          ))}
         </>
       )}
     </div>
   )
-}
-
-/** Utilitário usado pelo editor para aplicar o movimento durante o drag. */
-export function aplicarDrag(
-  item: VistaItem,
-  mode: Exclude<DragMode, null>,
-  startPointer: { x: number; y: number },
-  curPointer: { x: number; y: number },
-  startItem: VistaItem,
-  fotoW: number,
-  fotoH: number,
-  fotoRect: DOMRect | null,
-): Partial<VistaItem> {
-  if (mode === 'mover') {
-    const { x, y } = moverItem(
-      startItem,
-      curPointer.x - startPointer.x,
-      curPointer.y - startPointer.y,
-      fotoW,
-      fotoH,
-    )
-    return { x, y }
-  }
-  if (mode === 'girar' && fotoRect) {
-    return {
-      rotacao: rotacaoPorPonteiro(
-        startItem,
-        curPointer.x - fotoRect.left,
-        curPointer.y - fotoRect.top,
-        fotoW,
-        fotoH,
-      ),
-    }
-  }
-  // redimensionar: precisa do retângulo da foto para converter px → %
-  if (fotoRect) {
-    const px = ((curPointer.x - fotoRect.left) / fotoRect.width) * 100
-    const py = ((curPointer.y - fotoRect.top) / fotoRect.height) * 100
-    const { largura, altura } = redimensionarItem(startItem, px, py)
-    return { largura, altura }
-  }
-  return {}
 }

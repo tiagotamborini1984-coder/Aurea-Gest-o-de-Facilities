@@ -1,5 +1,18 @@
 import { describe, it, expect } from 'vitest'
-import { clampPct, moverItem, redimensionarItem, rotacaoPorPonteiro } from './vista-editor-geom'
+import {
+  clampPct,
+  moverItem,
+  redimensionarItem,
+  rotacaoPorPonteiro,
+  pontoNoLasso,
+  aplicarSnap,
+  deltaRotacao,
+  trazerParaFrente,
+  enviarParaTras,
+  redimensionarPorCanto,
+  clonarItens,
+  pontoNoItem,
+} from './vista-editor-geom'
 
 describe('clampPct', () => {
   it('mantém valores dentro do intervalo', () => {
@@ -62,5 +75,83 @@ describe('rotacaoPorPonteiro', () => {
 
   it('ponteiro abaixo do centro = 180°', () => {
     expect(rotacaoPorPonteiro(base, 500, 900, 1000, 1000)).toBe(180)
+  })
+})
+
+describe('pontoNoLasso (seleção por região)', () => {
+  it('item dentro do retângulo desenhado é selecionado', () => {
+    expect(pontoNoLasso({ x: 30, y: 40 }, { x1: 20, y1: 30, x2: 60, y2: 60 })).toBe(true)
+  })
+  it('item fora (e lasso invertido — arrasto para cima) não é', () => {
+    expect(pontoNoLasso({ x: 70, y: 70 }, { x1: 60, y1: 60, x2: 20, y2: 20 })).toBe(false)
+  })
+})
+
+describe('aplicarSnap', () => {
+  it('aproxima para o múltiplo do passo da grade', () => {
+    expect(aplicarSnap(23, 47, 5)).toEqual({ x: 25, y: 45 })
+  })
+  it('passo 0 desativa', () => {
+    expect(aplicarSnap(23.7, 47.3, 0)).toEqual({ x: 23.7, y: 47.3 })
+  })
+})
+
+describe('deltaRotacao', () => {
+  it('acumula delta contínuo (não salta no wrap 359→0)', () => {
+    expect(deltaRotacao(350, 10)).toBe(20)
+    expect(deltaRotacao(10, 350)).toBe(-20)
+  })
+})
+
+describe('ordem z', () => {
+  it('trazerParaFrente move os escolhidos para o topo', () => {
+    expect(trazerParaFrente(['b'], ['a', 'b', 'c', 'd'])).toEqual(['a', 'c', 'd', 'b'])
+  })
+  it('enviarParaTras move os escolhidos para o fundo', () => {
+    expect(enviarParaTras(['c', 'd'], ['a', 'b', 'c', 'd'])).toEqual(['c', 'd', 'a', 'b'])
+  })
+})
+
+describe('redimensionarPorCanto (canto oposto fixo)', () => {
+  const base = { x: 50, y: 50, largura: 10, altura: 10, rotacao: 0, forma: 'retangulo' as const }
+
+  it('canto SE: canto NW fica fixo', () => {
+    const r = redimensionarPorCanto(base, 'se', 60, 65, false)
+    expect(r).not.toBeNull()
+    expect(r!.largura).toBeCloseTo(20)
+    expect(r!.altura).toBeCloseTo(30)
+    expect(r!.x).toBeCloseTo(55) // centro desloca metade do crescimento
+    expect(r!.y).toBeCloseTo(60)
+  })
+
+  it('canto NW: canto SE fica fixo', () => {
+    const r = redimensionarPorCanto(base, 'nw', 30, 30, false)
+    expect(r).not.toBeNull()
+    expect(r!.largura).toBeCloseTo(40)
+    expect(r!.x).toBeCloseTo(30)
+  })
+
+  it('Shift mantém a proporção', () => {
+    const r = redimensionarPorCanto({ ...base, largura: 20, altura: 10 }, 'se', 70, 70, true)
+    expect(r).not.toBeNull()
+    expect(r!.largura / r!.altura).toBeCloseTo(2)
+  })
+})
+
+describe('clonarItens', () => {
+  it('copia com novo id e deslocamento leve', () => {
+    const clones = clonarItens([{ id: 'a', x: 40, y: 40, tipo_item: 'mesa' }], () => 'novo', 3)
+    expect(clones[0].id).toBe('novo')
+    expect(clones[0].x).toBeCloseTo(43)
+    expect(clones[0].y).toBeCloseTo(43)
+  })
+})
+
+describe('pontoNoItem', () => {
+  it('centro do item conta como dentro', () => {
+    expect(pontoNoItem({ x: 50, y: 50, largura: 10, altura: 10 }, 50, 50)).toBe(true)
+  })
+  it('ponto distante não está dentro', () => {
+    expect(pontoNoItem({ x: 50, y: 50, largura: 10, altura: 10 }, 90, 90)).toBe(false)
   })
 })

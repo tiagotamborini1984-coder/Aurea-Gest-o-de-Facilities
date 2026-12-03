@@ -4,6 +4,14 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -18,13 +26,28 @@ import {
   type VistaAmbiente,
   type VistaItem,
 } from '@/services/vista-ambientes'
-import { VistaItemLayer, aplicarDrag, type DragMode } from './VistaItemLayer'
-import { VistaImpressao } from './VistaImpressao'
 import type { VistaItemBiblioteca } from '@/services/vista-ambientes'
+import { VistaItemLayer, type DragMode } from './VistaItemLayer'
+import { VistaImpressao } from './VistaImpressao'
+import { VistaToolbar, type ModoFerramenta } from './VistaToolbar'
+import { useVistaHistorico } from './use-vista-historico'
+import {
+  aplicarSnap,
+  clonarItens,
+  enviarParaTras,
+  moverItem,
+  moverGrupo,
+  pontoNoLasso,
+  redimensionarPorCanto,
+  trazerParaFrente,
+  clampPct,
+} from './vista-editor-geom'
 
 /**
  * Editor do ambiente (beta Aurea Vista): foto de fundo + camada de itens
- * arrastáveis. Salva o layout inteiro (percentuais) no supabase.
+ * arrastáveis, com ferramentas de design — seleção múltipla, lasso, clonar,
+ * apagar, alças de mover/redimensionar/girar, zoom/pan, grade com snap,
+ * ordem z e undo/redo. Salva o layout inteiro (percentuais) no supabase.
  */
 
 interface VistaEditorProps {
@@ -50,6 +73,26 @@ const CORES = [
 
 const novoIdLocal = (): string => `local-${Math.random().toString(36).slice(2)}`
 
+const ZOOM_MIN = 0.5
+const ZOOM_MAX = 4
+
+interface DragEstado {
+  mode: Exclude<DragMode, null>
+  id: string
+  canto?: 'nw' | 'ne' | 'sw' | 'se'
+  startPointer: { x: number; y: number }
+  startItem: VistaItem
+  /** Multiseleção: itens do grupo no momento do início do drag. */
+  grupoInicio: VistaItem[]
+  /** Alt+drag: soltou uma cópia — o clone nasce daqui. */
+  clonando: boolean
+}
+
+interface PanEstado {
+  startPointer: { x: number; y: number }
+  startScroll: { x: number; y: number }
+}
+
 export function VistaEditor({
   ambiente,
   biblioteca,
@@ -59,21 +102,36 @@ export function VistaEditor({
 }: VistaEditorProps) {
   const { toast } = useToast()
   const [itens, setItens] = useState<VistaItem[]>([])
-  const [selecionadoId, setSelecionadoId] = useState<string | null>(null)
+  const [selecao, setSelecao] = useState<string[]>([])
   const [fotoUrl, setFotoUrl] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
   const [sujo, setSujo] = useState(false)
   const fotoRef = useRef<HTMLDivElement>(null)
+  const viewportRef = useRef<HTMLDivElement>(null)
   const [fotoDim, setFotoDim] = useState({ w: 0, h: 0 })
   const [previaAberta, setPreviaAberta] = useState(false)
   const [arrastando, setArrastando] = useState(false)
-  const dragRef = useRef<{
-    mode: Exclude<DragMode, null>
-    id: string
-    startPointer: { x: number; y: number }
-    startItem: VistaItem
-  } | null>(null)
+  const [modo, setModo] = useState<ModoFerramenta>('selecionar')
+  const [zoom, setZoom] = useState(1)
+  const [grade, setGrade] = useState(false)
+  const [snapGrade, setSnapGrade] = useState(false)
+  const [espacoPress, setEspacoPress] = useState(false)
+  const [lasso, setLasso] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(
+    null,
+  )
+  const [panAtivo, setPanAtivo] = useState(false)
+  const [confirmarApagar, setConfirmarApagar] = useState(false)
+  const [itemFocadoId, setItemFocadoId] = useState<string | null>(null)
 
+  const historico = useVistaHistorico(itens)
+
+  const dragRef = useRef<DragEstado | null>(null)
+  const panRef = useRef<PanEstado | null>(null)
+  const lassoRef = useRef<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
+  const itensRef = useRef<VistaItem[]>(itens)
+  itensRef.current = itens
+
+  // Alterações do ambiente (troca de ambiente): zera seleção/histórico.
   useEffect(() => {
     let ativo = true
     criarUrlAssinada(ambiente.foto_path).then((url) => {
@@ -82,31 +140,96 @@ export function VistaEditor({
     // Itens existentes: o layout salvo anteriormente volta ao reabrir o editor.
     listarItens(ambiente.id)
       .then((salvos) => {
-        if (ativo) setItens(salvos)
+        if (!ativo) return
+        setItens(salvos)
+        setSelecao([])
       })
       .catch((e) => console.error('[vista] erro ao carregar itens do ambiente:', e))
     return () => {
       ativo = false
     }
-  }, [ambiente.foto_path])
+  }, [ambiente.id, ambiente.foto_path])
 
-  // ------------------------- interação de arrastar -------------------------
+  // ------------------------- helpers de estado -------------------------
+  const aplicarNovaLista = useCallback(
+    (lista: VistaItem[], registrar = true) => {
+      setItens(lista)
+      itensRef.current = lista
+      setSujo(true)
+      if (registrar) historico.registrar(lista)
+    },
+    [historico],
+  )
+
+  const selecionarUnico = useCallback((id: string | null) => {
+    setSelecao(id ? [id] : [])
+    setItemFocadoId(id)
+  }, [])
+
+  // ------------------------- pointer: mover/redimensionar/girar -------------------------
   const comecarDrag = useCallback(
-    (e: React.PointerEvent, id: string, mode: Exclude<DragMode, null>) => {
-      const alvo = itens.find((i) => i.id === id)
+    (
+      e: React.PointerEvent,
+      id: string,
+      mode: Exclude<DragMode, null>,
+      canto?: 'nw' | 'ne' | 'sw' | 'se',
+    ) => {
+      if (modo === 'pan') return
+      const alvo = itensRef.current.find((i) => i.id === id)
       if (!alvo) return
       e.preventDefault()
       ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
+
+      // Ctrl+click no corpo: adiciona/remove da multiseleção (antes de abrir o drag).
+      if (mode === 'mover' && (e.ctrlKey || e.metaKey)) {
+        setSelecao((prev) => {
+          if (prev.includes(id)) return prev.filter((x) => x !== id)
+          return [...prev, id]
+        })
+        setItemFocadoId(id)
+        return
+      }
+
+      // Alt+drag no corpo: clona o item para o local de destino.
+      if (mode === 'mover' && e.altKey) {
+        const [clone] = clonarItens([alvo], novoIdLocal, 0)
+        if (clone) {
+          const novoItem = { ...clone, x: alvo.x, y: alvo.y }
+          setItens((prev) => [...prev, novoItem])
+          itensRef.current = [...itensRef.current, novoItem]
+          dragRef.current = {
+            mode: 'mover',
+            id: novoItem.id,
+            startPointer: { x: e.clientX, y: e.clientY },
+            startItem: novoItem,
+            grupoInicio: [novoItem],
+            clonando: true,
+          }
+          setSelecao([novoItem.id])
+          setArrastando(true)
+        }
+        return
+      }
+
+      const grupo = selecao.includes(id) && selecao.length > 1 ? selecao : [id]
+      if (!selecao.includes(id)) selecionarUnico(id)
+
       dragRef.current = {
         mode,
         id,
+        canto,
         startPointer: { x: e.clientX, y: e.clientY },
         startItem: { ...alvo },
+        grupoInicio:
+          mode === 'mover' && grupo.length > 1
+            ? itensRef.current.filter((i) => grupo.includes(i.id)).map((i) => ({ ...i }))
+            : [],
+        clonando: false,
       }
-      setSelecionadoId(id)
+      setItemFocadoId(id)
       setArrastando(true)
     },
-    [itens],
+    [modo, selecao, selecionarUnico],
   )
 
   // O efeito é rearmado por `arrastando` (não por itens.length === 0, que não
@@ -120,20 +243,52 @@ export function VistaEditor({
       const rect = fotoRef.current?.getBoundingClientRect() ?? null
       const w = rect?.width || fotoDim.w
       const h = rect?.height || fotoDim.h
-      const patch = aplicarDrag(
-        d.startItem,
-        d.mode,
-        d.startPointer,
-        { x: e.clientX, y: e.clientY },
-        d.startItem,
-        w,
-        h,
-        rect,
-      )
-      setItens((prev) => prev.map((i) => (i.id === d.id ? { ...i, ...patch } : i)))
+      if (d.mode === 'mover' && d.grupoInicio.length > 1) {
+        const patches = moverGrupo(
+          d.grupoInicio,
+          e.clientX - d.startPointer.x,
+          e.clientY - d.startPointer.y,
+          w,
+          h,
+        )
+        setItens((prev) =>
+          prev.map((i) => {
+            const idx = d.grupoInicio.findIndex((g) => g.id === i.id)
+            if (idx < 0) return i
+            const patch = patches[idx]
+            return patch ? { ...i, ...patch } : i
+          }),
+        )
+      } else {
+        const patch = aplicarDragItem(d, e, w, h, rect)
+        setItens((prev) => prev.map((i) => (i.id === d.id ? { ...i, ...patch } : i)))
+      }
       setSujo(true)
     }
     const soltar = () => {
+      const d = dragRef.current
+      if (d) {
+        // snap no fim do drag (posição final aproxima da grade)
+        if (snapGrade && d.mode === 'mover') {
+          setItens((prev) =>
+            prev.map((i) => {
+              if (
+                i.id === d.id ||
+                (d.grupoInicio.length > 1 && d.grupoInicio.some((g) => g.id === i.id))
+              ) {
+                const s = aplicarSnap(i.x, i.y, 2.5)
+                return { ...i, ...s }
+              }
+              return i
+            }),
+          )
+        }
+        // commit do movimento no histórico (1 entrada por drag)
+        setItens((listaAtual) => {
+          historico.registrar(listaAtual)
+          return listaAtual
+        })
+      }
       dragRef.current = null
       setArrastando(false)
     }
@@ -145,41 +300,367 @@ export function VistaEditor({
       window.removeEventListener('pointerup', soltar)
       window.removeEventListener('pointercancel', soltar)
     }
-  }, [arrastando, fotoDim.w, fotoDim.h])
+  }, [arrastando, fotoDim.w, fotoDim.h, snapGrade, historico])
 
-  // ------------------------- itens: CRUD local -------------------------
-  const adicionarDaBiblioteca = (b: VistaItemBiblioteca) => {
-    const item: VistaItem = {
-      id: novoIdLocal(),
-      ambiente_id: ambiente.id,
-      client_id: ambiente.client_id,
-      tipo_item: b.tipo_item,
-      rotulo: b.rotulo,
-      cor: b.cor,
-      forma: b.forma,
-      x: 30 + Math.random() * 40,
-      y: 30 + Math.random() * 40,
-      largura: b.forma === 'circulo' ? 8 : 14,
-      altura: b.forma === 'circulo' ? 8 : 9,
-      rotacao: 0,
+  // Wrap pequeno para o patch do drag de item único (usa refs, sem re-render extra).
+  function aplicarDragItem(
+    d: NonNullable<typeof dragRef.current>,
+    e: PointerEvent,
+    w: number,
+    h: number,
+    rect: DOMRect | null,
+  ): Partial<VistaItem> {
+    const manterProp = e.shiftKey
+    if (d.mode === 'mover') {
+      const s = snapGrade
+        ? aplicarSnap(
+            d.startItem.x + ((e.clientX - d.startPointer.x) / w) * 100,
+            d.startItem.y + ((e.clientY - d.startPointer.y) / h) * 100,
+            2.5,
+          )
+        : moverItem(d.startItem, e.clientX - d.startPointer.x, e.clientY - d.startPointer.y, w, h)
+      return s
     }
-    setItens((prev) => [...prev, item])
-    setSelecionadoId(item.id)
-    setSujo(true)
+    if (d.mode === 'girar' && rect) {
+      const ang =
+        (Math.atan2(
+          e.clientY - rect.top - (d.startItem.y / 100) * h,
+          e.clientX - rect.left - (d.startItem.x / 100) * w,
+        ) *
+          180) /
+          Math.PI +
+        90
+      return { rotacao: Math.round(((ang % 360) + 360) % 360) }
+    }
+    // redimensionar por canto (canto oposto fixo, Shift preserva proporção)
+    if (rect && d.canto) {
+      const px = ((e.clientX - rect.left) / rect.width) * 100
+      const py = ((e.clientY - rect.top) / rect.height) * 100
+      const r = redimensionarPorCanto(d.startItem, d.canto, px, py, manterProp)
+      return r ? { x: r.x, y: r.y, largura: r.largura, altura: r.altura } : {}
+    }
+    return {}
   }
 
-  const atualizarSelecionado = (patch: Partial<VistaItem>) => {
-    if (!selecionadoId) return
-    setItens((prev) => prev.map((i) => (i.id === selecionadoId ? { ...i, ...patch } : i)))
-    setSujo(true)
+  // ------------------------- lasso -------------------------
+  const lassoPointerDown = (e: React.PointerEvent) => {
+    if (modo !== 'lasso' || e.button !== 0) return
+    const rect = fotoRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const x = ((e.clientX - rect.left) / rect.width) * 100
+    const y = ((e.clientY - rect.top) / rect.height) * 100
+    lassoRef.current = { x1: x, y1: y, x2: x, y2: y }
+    setLasso(lassoRef.current)
+    ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
   }
 
-  const removerSelecionado = () => {
-    if (!selecionadoId) return
-    setItens((prev) => prev.filter((i) => i.id !== selecionadoId))
-    setSelecionadoId(null)
-    setSujo(true)
+  const lassoPointerMove = (e: React.PointerEvent) => {
+    if (modo !== 'lasso' || !lassoRef.current) return
+    const rect = fotoRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const x = ((e.clientX - rect.left) / rect.width) * 100
+    const y = ((e.clientY - rect.top) / rect.height) * 100
+    lassoRef.current = { ...lassoRef.current, x2: x, y2: y }
+    setLasso(lassoRef.current)
   }
+
+  const lassoPointerUp = () => {
+    const l = lassoRef.current
+    lassoRef.current = null
+    setLasso(null)
+    if (!l || modo !== 'lasso') return
+    const achados = itensRef.current.filter((i) => pontoNoLasso(i, l)).map((i) => i.id)
+    setSelecao(achados)
+    setItemFocadoId(achados[achados.length - 1] ?? null)
+  }
+
+  // ------------------------- pan -------------------------
+  const iniciarPan = (e: React.PointerEvent) => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+    panRef.current = {
+      startPointer: { x: e.clientX, y: e.clientY },
+      startScroll: { x: viewport.scrollLeft, y: viewport.scrollTop },
+    }
+    setPanAtivo(true)
+    ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+  }
+
+  useEffect(() => {
+    if (!panAtivo) return
+    const mover = (e: PointerEvent) => {
+      const p = panRef.current
+      const viewport = viewportRef.current
+      if (!p || !viewport) return
+      viewport.scrollLeft = p.startScroll.x - (e.clientX - p.startPointer.x)
+      viewport.scrollTop = p.startScroll.y - (e.clientY - p.startPointer.y)
+    }
+    const soltar = () => {
+      panRef.current = null
+      setPanAtivo(false)
+    }
+    window.addEventListener('pointermove', mover)
+    window.addEventListener('pointerup', soltar)
+    window.addEventListener('pointercancel', soltar)
+    return () => {
+      window.removeEventListener('pointermove', mover)
+      window.removeEventListener('pointerup', soltar)
+      window.removeEventListener('pointercancel', soltar)
+    }
+  }, [panAtivo])
+
+  // ------------------------- zoom (roda do mouse) -------------------------
+  useEffect(() => {
+    const el = viewportRef.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return
+      e.preventDefault()
+      setZoom((z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z * (e.deltaY < 0 ? 1.1 : 0.9))))
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [])
+
+  const zoomAjustar = useCallback(() => setZoom(1), [])
+
+  // ------------------------- zoom com Ctrl+scroll já coberto; roda sem Ctrl = scroll natural -------------------------
+
+  // ------------------------- ações: clone / delete / ordem z -------------------------
+  const clonarSelecao = useCallback(() => {
+    if (selecao.length === 0) return
+    const alvos = itensRef.current.filter((i) => selecao.includes(i.id))
+    if (alvos.length === 0) return
+    const clones = clonarItens(alvos, novoIdLocal, 3)
+    const novaLista = [...itensRef.current, ...clones]
+    setItens(novaLista)
+    itensRef.current = novaLista
+    setSelecao(clones.map((c) => c.id))
+    setItemFocadoId(clones[clones.length - 1]?.id ?? null)
+    setSujo(true)
+    historico.registrar(novaLista)
+    toast({
+      title: 'Itens clonados',
+      description: `${clones.length} cópia${clones.length > 1 ? 's' : ''} criada${
+        clones.length > 1 ? 's' : ''
+      } (deslocada${clones.length > 1 ? 's' : ''} levemente).`,
+    })
+  }, [selecao, historico, toast])
+
+  const apagarSelecao = useCallback(() => {
+    if (selecao.length === 0) return
+    if (selecao.length > 5) {
+      setConfirmarApagar(true)
+      return
+    }
+    const novaLista = itensRef.current.filter((i) => !selecao.includes(i.id))
+    aplicarNovaLista(novaLista)
+    setSelecao([])
+    setItemFocadoId(null)
+  }, [selecao, aplicarNovaLista])
+
+  const confirmarApagarAgora = () => {
+    const novaLista = itensRef.current.filter((i) => !selecao.includes(i.id))
+    aplicarNovaLista(novaLista)
+    setSelecao([])
+    setItemFocadoId(null)
+    setConfirmarApagar(false)
+  }
+
+  const trazerFrente = useCallback(() => {
+    if (selecao.length === 0) return
+    const novaOrdem = trazerParaFrente(
+      selecao,
+      itensRef.current.map((i) => i.id),
+    )
+    aplicarNovaLista(
+      novaOrdem.map((id) => itensRef.current.find((i) => i.id === id)!) as VistaItem[],
+    )
+  }, [selecao, aplicarNovaLista])
+
+  const enviarTras = useCallback(() => {
+    if (selecao.length === 0) return
+    const novaOrdem = enviarParaTras(
+      selecao,
+      itensRef.current.map((i) => i.id),
+    )
+    aplicarNovaLista(
+      novaOrdem.map((id) => itensRef.current.find((i) => i.id === id)!) as VistaItem[],
+    )
+  }, [selecao, aplicarNovaLista])
+
+  // ------------------------- propriedades do item selecionado -------------------------
+  const atualizarSelecionado = useCallback(
+    (
+      patch: Partial<
+        Pick<VistaItem, 'rotulo' | 'cor' | 'forma' | 'rotacao' | 'largura' | 'altura'>
+      >,
+    ) => {
+      if (selecao.length === 0) return
+      const novaLista = itensRef.current.map((i) =>
+        selecao.includes(i.id) ? { ...i, ...patch } : i,
+      )
+      setItens(novaLista)
+      itensRef.current = novaLista
+      setSujo(true)
+      historico.registrarDebounced(novaLista, 500)
+    },
+    [selecao, historico],
+  )
+
+  const adicionarDaBiblioteca = useCallback(
+    (b: VistaItemBiblioteca) => {
+      const novo: VistaItem = {
+        id: novoIdLocal(),
+        ambiente_id: ambiente.id,
+        client_id: ambiente.client_id,
+        tipo_item: b.tipo_item,
+        rotulo: b.rotulo,
+        cor: b.cor,
+        forma: b.forma,
+        x: 50,
+        y: 50,
+        largura: 8,
+        altura: 8,
+        rotacao: 0,
+      }
+      const novaLista = [...itensRef.current, novo]
+      setItens(novaLista)
+      itensRef.current = novaLista
+      setSelecao([novo.id])
+      setItemFocadoId(novo.id)
+      setSujo(true)
+      historico.registrar(novaLista)
+    },
+    [ambiente.id, ambiente.client_id, historico],
+  )
+
+  // ------------------------- undo / redo -------------------------
+  const desfazer = useCallback(() => {
+    const lista = historico.desfazer()
+    if (lista) {
+      setItens(lista)
+      itensRef.current = lista
+      setSujo(true)
+    }
+  }, [historico])
+
+  const refazer = useCallback(() => {
+    const lista = historico.refazer()
+    if (lista) {
+      setItens(lista)
+      itensRef.current = lista
+      setSujo(true)
+    }
+  }, [historico])
+
+  // ------------------------- teclado -------------------------
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const alvo = e.target as HTMLElement
+      if (alvo.tagName === 'INPUT' || alvo.tagName === 'TEXTAREA' || alvo.tagName === 'SELECT')
+        return
+      const alvoEditavel = alvo.isContentEditable
+      if (alvoEditavel) return
+
+      // Undo/redo
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault()
+        if (e.shiftKey) refazer()
+        else desfazer()
+        return
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault()
+        refazer()
+        return
+      }
+      // Clone
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+        e.preventDefault()
+        clonarSelecao()
+        return
+      }
+      // Modos
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        const k = e.key.toLowerCase()
+        if (k === 'v') {
+          setModo('selecionar')
+          return
+        }
+        if (k === 'h') {
+          setModo('pan')
+          return
+        }
+        if (k === 'l') {
+          setModo('lasso')
+          return
+        }
+        if (k === 'escape') {
+          setSelecao([])
+          setItemFocadoId(null)
+          return
+        }
+        if (k === 'd' && !e.ctrlKey && !e.metaKey) {
+          clonarSelecao()
+          return
+        }
+      }
+
+      // Delete / Backspace
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (selecao.length > 0) {
+          e.preventDefault()
+          apagarSelecao()
+        }
+        return
+      }
+
+      // Setas: nudge da seleção (Shift = passo maior)
+      if (selecao.length === 0) return
+      const passo = e.shiftKey ? 2 : 0.5
+      const d = {
+        ArrowLeft: [-passo, 0],
+        ArrowRight: [passo, 0],
+        ArrowUp: [0, -passo],
+        ArrowDown: [0, passo],
+      }[e.key]
+      if (!d) return
+      e.preventDefault()
+      const novaLista = itensRef.current.map((i) => {
+        if (!selecao.includes(i.id)) return i
+        return {
+          ...i,
+          x: clampPct(i.x + (d[0] ?? 0)),
+          y: clampPct(i.y + (d[1] ?? 0)),
+        }
+      })
+      setItens(novaLista)
+      itensRef.current = novaLista
+      setSujo(true)
+      historico.registrar(novaLista)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [selecao, apagarSelecao, clonarSelecao, desfazer, refazer, historico])
+
+  // Espaço pressionado ativa pan temporário (mesmo no modo selecionar).
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code === 'Space' && !(e.target as HTMLElement).matches?.('input, textarea, select')) {
+        setEspacoPress(true)
+      }
+    }
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code === 'Space') setEspacoPress(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keyup', onKeyUp)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keyup', onKeyUp)
+    }
+  }, [])
 
   // ------------------------- salvar -------------------------
   const salvar = useCallback(async () => {
@@ -208,31 +689,19 @@ export function VistaEditor({
     }
   }, [ambiente.id, ambiente.nome, itens, toast, onSalvo])
 
-  // ------------------------- teclado -------------------------
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!selecionadoId) return
-      const alvo = e.target as HTMLElement
-      if (alvo.tagName === 'INPUT' || alvo.tagName === 'TEXTAREA') return
-      const passo = e.shiftKey ? 2 : 0.5
-      const sel = itens.find((i) => i.id === selecionadoId)
-      if (!sel) return
-      if (e.key === 'ArrowLeft') atualizarSelecionado({ x: Math.max(0, sel.x - passo) })
-      else if (e.key === 'ArrowRight') atualizarSelecionado({ x: Math.min(100, sel.x + passo) })
-      else if (e.key === 'ArrowUp') atualizarSelecionado({ y: Math.max(0, sel.y - passo) })
-      else if (e.key === 'ArrowDown') atualizarSelecionado({ y: Math.min(100, sel.y + passo) })
-      else if (e.key === 'Delete' || e.key === 'Backspace') removerSelecionado()
-      else return
-      e.preventDefault()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }) // sem array de deps: lê estado atual a cada render, listeners baratos
+  const selecionado = itens.find((i) => i.id === itemFocadoId) || null
+  const emPan = modo === 'pan' || espacoPress
 
-  const selecionado = itens.find((i) => i.id === selecionadoId) || null
+  const cursorCanvas = emPan
+    ? panAtivo
+      ? 'cursor-grabbing'
+      : 'cursor-grab'
+    : modo === 'lasso'
+      ? 'cursor-crosshair'
+      : 'cursor-default'
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="ghost" size="sm" onClick={onVoltar}>
           ← Voltar
@@ -258,6 +727,27 @@ export function VistaEditor({
         </div>
       </div>
 
+      <VistaToolbar
+        modo={modo}
+        onModo={setModo}
+        qtdSelecionados={selecao.length}
+        onClonar={clonarSelecao}
+        onApagar={apagarSelecao}
+        onTrazerFrente={trazerFrente}
+        onEnviarTras={enviarTras}
+        podeDesfazer={historico.podeDesfazer}
+        podeRefazer={historico.podeRefazer}
+        onDesfazer={desfazer}
+        onRefazer={refazer}
+        zoom={zoom}
+        onZoom={(z) => setZoom(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)))}
+        onZoomAjustar={zoomAjustar}
+        grade={grade}
+        onGrade={setGrade}
+        snapGrade={snapGrade}
+        onSnapGrade={setSnapGrade}
+      />
+
       {previaAberta && (
         <VistaImpressao
           fotoPath={ambiente.foto_path}
@@ -269,39 +759,84 @@ export function VistaEditor({
       )}
 
       <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-        {/* Canvas: foto + itens */}
+        {/* Viewport: rola quando o zoom>1; pan por arrasto/roda */}
         <div
-          ref={fotoRef}
-          className="relative w-full overflow-hidden rounded-lg border bg-slate-100 dark:bg-slate-900"
-          style={{ aspectRatio: fotoDim.w && fotoDim.h ? `${fotoDim.w} / ${fotoDim.h}` : '4 / 3' }}
-          onPointerDown={() => setSelecionadoId(null)}
+          ref={viewportRef}
+          className="relative overflow-auto rounded-lg border bg-slate-100 dark:bg-slate-900"
+          style={{ maxHeight: '75dvh' }}
         >
-          {fotoUrl ? (
-            <img
-              src={fotoUrl}
-              alt={`Foto do ambiente ${ambiente.nome}`}
-              className="absolute inset-0 h-full w-full object-cover"
-              onLoad={(e) => {
-                const img = e.currentTarget
-                setFotoDim({ w: img.naturalWidth, h: img.naturalHeight })
-              }}
-              draggable={false}
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
-              Carregando foto…
-            </div>
-          )}
-          {itens.map((item) => (
-            <VistaItemLayer
-              key={item.id}
-              item={item}
-              selecionado={item.id === selecionadoId}
-              fotoW={fotoDim.w}
-              fotoH={fotoDim.h}
-              onPointerDown={comecarDrag}
-            />
-          ))}
+          {/* Canvas: foto + itens (escala com o zoom) */}
+          <div
+            ref={fotoRef}
+            className={`relative ${cursorCanvas} ${emPan ? 'select-none' : ''}`}
+            style={{
+              width: `${zoom * 100}%`,
+              aspectRatio: fotoDim.w && fotoDim.h ? `${fotoDim.w} / ${fotoDim.h}` : '4 / 3',
+              minWidth: '100%',
+              backgroundImage: grade
+                ? 'linear-gradient(to right, rgba(100,116,139,0.25) 1px, transparent 1px), linear-gradient(to bottom, rgba(100,116,139,0.25) 1px, transparent 1px)'
+                : undefined,
+              backgroundSize: '2.5% 2.5%',
+              touchAction: 'none',
+            }}
+            onPointerDown={(e) => {
+              if (emPan && e.button === 1) return // meio: tratado abaixo
+              if (emPan) {
+                iniciarPan(e)
+                return
+              }
+              if (modo === 'lasso') {
+                lassoPointerDown(e)
+                return
+              }
+              // modo selecionar: clique no vazio limpa a seleção
+              if (e.button === 0) {
+                setSelecao([])
+                setItemFocadoId(null)
+              }
+            }}
+            onPointerMove={modo === 'lasso' ? lassoPointerMove : undefined}
+            onPointerUp={modo === 'lasso' ? lassoPointerUp : undefined}
+          >
+            {fotoUrl ? (
+              <img
+                src={fotoUrl}
+                alt={`Foto do ambiente ${ambiente.nome}`}
+                className="absolute inset-0 h-full w-full object-cover pointer-events-none"
+                onLoad={(e) => {
+                  const img = e.currentTarget
+                  setFotoDim({ w: img.naturalWidth, h: img.naturalHeight })
+                }}
+                draggable={false}
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
+                Carregando foto…
+              </div>
+            )}
+            {itens.map((item) => (
+              <VistaItemLayer
+                key={item.id}
+                item={item}
+                selecionado={selecao.includes(item.id)}
+                fotoW={fotoDim.w}
+                fotoH={fotoDim.h}
+                onPointerDown={comecarDrag}
+              />
+            ))}
+            {lasso && (
+              <div
+                className="absolute border-2 border-sky-500 bg-sky-400/15 pointer-events-none"
+                style={{
+                  left: `${Math.min(lasso.x1, lasso.x2)}%`,
+                  top: `${Math.min(lasso.y1, lasso.y2)}%`,
+                  width: `${Math.abs(lasso.x2 - lasso.x1)}%`,
+                  height: `${Math.abs(lasso.y2 - lasso.y1)}%`,
+                }}
+                aria-hidden="true"
+              />
+            )}
+          </div>
         </div>
 
         {/* Sidebar: biblioteca + propriedades */}
@@ -329,7 +864,11 @@ export function VistaEditor({
 
           {selecionado && (
             <div className="rounded-lg border p-3 space-y-3">
-              <h3 className="text-sm font-semibold">Item selecionado</h3>
+              <h3 className="text-sm font-semibold">
+                {selecao.length > 1
+                  ? `Item principal (${selecao.length} selecionados)`
+                  : 'Item selecionado'}
+              </h3>
               <div className="space-y-1">
                 <Label htmlFor="vista-rotulo">Rótulo</Label>
                 <Input
@@ -395,14 +934,38 @@ export function VistaEditor({
                 variant="destructive"
                 size="sm"
                 className="w-full"
-                onClick={removerSelecionado}
+                onClick={() => {
+                  if (selecao.length > 5) setConfirmarApagar(true)
+                  else apagarSelecao()
+                }}
               >
-                Remover item
+                Remover {selecao.length > 1 ? `${selecao.length} itens` : 'item'}
               </Button>
             </div>
           )}
         </div>
       </div>
+
+      {/* Confirmação para apagar muitos itens */}
+      <Dialog open={confirmarApagar} onOpenChange={setConfirmarApagar}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Apagar {selecao.length} itens?</DialogTitle>
+            <DialogDescription>
+              Esta ação remove os itens selecionados do layout (pode ser desfeita com Ctrl+Z antes
+              de salvar).
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmarApagar(false)}>
+              Cancelar
+            </Button>
+            <Button variant="destructive" onClick={confirmarApagarAgora}>
+              Apagar itens
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
