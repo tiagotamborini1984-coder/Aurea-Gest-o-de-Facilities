@@ -25,7 +25,12 @@ export function usePlantasDoCliente(clientId: string | null) {
           console.error('[vista] erro ao carregar plantas:', error)
           return
         }
-        setPlantas((data || []) as { id: string; nome: string }[])
+        setPlantas(
+          (data || []).map((p) => ({
+            id: p.id,
+            nome: p.name,
+          })),
+        )
       })
     return () => {
       ativo = false

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from '@/components/ui/toaster'
 import { Toaster as Sonner } from '@/components/ui/sonner'
@@ -54,6 +55,12 @@ import { AuthProvider } from './hooks/use-auth'
 import { ThemeProvider } from './components/theme-provider'
 import { AutoLogout } from './components/AutoLogout'
 import { WindowFocusReturnGuard } from './components/WindowFocusReturnGuard'
+import { Loader2 } from 'lucide-react'
+
+// Aurea Vista — BETA INTERNA (Mapeamento Visual de Ambientes). Rota sigilosa:
+// FORA de menus/routeMenuMap, acesso direto por /beta/vista, restrito a Master
+// (ver src/pages/vista/vista-beta.ts). Carregada sob demanda (lazy).
+const VistaPage = lazy(() => import('./pages/vista/VistaPage'))
 
 // Limpeza e Jardinagem Pages
 import MapaLJ from './pages/gestao-terceiros/limpeza-jardinagem/Mapa'
@@ -156,6 +163,27 @@ const App = () => (
 
               {/* Rota pública para formulário de Pesquisa de Satisfação (Totem / QR Code / Tablet) */}
               <Route path="/p/:id" element={<PublicSurveyForm />} />
+
+              {/* Aurea Vista — BETA INTERNA: rota protegida, só Master, fora do
+                  Layout/menus de propósito (nenhum cliente deve vê-la). */}
+              <Route element={<ProtectedRoute />}>
+                <Route element={<MasterGuard />}>
+                  <Route
+                    path="/beta/vista"
+                    element={
+                      <Suspense
+                        fallback={
+                          <div className="flex min-h-dvh items-center justify-center bg-slate-50">
+                            <Loader2 className="h-8 w-8 animate-spin text-brand-vividBlue" />
+                          </div>
+                        }
+                      >
+                        <VistaPage />
+                      </Suspense>
+                    }
+                  />
+                </Route>
+              </Route>
 
               <Route element={<ProtectedRoute />}>
                 <Route element={<SubscriptionGuard />}>

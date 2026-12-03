@@ -42,8 +42,16 @@ type Tela = { tipo: 'lista' } | { tipo: 'editor'; ambiente: VistaAmbiente }
 
 export default function VistaPage() {
   const { toast } = useToast()
-  const { ambientes, biblioteca, loading, clientId, companies, criar, excluir, refetch } =
-    useVistaData()
+  const {
+    ambientes,
+    biblioteca,
+    loading,
+    clientId,
+    companies: clients,
+    criar,
+    excluir,
+    refetch,
+  } = useVistaData()
 
   const [tela, setTela] = useState<Tela>({ tipo: 'lista' })
   const [dialogoAberto, setDialogoAberto] = useState(false)
@@ -63,8 +71,8 @@ export default function VistaPage() {
 
   const nomeEmpresa = useMemo(() => {
     if (!clientId) return null
-    return companies.find((c) => c.id === clientId)?.name || null
-  }, [clientId, companies])
+    return clients.find((c) => c.id === clientId)?.name || null
+  }, [clientId, clients])
 
   if (!VISTA_BETA_ENABLED) {
     return (
@@ -80,6 +88,11 @@ export default function VistaPage() {
         <VistaEditor
           ambiente={tela.ambiente}
           biblioteca={biblioteca}
+          plantaNome={
+            tela.ambiente.plant_id
+              ? plantas.find((p) => p.id === tela.ambiente.plant_id)?.nome || null
+              : null
+          }
           onVoltar={() => {
             setTela({ tipo: 'lista' })
             refetch()
@@ -183,6 +196,8 @@ export default function VistaPage() {
                 <Button size="sm" onClick={() => setTela({ tipo: 'editor', ambiente: a })}>
                   Editar
                 </Button>
+                {/* Impressão da LISTA usa o nome da planta resolvido (a tela de
+                    edição recebe o nome direto do ambiente vinculado). */}
                 <Button size="sm" variant="outline" onClick={() => void imprimir(a)}>
                   Imprimir
                 </Button>
@@ -277,7 +292,11 @@ export default function VistaPage() {
         <VistaImpressao
           fotoPath={imprimindo.ambiente.foto_path}
           nome={imprimindo.ambiente.nome}
-          plantaNome={null}
+          plantaNome={
+            imprimindo.ambiente.plant_id
+              ? plantas.find((p) => p.id === imprimindo.ambiente.plant_id)?.nome || null
+              : null
+          }
           itens={imprimindo.itens}
           onFechar={() => setImprimindo(null)}
         />

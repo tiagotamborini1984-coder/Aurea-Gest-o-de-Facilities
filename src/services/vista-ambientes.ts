@@ -124,7 +124,12 @@ export interface NovoAmbienteInput {
 export async function criarAmbiente(input: NovoAmbienteInput): Promise<VistaAmbiente> {
   const { data, error } = await supabase
     .from('vista_ambientes')
-    .insert({ client_id: input.client_id, plant_id: input.plant_id, nome: input.nome })
+    .insert({
+      client_id: input.client_id,
+      plant_id: input.plant_id,
+      nome: input.nome,
+      foto_path: '', // preenchido logo depois, pelo upload da foto
+    })
     .select('*')
     .single()
   if (error) throw error
@@ -148,9 +153,10 @@ export async function criarAmbiente(input: NovoAmbienteInput): Promise<VistaAmbi
 }
 
 export async function salvarItens(
-  ambienteId: string,
+  ambiente: Pick<VistaAmbiente, 'id' | 'client_id'>,
   itens: Omit<VistaItem, 'id' | 'ambiente_id' | 'client_id'>[],
 ): Promise<void> {
+  const ambienteId = ambiente.id
   // Layout inteiro por vez: apaga os itens do ambiente e reinsere o estado atual
   // do editor (transação lógica simples; quantidade é pequena, dezenas).
   const del = await supabase.from('vista_itens').delete().eq('ambiente_id', ambienteId)
@@ -159,6 +165,7 @@ export async function salvarItens(
   const { error } = await supabase.from('vista_itens').insert(
     itens.map((i) => ({
       ambiente_id: ambienteId,
+      client_id: ambiente.client_id,
       tipo_item: i.tipo_item,
       rotulo: i.rotulo,
       cor: i.cor,

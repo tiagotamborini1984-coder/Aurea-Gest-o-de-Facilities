@@ -11,9 +11,15 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useToast } from '@/hooks/use-toast'
-import { salvarItens, type VistaAmbiente, type VistaItem } from '@/services/vista-ambientes'
-import { criarUrlAssinada } from '@/services/vista-ambientes'
+import {
+  criarUrlAssinada,
+  listarItens,
+  salvarItens,
+  type VistaAmbiente,
+  type VistaItem,
+} from '@/services/vista-ambientes'
 import { VistaItemLayer, aplicarDrag, type DragMode } from './VistaItemLayer'
+import { VistaImpressao } from './VistaImpressao'
 import type { VistaItemBiblioteca } from '@/services/vista-ambientes'
 
 /**
@@ -24,6 +30,7 @@ import type { VistaItemBiblioteca } from '@/services/vista-ambientes'
 interface VistaEditorProps {
   ambiente: VistaAmbiente
   biblioteca: VistaItemBiblioteca[]
+  plantaNome?: string | null
   onVoltar: () => void
   onSalvo?: () => void
 }
@@ -43,7 +50,13 @@ const CORES = [
 
 const novoIdLocal = (): string => `local-${Math.random().toString(36).slice(2)}`
 
-export function VistaEditor({ ambiente, biblioteca, onVoltar, onSalvo }: VistaEditorProps) {
+export function VistaEditor({
+  ambiente,
+  biblioteca,
+  plantaNome = null,
+  onVoltar,
+  onSalvo,
+}: VistaEditorProps) {
   const { toast } = useToast()
   const [itens, setItens] = useState<VistaItem[]>([])
   const [selecionadoId, setSelecionadoId] = useState<string | null>(null)
@@ -52,6 +65,7 @@ export function VistaEditor({ ambiente, biblioteca, onVoltar, onSalvo }: VistaEd
   const [sujo, setSujo] = useState(false)
   const fotoRef = useRef<HTMLDivElement>(null)
   const [fotoDim, setFotoDim] = useState({ w: 0, h: 0 })
+  const [previaAberta, setPreviaAberta] = useState(false)
   const dragRef = useRef<{
     mode: Exclude<DragMode, null>
     id: string
@@ -64,6 +78,12 @@ export function VistaEditor({ ambiente, biblioteca, onVoltar, onSalvo }: VistaEd
     criarUrlAssinada(ambiente.foto_path).then((url) => {
       if (ativo && url) setFotoUrl(url)
     })
+    // Itens existentes: o layout salvo anteriormente volta ao reabrir o editor.
+    listarItens(ambiente.id)
+      .then((salvos) => {
+        if (ativo) setItens(salvos)
+      })
+      .catch((e) => console.error('[vista] erro ao carregar itens do ambiente:', e))
     return () => {
       ativo = false
     }
@@ -164,12 +184,14 @@ export function VistaEditor({ ambiente, biblioteca, onVoltar, onSalvo }: VistaEd
     setSalvando(true)
     try {
       await salvarItens(
-        ambiente.id,
+        { id: ambiente.id, client_id: ambiente.client_id },
         itens.map(({ id: _id, ambiente_id: _a, client_id: _c, ...resto }) => resto),
       )
-      // Reinsere com ids estáveis? Não: recarrega os itens do banco para os ids
-      // vindos do servidor substituírem os locais (simples e sem divergência).
       setSujo(false)
+      // Recarrega para os ids do servidor substituírem os ids locais
+      // (simples e sem divergência).
+      const recarregados = await listarItens(ambiente.id)
+      if (recarregados.length > 0) setItens(recarregados)
       toast({ title: 'Layout salvo', description: `Ambiente “${ambiente.nome}” atualizado.` })
       onSalvo?.()
     } catch (e) {
@@ -218,7 +240,14 @@ export function VistaEditor({ ambiente, biblioteca, onVoltar, onSalvo }: VistaEd
           <span className="text-xs text-amber-600 dark:text-amber-400">alterações não salvas</span>
         )}
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => window.print()} disabled={salvando}>
+          {/* Abre a PRÉ-VISUALIZAÇÃO (VistaImpressao): só ela monta o
+              .vista-print-root que o CSS de impressão sabe renderizar sozinho. */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPreviaAberta(true)}
+            disabled={salvando}
+          >
             Imprimir / PDF
           </Button>
           <Button size="sm" onClick={salvar} disabled={salvando}>
@@ -226,6 +255,16 @@ export function VistaEditor({ ambiente, biblioteca, onVoltar, onSalvo }: VistaEd
           </Button>
         </div>
       </div>
+
+      {previaAberta && (
+        <VistaImpressao
+          fotoPath={ambiente.foto_path}
+          nome={ambiente.nome}
+          plantaNome={plantaNome}
+          itens={itens}
+          onFechar={() => setPreviaAberta(false)}
+        />
+      )}
 
       <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
         {/* Canvas: foto + itens */}

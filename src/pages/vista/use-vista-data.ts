@@ -15,7 +15,7 @@ import {
  * 'all' não é suportado aqui: a criação de ambiente exige empresa definida).
  */
 export function useVistaData() {
-  const { profile, selectedMasterClient, companies } = useAppStore()
+  const { profile, selectedMasterClient, clients } = useAppStore()
   const [ambientes, setAmbientes] = useState<VistaAmbiente[]>([])
   const [biblioteca, setBiblioteca] = useState<VistaItemBiblioteca[]>([])
   const [loading, setLoading] = useState(true)
@@ -85,7 +85,7 @@ export function useVistaData() {
     setBiblioteca,
     loading,
     clientId: scopedClientId.current,
-    companies,
+    companies: clients,
     criar,
     excluir,
     refetch: carregar,
