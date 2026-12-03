@@ -36,7 +36,11 @@ let interactionListenerInstalled = false
 function installInteractionListener(): void {
   if (interactionListenerInstalled || typeof window === 'undefined') return
   interactionListenerInstalled = true
-  const mark = () => {
+  const mark = (e: Event) => {
+    // Eventos SINTÉTICOS (Radix, extensões, scripts de terceiros) não são
+    // interação real do usuário: contá-los fazia um fechamento fantasma do
+    // retorno de Alt+Tab parecer legítimo e o fechamento seguia (v0.0.1915).
+    if (!e.isTrusted) return
     lastUserInteractionAt = Date.now()
   }
   const markFocusReturn = () => {
@@ -174,10 +178,14 @@ export type SheetCloseDiag = {
   wizardStep?: number | null
   documentHidden?: boolean
   isTrusted?: boolean | null
+  /** Aba ativa do painel no momento do evento (diagnóstico da troca de visão). */
+  tab?: string | null
   at?: string
 }
 
-const DIAG_RING_SIZE = 30
+// 100 eventos: cada retorno de foco registra um diagnostic de visão/aba;
+// um anel curto evitava os registros de fechamento antes do sintoma.
+const DIAG_RING_SIZE = 100
 
 /** Registra o evento em console.error (estruturado) e no anel em localStorage. */
 export function logSheetCloseDiag(entry: SheetCloseDiag): void {

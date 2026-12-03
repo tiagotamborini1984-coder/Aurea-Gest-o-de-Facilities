@@ -9,11 +9,17 @@
  * recarregamento da aba — e o fechamento LEGÍTIMO (clique fora real,
  * Cancelar, X, ESC) o limpa.
  *
- * Chave única: `aurea_gestao_tarefas:new_ticket_draft`. Anexos (File[]) não
- * são persistidos — só os campos do formulário.
+ * Chaves em sessionStorage (sobrevivem ao descarte/recarregamento da aba pelo
+ * Chrome durante o Alt+Tab):
+ *  - `aurea_gestao_tarefas:new_ticket_draft` — campos do formulário.
+ *  - `aurea_gestao_tarefas:new_ticket_open`  — flag "o diálogo estava aberto"
+ *    (cobre o caso de diálogo aberto e ainda sem nada digitado).
+ *
+ * Anexos (File[]) não são persistidos — só os campos do formulário.
  */
 
 const KEY = 'aurea_gestao_tarefas:new_ticket_draft'
+const OPEN_FLAG_KEY = 'aurea_gestao_tarefas:new_ticket_open'
 
 export type NewTicketDraft = {
   plant_id: string
@@ -96,5 +102,40 @@ export function clearNewTicketDraft(): void {
     window.sessionStorage.removeItem(KEY)
   } catch {
     // ignore
+  }
+}
+
+/**
+ * Marca em sessionStorage que o diálogo de Novo Chamado está aberto. Ref em
+ * memória morre quando o Chrome descarta/recarrega a aba em segundo plano
+ * (cenário do Alt+Tab do usuário); a flag é o que permite reabrir na
+ * remontagem. Limpa em TODO fechamento legítimo.
+ */
+export function markNewTicketOpen(): void {
+  if (typeof window === 'undefined' || !window.sessionStorage) return
+  try {
+    window.sessionStorage.setItem(OPEN_FLAG_KEY, '1')
+  } catch {
+    // ignore
+  }
+}
+
+/** Consome a flag de diálogo aberto (fechamento legítimo / navegação interna). */
+export function clearNewTicketOpenFlag(): void {
+  if (typeof window === 'undefined' || !window.sessionStorage) return
+  try {
+    window.sessionStorage.removeItem(OPEN_FLAG_KEY)
+  } catch {
+    // ignore
+  }
+}
+
+/** O diálogo de Novo Chamado estava aberto quando a aba foi descartada? */
+export function isNewTicketOpenFlagged(): boolean {
+  if (typeof window === 'undefined' || !window.sessionStorage) return false
+  try {
+    return window.sessionStorage.getItem(OPEN_FLAG_KEY) === '1'
+  } catch {
+    return false
   }
 }
