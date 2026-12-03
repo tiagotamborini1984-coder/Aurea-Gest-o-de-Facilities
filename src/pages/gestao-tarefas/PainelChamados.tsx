@@ -60,7 +60,10 @@ import {
 } from './sheet-session'
 import {
   clearNewTicketDraft,
+  clearNewTicketOpenFlag,
+  isNewTicketOpenFlagged,
   loadNewTicketDraft,
+  markNewTicketOpen,
   saveNewTicketDraft,
   type NewTicketDraft,
 } from './new-ticket-draft'
@@ -173,6 +176,10 @@ export default function PainelChamados() {
 
   const [selectedStatuses, setSelectedStatuses] = useFilterField(filters, 'selectedStatuses')
 
+  // Telemetria de visão: qual aba/estado de visualização o painel está exibindo
+  // (diagnóstico do sintoma "volta para a lista" no retorno de Alt+Tab).
+  const currentTabForDiag = () => activeTab
+
   // Rascunho do "Novo Chamado" carregado UMA vez na montagem (antes de
   // qualquer efeito/retorno de foco): se o diálogo fechou no fantasma do
   // Alt+Tab (ou a aba recarregou), o que foi digitado volta exatamente como
@@ -216,6 +223,12 @@ export default function PainelChamados() {
   // (mesmos gatilhos que já restauram o selectedTask). Se houver rascunho, o
   // usuário volta com tudo digitado; sem rascunho, reabre vazio (o diálogo
   // estava aberto, então era isso que ele via antes de sair).
+  // Flag persistida de "diálogo de Novo Chamado aberto": ligada em toda abertura
+  // intencional e em toda reabertura automática; limpa APENAS em fechamento
+  // legítimo (handleNewTicketOpenChange, Cancelar) ou envio concluído. Refs em
+  // memória morrem quando o Chrome descarta/recarrega a aba em segundo plano;
+  // a flag em sessionStorage sobrevive e a remontagem reabre o formulário
+  // (causa raiz do "volta para a lista", coberta aqui — v0.0.1916).
   const newTicketReopenPendingRef = useRef(false)
   const isModalOpenRef = useRef(false)
 
@@ -264,6 +277,7 @@ export default function PainelChamados() {
     // Fechamento LEGÍTIMO (clique fora real, Cancelar, X, ESC): rascunho
     // descartado — nada reabre sozinho depois de uma intenção real.
     clearNewTicketDraft()
+    clearNewTicketOpenFlag()
     pendingTicketDraftRef.current = null
     newTicketReopenPendingRef.current = false
     setIsModalOpen(false)
@@ -398,14 +412,54 @@ export default function PainelChamados() {
       trigger: 'focus_restore',
       action: 'auto_restore_new_ticket',
       documentHidden: document.hidden,
+      tab: currentTabForDiag(),
     })
     setIsModalOpen(true)
+    markNewTicketOpen()
   }
 
   useEffect(() => {
+    // CAUSA RAIZ do retorno para a LISTA (v0.0.1916): o Chrome pode descartar/
+    // recarregar a aba durante o Alt+Tab — o estado em memória (refs da camada
+    // B) morre e o PainelChamados REMONTA. A remontagem restaurava o
+    // selectedTask (v0.0.1886) mas NADA reabria o Novo chamado: o usuário voltava
+    // para a lista. A flag `new_ticket_open` em sessionStorage (já criada na
+    // v0.0.1912, porém nunca ligada) cobre exatamente este caso.
+    if (isNewTicketOpenFlagged() && !isModalOpenRef.current) {
+      const savedDraft = loadNewTicketDraft()
+      pendingTicketDraftRef.current = savedDraft
+      if (savedDraft) {
+        setForm({
+          plant_id: savedDraft.plant_id,
+          type_id: savedDraft.type_id,
+          assignee_id: savedDraft.assignee_id,
+          title: savedDraft.title,
+          description: savedDraft.description,
+          participants_ids: [...savedDraft.participants_ids],
+          custom_due_date: savedDraft.custom_due_date,
+        })
+      }
+      logSheetCloseDiag({
+        trigger: 'mount_restore',
+        action: 'remount_restore_new_ticket',
+        documentHidden: document.hidden,
+        tab: currentTabForDiag(),
+      })
+      setIsModalOpen(true)
+      markNewTicketOpen()
+    }
+
     const handleFocusReturn = () => {
       restoreOpenTask()
       reopenNewTicketIfPending()
+      // Telemetria da visão: cada retorno de foco registra a aba ativa — se o
+      // sintoma de "volta para a lista" ainda ocorrer, o anel mostra a troca.
+      logSheetCloseDiag({
+        trigger: 'focus_return_view',
+        action: 'view_snapshot',
+        documentHidden: document.hidden,
+        tab: currentTabForDiag(),
+      })
     }
     const handleVisibility = () => {
       if (!document.hidden) handleFocusReturn()
@@ -641,6 +695,9 @@ export default function PainelChamados() {
     newTicketReopenPendingRef.current = false
     setSelectedFiles([])
     setIsModalOpen(true)
+    // Flag persistida: cobre a remontagem do painel quando o Chrome descarta/
+    // recarrega a aba durante o Alt+Tab (causa raiz do "volta para a lista").
+    markNewTicketOpen()
   }
 
   const MAX_ATTACHMENT_SIZE_BYTES = 50 * 1024 * 1024 // 50MB
@@ -863,6 +920,7 @@ export default function PainelChamados() {
       setTasks((prev) => [newTask, ...prev.filter((t) => t.id !== newTask.id)])
       // Envio concluído: fechamento LEGÍTIMO — o rascunho é consumido.
       clearNewTicketDraft()
+      clearNewTicketOpenFlag()
       pendingTicketDraftRef.current = null
       newTicketReopenPendingRef.current = false
       setIsModalOpen(false)
@@ -1629,6 +1687,7 @@ export default function PainelChamados() {
                 onClick={() => {
                   // Cancelamento pelo botão: fechamento LEGÍTIMO — limpa o rascunho.
                   clearNewTicketDraft()
+                  clearNewTicketOpenFlag()
                   pendingTicketDraftRef.current = null
                   newTicketReopenPendingRef.current = false
                   setIsModalOpen(false)
