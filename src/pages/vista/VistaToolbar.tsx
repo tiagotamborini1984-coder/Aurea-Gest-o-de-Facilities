@@ -24,7 +24,8 @@ import type { LucideIcon } from 'lucide-react'
 /**
  * Toolbar de design do editor Aurea Vista: modos (Selecionar, Pan, Lasso),
  * ações de edição (clonar, apagar, ordem z), undo/redo, zoom e grade.
- * Tudo em pt-BR, com atalhos nas dicas (tooltip).
+ * Clonar e Apagar têm rótulo visível (não só ícone) para serem evidentes;
+ * atalhos ficam nas dicas (tooltip).
  */
 
 export type ModoFerramenta = 'selecionar' | 'pan' | 'lasso'
@@ -36,6 +37,8 @@ interface BotaoAcaoProps {
   onClick: () => void
   disabled?: boolean
   variante?: 'ghost' | 'outline' | 'destructive'
+  /** Rótulo visível ao lado do ícone (além do tooltip). Padrão: só ícone. */
+  textoVisivel?: string
 }
 
 function BotaoAcao({
@@ -45,6 +48,7 @@ function BotaoAcao({
   onClick,
   disabled,
   variante = 'ghost',
+  textoVisivel,
 }: BotaoAcaoProps) {
   return (
     <TooltipProvider delayDuration={300}>
@@ -52,13 +56,14 @@ function BotaoAcao({
         <TooltipTrigger asChild>
           <Button
             variant={variante}
-            size="icon"
-            className="h-8 w-8"
+            size={textoVisivel ? 'sm' : 'icon'}
+            className={textoVisivel ? 'h-8 gap-1.5 px-2' : 'h-8 w-8'}
             onClick={onClick}
             disabled={disabled}
-            aria-label={label}
+            aria-label={textoVisivel ? undefined : label}
           >
             <Icone className="h-4 w-4" />
+            {textoVisivel && <span>{textoVisivel}</span>}
           </Button>
         </TooltipTrigger>
         <TooltipContent>
@@ -152,18 +157,20 @@ export function VistaToolbar({
         {/* Ações de edição */}
         <BotaoAcao
           icone={Copy}
-          label="Clonar seleção"
-          atalho="Ctrl+D"
+          label="Clonar seleção (Ctrl+D ou Alt+arrastar o item)"
+          atalho="Ctrl+D / Alt+arrastar"
           onClick={onClonar}
           disabled={!temSelecao}
+          textoVisivel="Clonar"
         />
         <BotaoAcao
           icone={Trash2}
-          label="Apagar seleção"
+          label="Apagar seleção (tecla Delete)"
           atalho="Delete"
           onClick={onApagar}
           disabled={!temSelecao}
-          variante={temSelecao ? 'ghost' : 'ghost'}
+          variante={temSelecao ? 'destructive' : 'ghost'}
+          textoVisivel="Apagar"
         />
         <BotaoAcao
           icone={ArrowUp}

@@ -174,7 +174,10 @@ export function VistaEditor({
       mode: Exclude<DragMode, null>,
       canto?: 'nw' | 'ne' | 'sw' | 'se',
     ) => {
-      if (modo === 'pan') return
+      // Drag de itens SÓ no modo Selecionar: em Mão/Vista o pan é tratado na
+      // fase de captura do canvas e no Lasso o contorno começa mesmo sobre o
+      // item (o stopPropagation do VistaItemLayer não bloqueia a captura).
+      if (modo !== 'selecionar') return
       const alvo = itensRef.current.find((i) => i.id === id)
       if (!alvo) return
       e.preventDefault()
@@ -779,18 +782,22 @@ export function VistaEditor({
               backgroundSize: '2.5% 2.5%',
               touchAction: 'none',
             }}
-            onPointerDown={(e) => {
-              if (emPan && e.button === 1) return // meio: tratado abaixo
+            onPointerDownCapture={(e) => {
+              // Fase de CAPTURA: roda antes do stopPropagation dos itens, então
+              // pan e lasso funcionam mesmo começando sobre um móvel.
               if (emPan) {
+                if (e.button === 1) return // meio: autoscroll nativo
                 iniciarPan(e)
                 return
               }
               if (modo === 'lasso') {
+                if (e.button !== 0) return
                 lassoPointerDown(e)
-                return
               }
+            }}
+            onPointerDown={(e) => {
               // modo selecionar: clique no vazio limpa a seleção
-              if (e.button === 0) {
+              if (modo === 'selecionar' && e.button === 0) {
                 setSelecao([])
                 setItemFocadoId(null)
               }
