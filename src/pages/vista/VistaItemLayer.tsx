@@ -87,7 +87,20 @@ export function VistaItemLayer({
       } ${
         selecionado ? 'border-white ring-2 ring-sky-400/90 z-10 shadow-lg' : 'border-white/60'
       } ${interativo && selecionado ? 'focus-visible:ring-2 focus-visible:ring-white/80' : ''}`}
-      onPointerDown={interativo ? (e) => aoPressionar(e, 'mover') : undefined}
+      // Corpo em FASE DE CAPTURA: o clique no móvel chega ao handler do item
+      // ANTES de qualquer tratamento do canvas (pan/lasso também usam captura
+      // lá), sem depender de stopPropagation em fase de bolha — assim clicar
+      // num item SEMPRE o seleciona no modo Selecionar.
+      onPointerDownCapture={
+        interativo
+          ? (e) => {
+              // Alças (girar/redimensionar) são filhas e se tratam sozinhas:
+              // aqui só o corpo do item (target === raiz).
+              if (e.target !== e.currentTarget) return
+              aoPressionar(e, 'mover')
+            }
+          : undefined
+      }
       // SEM stopPropagation no keydown: o item focado (selecionado) precisa
       // deixar Delete/Ctrl+D/setas chegarem ao handler de teclado do editor
       // (escutado no window) — stopPropagation aqui engolia TODOS os atalhos
