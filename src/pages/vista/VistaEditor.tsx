@@ -27,7 +27,7 @@ import {
   type VistaItem,
 } from '@/services/vista-ambientes'
 import type { VistaItemBiblioteca } from '@/services/vista-ambientes'
-import { VistaItemLayer, type DragMode } from './VistaItemLayer'
+import { VistaItemLayer } from './VistaItemLayer'
 import { VistaImpressao } from './VistaImpressao'
 import { VistaToolbar, type ModoFerramenta } from './VistaToolbar'
 import { useVistaHistorico } from './use-vista-historico'
@@ -35,12 +35,17 @@ import {
   aplicarSnap,
   clonarItens,
   enviarParaTras,
+  modoPorAlca,
   moverItem,
   moverGrupo,
+  pontoNoItemRotacionado,
   pontoNoLasso,
   redimensionarPorCanto,
   trazerParaFrente,
   clampPct,
+  TOLERANCIA_HIT_PCT,
+  type CantoHandle,
+  type DragMode,
 } from './vista-editor-geom'
 
 /**
@@ -48,6 +53,11 @@ import {
  * arrastáveis, com ferramentas de design — seleção múltipla, lasso, clonar,
  * apagar, alças de mover/redimensionar/girar, zoom/pan, grade com snap,
  * ordem z e undo/redo. Salva o layout inteiro (percentuais) no supabase.
+ *
+ * INTERAÇÃO: UMA ÚNICA máquina de estados do ponteiro, aqui no editor. Os
+ * itens são camada visual (pointer-events-none) — no pointerdown do canvas o
+ * editor decide via HIT-TEST EM CÓDIGO o que começa (arrastar item, alça,
+ * pan, lasso ou limpar seleção). Sem handlers concorrentes no DOM.
  */
 
 interface VistaEditorProps {
@@ -76,21 +86,35 @@ const novoIdLocal = (): string => `local-${Math.random().toString(36).slice(2)}`
 const ZOOM_MIN = 0.5
 const ZOOM_MAX = 4
 
+/** Limiar (px) que separa um CLIQUE de um ARRASTE na seleção. */
+const LIMIAR_CLIQUE_PX = 3
+/** Alças têm ~10–12px de tela; tolerância de hit em px convertida depois. */
+const TAM_ALCA_PX = 10
+
 interface DragEstado {
   mode: Exclude<DragMode, null>
   id: string
-  canto?: 'nw' | 'ne' | 'sw' | 'se'
+  canto?: CantoHandle
   startPointer: { x: number; y: number }
   startItem: VistaItem
   /** Multiseleção: itens do grupo no momento do início do drag. */
   grupoInicio: VistaItem[]
   /** Alt+drag: soltou uma cópia — o clone nasce daqui. */
   clonando: boolean
+  /** true quando o ponteiro já passou do limiar de clique (virou arraste). */
+  moveu: boolean
 }
 
 interface PanEstado {
   startPointer: { x: number; y: number }
   startScroll: { x: number; y: number }
+}
+
+interface GestaoAtiva {
+  tipo: 'drag' | 'pan' | 'lasso'
+  /** id de um item clicado SEM arraste (clique puro → seleção no up). */
+  cliqueId: string | null
+  inicio: { x: number; y: number }
 }
 
 export function VistaEditor({
@@ -128,8 +152,11 @@ export function VistaEditor({
   const dragRef = useRef<DragEstado | null>(null)
   const panRef = useRef<PanEstado | null>(null)
   const lassoRef = useRef<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
+  const gestaoRef = useRef<GestaoAtiva | null>(null)
   const itensRef = useRef<VistaItem[]>(itens)
   itensRef.current = itens
+  const selecaoRef = useRef<string[]>(selecao)
+  selecaoRef.current = selecao
 
   // Alterações do ambiente (troca de ambiente): zera seleção/histórico.
   useEffect(() => {
@@ -166,40 +193,144 @@ export function VistaEditor({
     setItemFocadoId(id)
   }, [])
 
-  // ------------------------- pointer: mover/redimensionar/girar -------------------------
+  // ------------------------- máquina de estados do ponteiro -------------------------
+  /**
+   * Ponto do evento convertido para percentual da foto (0–100 em cada eixo).
+   */
+  const pontoPct = (clientX: number, clientY: number): { x: number; y: number } | null => {
+    const rect = fotoRef.current?.getBoundingClientRect()
+    if (!rect || rect.width === 0 || rect.height === 0) return null
+    return {
+      x: ((clientX - rect.left) / rect.width) * 100,
+      y: ((clientY - rect.top) / rect.height) * 100,
+    }
+  }
+
+  /** Pan ativo? Modo Mão, espaço pressionado ou botão do meio. */
+  const querPan = useCallback(
+    (e: { button: number; clientX: number; clientY: number; shiftKey?: boolean }) => {
+      if (e.button === 1) return true
+      if (modo === 'pan') return true
+      if (espacoPress && e.button === 0) return true
+      void e.clientX
+      void e.clientY
+      void e.shiftKey
+      return false
+    },
+    [modo, espacoPress],
+  )
+
+  const iniciarPan = (e: React.PointerEvent) => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+    panRef.current = {
+      startPointer: { x: e.clientX, y: e.clientY },
+      startScroll: { x: viewport.scrollLeft, y: viewport.scrollTop },
+    }
+    setPanAtivo(true)
+    gestaoRef.current = { tipo: 'pan', cliqueId: null, inicio: { x: e.clientX, y: e.clientY } }
+  }
+
+  const iniciarLasso = (e: React.PointerEvent) => {
+    const p = pontoPct(e.clientX, e.clientY)
+    if (!p) return
+    lassoRef.current = { x1: p.x, y1: p.y, x2: p.x, y2: p.y }
+    setLasso(lassoRef.current)
+    gestaoRef.current = { tipo: 'lasso', cliqueId: null, inicio: { x: e.clientX, y: e.clientY } }
+  }
+
+  /**
+   * Decisão ÚNICA do pointerdown (fase de captura no canvas — chega aqui antes
+   * de qualquer coisa): pan → lasso → alça de item selecionado → corpo do item
+   * (hit-test em código, do topo da pilha para baixo) → clique no vazio.
+   */
+  const canvasPointerDown = (e: React.PointerEvent) => {
+    // Só botão esquerdo (e meio, para pan) participa; demais botões seguem.
+    if (e.button !== 0 && e.button !== 1) return
+
+    // 1) PAN: modo Mão, espaço pressionado ou botão do meio — tem prioridade
+    //    mesmo começando sobre um móvel.
+    if (querPan(e)) {
+      if (e.button === 1) e.preventDefault() // evita autoscroll nativo duplicado
+      iniciarPan(e)
+      return
+    }
+
+    // 2) LASSO: contorno começa mesmo sobre um móvel.
+    if (modo === 'lasso') {
+      if (e.button !== 0) return
+      iniciarLasso(e)
+      return
+    }
+
+    if (modo !== 'selecionar') return
+
+    const p = pontoPct(e.clientX, e.clientY)
+    if (!p) return
+    const rect = fotoRef.current?.getBoundingClientRect() ?? null
+    const w = rect?.width || fotoDim.w
+    const h = rect?.height || fotoDim.h
+    // Tolerância da alça em % de cada eixo (alça ~10px de tela).
+    const tol = {
+      x: w > 0 ? (TAM_ALCA_PX / w) * 100 : TOLERANCIA_HIT_PCT * 1.5,
+      y: h > 0 ? (TAM_ALCA_PX / h) * 100 : TOLERANCIA_HIT_PCT * 1.5,
+    }
+
+    // 3) ALÇA do item selecionado (girar/redimensionar) — testado antes do
+    //    corpo para a alça na borda não virar drag de mover.
+    const focado = itensRef.current.find((i) => i.id === itemFocadoId) ?? null
+    if (focado && selecaoRef.current.includes(focado.id)) {
+      const alca = modoPorAlca(focado, p.x, p.y, tol)
+      if (alca) {
+        comecarDrag(e, focado.id, alca.mode, alca.canto)
+        return
+      }
+    }
+
+    // 4) CORPO de um item — do topo da pilha (fim da lista) para baixo.
+    for (let i = itensRef.current.length - 1; i >= 0; i--) {
+      const item = itensRef.current[i]
+      if (pontoNoItemRotacionado(item, p.x, p.y)) {
+        comecarDrag(e, item.id, 'mover')
+        return
+      }
+    }
+
+    // 5) VAZIO no modo Selecionar: limpa a seleção.
+    setSelecao([])
+    setItemFocadoId(null)
+  }
+
   const comecarDrag = useCallback(
-    (
-      e: React.PointerEvent,
-      id: string,
-      mode: Exclude<DragMode, null>,
-      canto?: 'nw' | 'ne' | 'sw' | 'se',
-    ) => {
-      // Drag de itens SÓ no modo Selecionar: em Mão/Vista o pan é tratado na
-      // fase de captura do canvas e no Lasso o contorno começa mesmo sobre o
-      // item (o stopPropagation do VistaItemLayer não bloqueia a captura).
-      if (modo !== 'selecionar') return
+    (e: React.PointerEvent, id: string, mode: Exclude<DragMode, null>, canto?: CantoHandle) => {
       const alvo = itensRef.current.find((i) => i.id === id)
       if (!alvo) return
       e.preventDefault()
-      ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
 
-      // Ctrl+click no corpo: adiciona/remove da multiseleção (antes de abrir o drag).
+      // Ctrl+click no corpo: adiciona/remove da multiseleção (clique puro).
       if (mode === 'mover' && (e.ctrlKey || e.metaKey)) {
         setSelecao((prev) => {
           if (prev.includes(id)) return prev.filter((x) => x !== id)
           return [...prev, id]
         })
         setItemFocadoId(id)
+        gestaoRef.current = {
+          tipo: 'drag',
+          cliqueId: id,
+          inicio: { x: e.clientX, y: e.clientY },
+        }
         return
       }
 
-      // Alt+drag no corpo: clona o item para o local de destino.
+      // Alt+drag no corpo: clona o item AGORA (nasce no ponto de soltura —
+      // o clone é arrastado a partir da posição do original).
       if (mode === 'mover' && e.altKey) {
         const [clone] = clonarItens([alvo], novoIdLocal, 0)
         if (clone) {
           const novoItem = { ...clone, x: alvo.x, y: alvo.y }
-          setItens((prev) => [...prev, novoItem])
-          itensRef.current = [...itensRef.current, novoItem]
+          const novaLista = [...itensRef.current, novoItem]
+          setItens(novaLista)
+          itensRef.current = novaLista
           dragRef.current = {
             mode: 'mover',
             id: novoItem.id,
@@ -207,15 +338,19 @@ export function VistaEditor({
             startItem: novoItem,
             grupoInicio: [novoItem],
             clonando: true,
+            moveu: false,
           }
           setSelecao([novoItem.id])
+          setItemFocadoId(novoItem.id)
           setArrastando(true)
+          setSujo(true)
         }
         return
       }
 
-      const grupo = selecao.includes(id) && selecao.length > 1 ? selecao : [id]
-      if (!selecao.includes(id)) selecionarUnico(id)
+      const grupo =
+        selecaoRef.current.includes(id) && selecaoRef.current.length > 1 ? selecaoRef.current : [id]
+      if (!selecaoRef.current.includes(id)) selecionarUnico(id)
 
       dragRef.current = {
         mode,
@@ -228,16 +363,18 @@ export function VistaEditor({
             ? itensRef.current.filter((i) => grupo.includes(i.id)).map((i) => ({ ...i }))
             : [],
         clonando: false,
+        moveu: false,
       }
+      gestaoRef.current = { tipo: 'drag', cliqueId: null, inicio: { x: e.clientX, y: e.clientY } }
       setItemFocadoId(id)
       setArrastando(true)
     },
-    [modo, selecao, selecionarUnico],
+    [selecionarUnico],
   )
 
-  // O efeito é rearmado por `arrastando` (não por itens.length === 0, que não
-  // muda ao iniciar o drag): enquanto arrastando=true, os listeners de janela
-  // ficam ativos; ao soltar, são removidos.
+  // Listeners de janela (pointermove/up) enquanto HÁ um gesto ativo. O efeito
+  // é rearmado por `arrastando` (drag) ou `panAtivo` (pan); o lasso usa os
+  // handlers do próprio canvas.
   useEffect(() => {
     if (!arrastando) return
     const mover = (e: PointerEvent) => {
@@ -246,6 +383,11 @@ export function VistaEditor({
       const rect = fotoRef.current?.getBoundingClientRect() ?? null
       const w = rect?.width || fotoDim.w
       const h = rect?.height || fotoDim.h
+      if (!d.moveu) {
+        const dist = Math.hypot(e.clientX - d.startPointer.x, e.clientY - d.startPointer.y)
+        if (dist < LIMIAR_CLIQUE_PX) return
+        d.moveu = true
+      }
       if (d.mode === 'mover' && d.grupoInicio.length > 1) {
         const patches = moverGrupo(
           d.grupoInicio,
@@ -268,11 +410,20 @@ export function VistaEditor({
       }
       setSujo(true)
     }
-    const soltar = () => {
+    const soltar = (e: PointerEvent) => {
       const d = dragRef.current
       if (d) {
+        // Clique SEM arraste sobre um item: SELEÇÃO (o bug original — era aqui
+        // que o clique se perdia entre handlers concorrentes).
+        if (!d.moveu && d.mode === 'mover' && !e.altKey && d.id) {
+          const jaSelecionado = selecaoRef.current.includes(d.id)
+          if (!e.ctrlKey && !e.metaKey) {
+            if (!jaSelecionado) selecionarUnico(d.id)
+          }
+          // clicou num item já selecionado: mantém a seleção atual
+        }
         // snap no fim do drag (posição final aproxima da grade)
-        if (snapGrade && d.mode === 'mover') {
+        if (d.moveu && snapGrade && d.mode === 'mover') {
           setItens((prev) =>
             prev.map((i) => {
               if (
@@ -287,12 +438,15 @@ export function VistaEditor({
           )
         }
         // commit do movimento no histórico (1 entrada por drag)
-        setItens((listaAtual) => {
-          historico.registrar(listaAtual)
-          return listaAtual
-        })
+        if (d.moveu) {
+          setItens((listaAtual) => {
+            historico.registrar(listaAtual)
+            return listaAtual
+          })
+        }
       }
       dragRef.current = null
+      gestaoRef.current = null
       setArrastando(false)
     }
     window.addEventListener('pointermove', mover)
@@ -303,7 +457,7 @@ export function VistaEditor({
       window.removeEventListener('pointerup', soltar)
       window.removeEventListener('pointercancel', soltar)
     }
-  }, [arrastando, fotoDim.w, fotoDim.h, snapGrade, historico])
+  }, [arrastando, fotoDim.w, fotoDim.h, snapGrade, historico, selecionarUnico])
 
   // Wrap pequeno para o patch do drag de item único (usa refs, sem re-render extra).
   function aplicarDragItem(
@@ -345,50 +499,37 @@ export function VistaEditor({
     return {}
   }
 
-  // ------------------------- lasso -------------------------
-  const lassoPointerDown = (e: React.PointerEvent) => {
-    if (modo !== 'lasso' || e.button !== 0) return
-    const rect = fotoRef.current?.getBoundingClientRect()
-    if (!rect) return
-    const x = ((e.clientX - rect.left) / rect.width) * 100
-    const y = ((e.clientY - rect.top) / rect.height) * 100
-    lassoRef.current = { x1: x, y1: y, x2: x, y2: y }
-    setLasso(lassoRef.current)
-    ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
-  }
-
-  const lassoPointerMove = (e: React.PointerEvent) => {
-    if (modo !== 'lasso' || !lassoRef.current) return
-    const rect = fotoRef.current?.getBoundingClientRect()
-    if (!rect) return
-    const x = ((e.clientX - rect.left) / rect.width) * 100
-    const y = ((e.clientY - rect.top) / rect.height) * 100
-    lassoRef.current = { ...lassoRef.current, x2: x, y2: y }
-    setLasso(lassoRef.current)
-  }
-
-  const lassoPointerUp = () => {
-    const l = lassoRef.current
-    lassoRef.current = null
-    setLasso(null)
-    if (!l || modo !== 'lasso') return
-    const achados = itensRef.current.filter((i) => pontoNoLasso(i, l)).map((i) => i.id)
-    setSelecao(achados)
-    setItemFocadoId(achados[achados.length - 1] ?? null)
-  }
-
-  // ------------------------- pan -------------------------
-  const iniciarPan = (e: React.PointerEvent) => {
-    const viewport = viewportRef.current
-    if (!viewport) return
-    panRef.current = {
-      startPointer: { x: e.clientX, y: e.clientY },
-      startScroll: { x: viewport.scrollLeft, y: viewport.scrollTop },
+  // Lasso: move/up no próprio canvas (o pointerdown capturou o gesto).
+  useEffect(() => {
+    if (!lasso) return
+    const mover = (e: PointerEvent) => {
+      if (!lassoRef.current) return
+      const p = pontoPct(e.clientX, e.clientY)
+      if (!p) return
+      lassoRef.current = { ...lassoRef.current, x2: p.x, y2: p.y }
+      setLasso(lassoRef.current)
     }
-    setPanAtivo(true)
-    ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
-  }
+    const soltar = () => {
+      const l = lassoRef.current
+      lassoRef.current = null
+      setLasso(null)
+      if (!l) return
+      const achados = itensRef.current.filter((i) => pontoNoLasso(i, l)).map((i) => i.id)
+      setSelecao(achados)
+      setItemFocadoId(achados[achados.length - 1] ?? null)
+      gestaoRef.current = null
+    }
+    window.addEventListener('pointermove', mover)
+    window.addEventListener('pointerup', soltar)
+    window.addEventListener('pointercancel', soltar)
+    return () => {
+      window.removeEventListener('pointermove', mover)
+      window.removeEventListener('pointerup', soltar)
+      window.removeEventListener('pointercancel', soltar)
+    }
+  }, [lasso !== null]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Pan: listeners de janela enquanto o pan está ativo.
   useEffect(() => {
     if (!panAtivo) return
     const mover = (e: PointerEvent) => {
@@ -401,6 +542,7 @@ export function VistaEditor({
     const soltar = () => {
       panRef.current = null
       setPanAtivo(false)
+      gestaoRef.current = null
     }
     window.addEventListener('pointermove', mover)
     window.addEventListener('pointerup', soltar)
@@ -426,8 +568,6 @@ export function VistaEditor({
   }, [])
 
   const zoomAjustar = useCallback(() => setZoom(1), [])
-
-  // ------------------------- zoom com Ctrl+scroll já coberto; roda sem Ctrl = scroll natural -------------------------
 
   // ------------------------- ações: clone / delete / ordem z -------------------------
   const clonarSelecao = useCallback(() => {
@@ -782,28 +922,9 @@ export function VistaEditor({
               backgroundSize: '2.5% 2.5%',
               touchAction: 'none',
             }}
-            onPointerDownCapture={(e) => {
-              // Fase de CAPTURA: roda antes do stopPropagation dos itens, então
-              // pan e lasso funcionam mesmo começando sobre um móvel.
-              if (emPan) {
-                if (e.button === 1) return // meio: autoscroll nativo
-                iniciarPan(e)
-                return
-              }
-              if (modo === 'lasso') {
-                if (e.button !== 0) return
-                lassoPointerDown(e)
-              }
-            }}
-            onPointerDown={(e) => {
-              // modo selecionar: clique no vazio limpa a seleção
-              if (modo === 'selecionar' && e.button === 0) {
-                setSelecao([])
-                setItemFocadoId(null)
-              }
-            }}
-            onPointerMove={modo === 'lasso' ? lassoPointerMove : undefined}
-            onPointerUp={modo === 'lasso' ? lassoPointerUp : undefined}
+            // ÚNICO lugar que trata o ponteiro (fase de captura: chega antes
+            // de tudo, e os itens são pointer-events-none de qualquer forma).
+            onPointerDown={canvasPointerDown}
           >
             {fotoUrl ? (
               <img
@@ -822,14 +943,7 @@ export function VistaEditor({
               </div>
             )}
             {itens.map((item) => (
-              <VistaItemLayer
-                key={item.id}
-                item={item}
-                selecionado={selecao.includes(item.id)}
-                fotoW={fotoDim.w}
-                fotoH={fotoDim.h}
-                onPointerDown={comecarDrag}
-              />
+              <VistaItemLayer key={item.id} item={item} selecionado={selecao.includes(item.id)} />
             ))}
             {lasso && (
               <div

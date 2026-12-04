@@ -12,6 +12,10 @@ import {
   redimensionarPorCanto,
   clonarItens,
   pontoNoItem,
+  pontoNoItemRotacionado,
+  modoPorAlca,
+  posicaoAlcaGirar,
+  posicaoCantoGirado,
 } from './vista-editor-geom'
 
 describe('clampPct', () => {
@@ -153,5 +157,61 @@ describe('pontoNoItem', () => {
   })
   it('ponto distante não está dentro', () => {
     expect(pontoNoItem({ x: 50, y: 50, largura: 10, altura: 10 }, 90, 90)).toBe(false)
+  })
+})
+
+describe('pontoNoItemRotacionado (hit-test da SELEÇÃO — o bug original)', () => {
+  const cadeira = {
+    x: 50,
+    y: 50,
+    largura: 10,
+    altura: 8,
+    rotacao: 0,
+    forma: 'retangulo' as const,
+  }
+
+  it('clique no centro da cadeira (sem rotação) acerta', () => {
+    expect(pontoNoItemRotacionado(cadeira, 50, 50)).toBe(true)
+  })
+  it('clique em ponto qualquer da cadeira acerta', () => {
+    expect(pontoNoItemRotacionado(cadeira, 53, 52)).toBe(true)
+  })
+  it('clique fora da cadeira não acerta', () => {
+    expect(pontoNoItemRotacionado(cadeira, 70, 70)).toBe(false)
+  })
+  it('item pequeno continua clicável (tolerância de borda)', () => {
+    const gotinha = { ...cadeira, largura: 1, altura: 1, x: 20, y: 20 }
+    expect(pontoNoItemRotacionado(gotinha, 22.5, 20)).toBe(true)
+  })
+  it('cadeira girada 90°: o ponto acima do centro continua dentro', () => {
+    const girada = { ...cadeira, rotacao: 90, largura: 20, altura: 6 }
+    expect(pontoNoItemRotacionado(girada, 50, 40)).toBe(true)
+    expect(pontoNoItemRotacionado(girada, 70, 50)).toBe(false)
+  })
+})
+
+describe('modoPorAlca (alças de girar e de canto)', () => {
+  const item = { x: 50, y: 50, largura: 10, altura: 10, rotacao: 0 }
+  const tol = { x: 1, y: 1 }
+
+  it('ponto na alça de girar (topo) → modo girar', () => {
+    const g = posicaoAlcaGirar(item)
+    expect(modoPorAlca(item, g.x, g.y, tol)?.mode).toBe('girar')
+  })
+  it('ponto no canto SE → redimensionar com canto se', () => {
+    const c = posicaoCantoGirado(item, 'se')
+    const r = modoPorAlca(item, c.x, c.y, tol)
+    expect(r?.mode).toBe('redimensionar')
+    expect(r?.canto).toBe('se')
+  })
+  it('ponto no centro não é alça nenhuma', () => {
+    expect(modoPorAlca(item, 50, 50, tol)).toBeNull()
+  })
+  it('alça girada junto com o item (90°): hit em coords da foto', () => {
+    const girado = { ...item, rotacao: 90 }
+    const c = posicaoCantoGirado(girado, 'se')
+    const r = modoPorAlca(girado, c.x, c.y, tol)
+    expect(r?.mode).toBe('redimensionar')
+    expect(r?.canto).toBe('se')
   })
 })

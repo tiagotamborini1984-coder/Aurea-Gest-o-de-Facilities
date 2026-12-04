@@ -1,5 +1,7 @@
 import type { VistaForma } from '@/services/vista-ambientes'
 
+export type DragMode = 'mover' | 'redimensionar' | 'girar' | null
+
 /**
  * Aurea Vista — geometria do editor (unidades em PERCENTUAL da imagem, 0–100).
  * Funções puras, cobertas por vista-editor.test.ts: conversão pixel→percentual
@@ -17,6 +19,12 @@ export interface GeomItem {
 }
 
 export const clampPct = (v: number, min = 0, max = 100): number => Math.min(max, Math.max(min, v))
+
+/**
+ * Tolerância do hit-test em percentual da foto: cliques a até ~0.8% (borda)
+ * da caixa do item também pegam — item pequeno continua clicável.
+ */
+export const TOLERANCIA_HIT_PCT = 0.8
 
 /**
  * Nova posição do item arrastado: o delta do ponteiro em pixels é convertido
@@ -246,4 +254,78 @@ export function pontoNoItem(
 ): boolean {
   const { hw, hh } = meiaDiagonal(item as GeomItem)
   return Math.abs(px - item.x) <= hw && Math.abs(py - item.y) <= hh
+}
+
+/**
+ * Hit-test REAL considerando a rotação: converte o ponto (percentual) para o
+ * referencial do item girando-o pelo ângulo inverso e testa contra a caixa
+ * não girada. Usado pelo pointerdown do editor para descobrir qual item
+ * (do topo da pilha para baixo) foi clicado — sem depender de handlers DOM.
+ */
+export function pontoNoItemRotacionado(
+  item: Pick<GeomItem, 'x' | 'y' | 'largura' | 'altura' | 'rotacao'>,
+  px: number,
+  py: number,
+): boolean {
+  const rad = (-item.rotacao * Math.PI) / 180
+  const dx = px - item.x
+  const dy = py - item.y
+  const lx = dx * Math.cos(rad) - dy * Math.sin(rad)
+  const ly = dx * Math.sin(rad) + dy * Math.cos(rad)
+  const hw = item.largura / 2 + TOLERANCIA_HIT_PCT
+  const hh = item.altura / 2 + TOLERANCIA_HIT_PCT
+  return Math.abs(lx) <= hw && Math.abs(ly) <= hh
+}
+
+/** Alças de canto giradas junto com o item: posição da ALÇA (percentual). */
+export function posicaoCantoGirado(
+  item: Pick<GeomItem, 'x' | 'y' | 'largura' | 'altura' | 'rotacao'>,
+  canto: CantoHandle,
+): { x: number; y: number } {
+  const sx = canto === 'nw' || canto === 'sw' ? -1 : 1
+  const sy = canto === 'nw' || canto === 'ne' ? -1 : 1
+  const lx = (sx * item.largura) / 2
+  const ly = (sy * item.altura) / 2
+  const rad = (item.rotacao * Math.PI) / 180
+  return {
+    x: item.x + lx * Math.cos(rad) - ly * Math.sin(rad),
+    y: item.y + lx * Math.sin(rad) + ly * Math.cos(rad),
+  }
+}
+
+/** Alça de rotação: acima do centro do item, girada junto com ele. */
+export function posicaoAlcaGirar(
+  item: Pick<GeomItem, 'x' | 'y' | 'largura' | 'altura' | 'rotacao'>,
+): { x: number; y: number } {
+  const rad = (item.rotacao * Math.PI) / 180
+  const dist = item.altura / 2 + TOLERANCIA_HIT_PCT * 1.5
+  return {
+    x: item.x - dist * Math.sin(rad),
+    y: item.y - dist * Math.cos(rad),
+  }
+}
+
+/**
+ * O ponto (percentual) acertou alguma ALÇA do item (alça de girar no topo ou
+ * uma das 4 de canto)? Retorna o modo do drag correspondente, ou null.
+ * Usa as MESMAS fórmulas de posição que o VistaItemLayer desenha.
+ */
+export function modoPorAlca(
+  item: Pick<GeomItem, 'x' | 'y' | 'largura' | 'altura' | 'rotacao'>,
+  px: number,
+  py: number,
+  tolerancia: { x: number; y: number },
+): { mode: 'girar' | 'redimensionar'; canto?: CantoHandle } | null {
+  const g = posicaoAlcaGirar(item)
+  if (Math.hypot(px - g.x, py - g.y) <= tolerancia.x) {
+    return { mode: 'girar' }
+  }
+  for (const canto of ['nw', 'ne', 'sw', 'se'] as CantoHandle[]) {
+    const c = posicaoCantoGirado(item, canto)
+    // Tolerância por eixo (alça quadrada na tela ~10px convertida para %).
+    if (Math.abs(px - c.x) <= tolerancia.x && Math.abs(py - c.y) <= tolerancia.y) {
+      return { mode: 'redimensionar', canto }
+    }
+  }
+  return null
 }

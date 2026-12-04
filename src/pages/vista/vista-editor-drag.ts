@@ -5,8 +5,7 @@ import {
   redimensionarPorCanto,
   rotacaoPorPonteiro,
 } from './vista-editor-geom'
-import type { CantoHandle } from './vista-editor-geom'
-import type { DragMode } from './VistaItemLayer'
+import type { CantoHandle, DragMode } from './vista-editor-geom'
 
 /**
  * Utilitário usado pelo editor para aplicar o movimento durante o drag

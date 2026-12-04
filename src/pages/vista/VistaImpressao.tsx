@@ -111,14 +111,7 @@ export function VistaImpressao({
               </div>
             )}
             {itens.map((item) => (
-              <VistaItemLayer
-                key={item.id}
-                item={item}
-                selecionado={false}
-                fotoW={0}
-                fotoH={0}
-                onPointerDown={() => {}}
-              />
+              <VistaItemLayer key={item.id} item={item} selecionado={false} interativo={false} />
             ))}
           </div>
 
