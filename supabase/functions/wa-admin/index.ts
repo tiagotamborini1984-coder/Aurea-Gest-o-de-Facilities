@@ -115,6 +115,26 @@ Deno.serve(async (req: Request) => {
     return jsonBody({ error: 'forbidden' }, 403)
   }
 
+  // ---------- PATCH (toggle is_active) — mesmo contrato do POST ----------
+  if (req.method === 'PATCH') {
+    let body: Record<string, unknown> = {}
+    try {
+      body = await req.json()
+    } catch {
+      return jsonBody({ error: 'invalid_payload' }, 400)
+    }
+    const clientId = typeof body.client_id === 'string' ? body.client_id : ''
+    if (!clientId || typeof body.is_active !== 'boolean') {
+      return jsonBody({ error: 'client_id_required' }, 400)
+    }
+    const { error } = await supabase
+      .from('client_whatsapp_config')
+      .update({ is_active: body.is_active, updated_at: new Date().toISOString() })
+      .eq('client_id', clientId)
+    if (error) return jsonBody({ error: 'db_error', detail: error.message }, 500)
+    return jsonBody({ ok: true, is_active: body.is_active })
+  }
+
   // ---------- GET ----------
   if (req.method === 'GET') {
     const action = new URL(req.url).searchParams.get('action') ?? 'configs'
@@ -197,16 +217,22 @@ Deno.serve(async (req: Request) => {
     return jsonBody({ error: 'invalid_agent_code' }, 400)
   }
 
+  // Regeneração explícita (tela Master): força um código NOVO, mesmo que o
+  // slug do nome do cliente continue disponível.
+  const forceNewCode = body.regenerate_code === true
+
   // Garante unicidade do agent_code (se tomado por outro cliente, acrescenta sufixo)
-  if (existing?.agent_code !== agentCode) {
-    let candidate = agentCode
+  if (forceNewCode || existing?.agent_code !== agentCode) {
+    let candidate = forceNewCode
+      ? `${agentCode}-${Math.random().toString(36).slice(2, 6)}`
+      : agentCode
     for (let i = 0; i < 5; i++) {
       const { data: taken } = await supabase
         .from('client_whatsapp_config')
         .select('id')
         .eq('agent_code', candidate)
         .maybeSingle()
-      if (!taken) break
+      if (!taken || (!forceNewCode && taken.id === existing?.id)) break
       candidate = `${agentCode}-${Math.random().toString(36).slice(2, 6)}`
     }
     agentCode = candidate
