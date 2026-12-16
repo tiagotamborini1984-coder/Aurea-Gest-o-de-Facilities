@@ -21,6 +21,11 @@ import {
 } from '@/components/ui/table'
 import { useToast } from '@/components/ui/use-toast'
 import { Edit, Plus, Loader2 } from 'lucide-react'
+import type { SystemVersion } from '@/services/features-versions'
+
+// Versões ativas para o dropdown "Versão contratada" (arquitetura de
+// features/versões). Opção vazia = base comum (clients.version_id null).
+const VERSAO_VAZIA = ''
 
 const MODULES = [
   'Gestão de Terceiros',
@@ -56,7 +61,9 @@ export default function Clientes() {
     plan_type: 'Profissional',
     modules: [] as string[],
     settings: {} as Record<string, any>,
+    version_id: '' as string,
   })
+  const [versions, setVersions] = useState<SystemVersion[]>([])
   const { toast } = useToast()
 
   const fetchClients = async () => {
@@ -66,17 +73,28 @@ export default function Clientes() {
     setLoading(false)
   }
 
+  const fetchVersions = async () => {
+    const { data } = await supabase
+      .from('system_versions')
+      .select('id, name, is_active')
+      .eq('is_active', true)
+      .order('name')
+    if (data) setVersions(data as SystemVersion[])
+  }
+
   useEffect(() => {
     fetchClients()
+    fetchVersions()
   }, [])
 
   const save = async () => {
     try {
+      const payload = { ...formData, version_id: formData.version_id || null }
       if (editing) {
-        await supabase.from('clients').update(formData).eq('id', editing.id)
+        await supabase.from('clients').update(payload).eq('id', editing.id)
         toast({ title: 'Cliente atualizado' })
       } else {
-        await supabase.from('clients').insert([formData])
+        await supabase.from('clients').insert([payload])
         toast({ title: 'Cliente criado' })
       }
       setIsOpen(false)
@@ -98,6 +116,7 @@ export default function Clientes() {
             plan_type: client.plan_type || 'Profissional',
             modules: client.modules || [],
             settings: client.settings || {},
+            version_id: client.version_id || '',
           }
         : {
             name: '',
@@ -107,6 +126,7 @@ export default function Clientes() {
             plan_type: 'Profissional',
             modules: [],
             settings: {},
+            version_id: '',
           },
     )
     setIsOpen(true)
@@ -176,6 +196,28 @@ export default function Clientes() {
                   <option value="Ativo">Ativo</option>
                   <option value="Inativo">Inativo</option>
                 </select>
+              </div>
+              <div className="col-span-2 space-y-2">
+                <label htmlFor="versao-contratada" className="text-sm font-medium">
+                  Versão contratada
+                </label>
+                <select
+                  id="versao-contratada"
+                  value={formData.version_id}
+                  onChange={(e) => setFormData({ ...formData, version_id: e.target.value })}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                >
+                  <option value="">— Base comum (sem versão) —</option>
+                  {versions.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs text-slate-500">
+                  Versões são cadastradas em Versões e Features (menu Master). Sem versão, o cliente
+                  tem acesso à base comum do sistema.
+                </p>
               </div>
               <div className="col-span-2 space-y-3 mt-2 p-4 rounded-lg border border-slate-200 bg-slate-50/50">
                 <label className="text-sm font-medium border-b pb-1 block">

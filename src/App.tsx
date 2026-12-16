@@ -21,6 +21,7 @@ import HorasExtrasApiKeys from './pages/admin/HorasExtrasApiKeys'
 import EmailReports from './pages/gestao-terceiros/EmailReports'
 import BookMetas from './pages/gestao-terceiros/BookMetas'
 import Clientes from './pages/admin/Clientes'
+import Versoes from './pages/admin/Versoes'
 
 // Gestão de Documentos Pages
 import Documentos from './pages/gestao-documentos/Documentos'
@@ -190,6 +191,7 @@ const App = () => (
                   <Route element={<Layout />}>
                     <Route element={<MasterGuard />}>
                       <Route path="/admin/clientes" element={<Clientes />} />
+                      <Route path="/admin/versoes" element={<Versoes />} />
                     </Route>
                     <Route element={<AccessGuard />}>
                       <Route

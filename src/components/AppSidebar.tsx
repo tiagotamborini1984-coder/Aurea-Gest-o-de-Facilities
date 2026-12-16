@@ -29,6 +29,7 @@ import {
   KeyRound,
   Clock,
   Images,
+  Layers,
 } from 'lucide-react'
 import {
   Sidebar,
@@ -70,6 +71,14 @@ export function AppSidebar() {
         title: 'Gestão de Clientes',
         icon: Globe,
         path: '/admin/clientes',
+      },
+      {
+        // Versões e Features — item EXCLUSIVO do perfil Master, gate por papel
+        // (precedente 'Aurea Vista'/'Chaves API'): não entra em
+        // accessible_menus/ALL_MODULES nem tem toggle por perfil em /usuarios.
+        title: 'Versões e Features',
+        icon: Layers,
+        path: '/admin/versoes',
       },
       {
         title: 'Gestão de Terceiros',
@@ -305,6 +314,13 @@ export function AppSidebar() {
     () =>
       navItems
         .map((item) => {
+          if (item.title === 'Versões e Features') {
+            // Exclusivo do papel Master (como 'Aurea Vista'), sem atribuição
+            // por perfil — visível só quando o Master está no modo "todas".
+            if (role !== 'Master' || selectedMasterClient !== 'all') return null
+            return item
+          }
+
           if (item.title === 'Gestão de Clientes') {
             if (role !== 'Master' || selectedMasterClient !== 'all') return null
             return item
