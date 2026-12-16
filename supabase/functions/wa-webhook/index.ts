@@ -18,6 +18,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from '../_shared/cors.ts'
+import { clientHasWaFeature } from '../_shared/wa-feature.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? ''
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -109,6 +110,17 @@ Deno.serve(async (req: Request) => {
     const expected = Deno.env.get('WA_WEBHOOK_VERIFY_TOKEN') ?? ''
 
     if (mode === 'subscribe' && token && token === expected && challenge) {
+      // Gate da feature: mesmo na verificação, o webhook não responde para
+      // cliente cujo agent_code existe mas está sem 'agente_whatsapp_base'
+      // na versão contratada (404 genérico, sem vazar informação).
+      const { data: gateConfig } = await supabase
+        .from('client_whatsapp_config')
+        .select('client_id')
+        .eq('agent_code', agentCode)
+        .maybeSingle()
+      if (gateConfig && !(await clientHasWaFeature(supabase, gateConfig.client_id))) {
+        return new Response('not found', { status: 404 })
+      }
       return new Response(challenge, {
         status: 200,
         headers: { 'Content-Type': 'text/plain' },
@@ -142,6 +154,14 @@ Deno.serve(async (req: Request) => {
   }
 
   if (!config.is_active) {
+    return json(404, { error: 'not_found' })
+  }
+
+  // Gate da feature: cliente precisa ter 'agente_whatsapp_base' ativa na versão
+  // contratada (clients.version_id → version_features → system_features).
+  // Cliente sem a feature (ou que a perdeu) → mesmo 404 genérico de
+  // agente desconhecido/inativo, sem vazar informação.
+  if (!(await clientHasWaFeature(supabase, config.client_id))) {
     return json(404, { error: 'not_found' })
   }
 

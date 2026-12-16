@@ -26,6 +26,10 @@ export type WhatsappConfig = {
   updated_at: string
 }
 
+// Mapa client_id → o cliente tem 'agente_whatsapp_base' na versão contratada?
+// (clients.version_id → version_features → system_features, avaliado no backend)
+export type WaFeatureStatus = Record<string, boolean>
+
 // Contrato da resposta da edge function 'wa-admin' (GET) — a função devolve as
 // flags com o sufixo "_access_token"/"_api_key" e as máscaras com "_masked";
 // o serviço normaliza para o formato usado pela tela.
@@ -96,6 +100,14 @@ export const whatsappConfigService = {
       created_at: r.created_at ?? '',
       updated_at: r.updated_at ?? '',
     }))
+  },
+
+  // Status da feature por cliente (vem junto do GET de configs, mesma chamada)
+  async getFeatureStatus(): Promise<WaFeatureStatus> {
+    const { data, error } = await supabase.functions.invoke('wa-admin', { method: 'GET' })
+    if (error) throw new Error(error.message)
+    if (data?.error) throw new Error(String(data.error))
+    return (data?.feature_status as WaFeatureStatus) || {}
   },
 
   async saveConfig(input: SaveWhatsappConfigInput): Promise<void> {

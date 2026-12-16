@@ -13,6 +13,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from '../_shared/cors.ts'
+import { clientHasWaFeature, waFeatureStatusByClient } from '../_shared/wa-feature.ts'
 
 const CORS = { ...corsHeaders, 'Content-Type': 'application/json' }
 const encoder = new TextEncoder()
@@ -127,6 +128,11 @@ Deno.serve(async (req: Request) => {
     if (!clientId || typeof body.is_active !== 'boolean') {
       return jsonBody({ error: 'client_id_required' }, 400)
     }
+    // Gate da feature: cliente sem 'agente_whatsapp_base' na versão contratada
+    // não pode ativar o agente (defesa no servidor — a tela também bloqueia).
+    if (body.is_active && !(await clientHasWaFeature(supabase, clientId))) {
+      return jsonBody({ error: 'feature_not_contracted' }, 403)
+    }
     const { error } = await supabase
       .from('client_whatsapp_config')
       .update({ is_active: body.is_active, updated_at: new Date().toISOString() })
@@ -155,6 +161,10 @@ Deno.serve(async (req: Request) => {
 
     if (error) return jsonBody({ error: 'db_error' }, 500)
 
+    // Status da feature 'agente_whatsapp_base' por cliente (versão contratada),
+    // para a tela bloquear o toggle com aviso claro quando o cliente não tem a feature.
+    const featureStatus = await waFeatureStatusByClient(supabase)
+
     // Nunca devolve segredo em claro — só máscara e flag de preenchimento
     const safe = await Promise.all(
       (configs ?? []).map(async (c: Record<string, unknown>) => ({
@@ -174,7 +184,7 @@ Deno.serve(async (req: Request) => {
       })),
     )
 
-    return jsonBody({ configs: safe })
+    return jsonBody({ configs: safe, feature_status: featureStatus })
   }
 
   // ---------- POST ----------
@@ -272,6 +282,12 @@ Deno.serve(async (req: Request) => {
 
   // is_active só muda quando explicitamente pedido no payload
   if (typeof body.is_active === 'boolean') {
+    // Gate da feature: só permite LIGAR o agente se o cliente tiver
+    // 'agente_whatsapp_base' ativa na versão contratada. Desligar é sempre
+    // permitido (nunca prende o Master com o agente ligado sem a feature).
+    if (body.is_active === true && !(await clientHasWaFeature(supabase, clientId))) {
+      return jsonBody({ error: 'feature_not_contracted' }, 403)
+    }
     updates.is_active = body.is_active
   }
 

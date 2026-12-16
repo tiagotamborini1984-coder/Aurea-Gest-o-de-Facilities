@@ -27,8 +27,10 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog'
+import { AlertTriangle } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { useAppStore } from '@/store/AppContext'
+import { useWaFeatureStatus } from './hooks/use-wa-feature-status'
 import {
   whatsappConfigService,
   type WhatsappConfig,
@@ -57,6 +59,9 @@ export default function AgenteWhatsapp() {
   })
   const { toast } = useToast()
   const { clients, selectedMasterClient } = useAppStore()
+  // Gate da feature 'agente_whatsapp_base': sem a feature na versão contratada,
+  // o toggle é bloqueado com aviso (o backend também recusa a ativação).
+  const { hasFeature } = useWaFeatureStatus()
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -192,6 +197,7 @@ export default function AgenteWhatsapp() {
               {clientsToShow.map((client) => {
                 const cfg = getConfig(client.id)
                 const status = statusOf(cfg)
+                const clientHasWaFeature = hasFeature(client.id)
                 return (
                   <TableRow key={client.id}>
                     <TableCell className="font-medium">{client.name}</TableCell>
@@ -248,17 +254,36 @@ export default function AgenteWhatsapp() {
                       )}
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-2">
-                        {cfg && (
-                          <Switch
-                            checked={cfg.is_active}
-                            onCheckedChange={(c) => toggleActive(cfg, c)}
-                            aria-label={`Ativar agente de ${client.name}`}
-                          />
+                      <div className="flex flex-col gap-1.5">
+                        <div className="flex items-center gap-2">
+                          {cfg && (
+                            <Switch
+                              checked={cfg.is_active}
+                              disabled={!clientHasWaFeature}
+                              onCheckedChange={(c) => toggleActive(cfg, c)}
+                              aria-label={
+                                clientHasWaFeature
+                                  ? `Ativar agente de ${client.name}`
+                                  : `Ativação bloqueada: cliente sem a feature Agente WhatsApp — ${client.name}`
+                              }
+                            />
+                          )}
+                          <Button variant="outline" size="sm" onClick={() => openForm(client.id)}>
+                            {cfg ? 'Editar' : 'Configurar'}
+                          </Button>
+                        </div>
+                        {!clientHasWaFeature && (
+                          <p className="flex items-start gap-1 text-xs text-amber-700 max-w-64">
+                            <AlertTriangle
+                              className="w-3.5 h-3.5 shrink-0 mt-0.5"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              Cliente não possui a feature Agente WhatsApp na versão contratada.
+                              Vincule-a em Versões e Features para ativar.
+                            </span>
+                          </p>
                         )}
-                        <Button variant="outline" size="sm" onClick={() => openForm(client.id)}>
-                          {cfg ? 'Editar' : 'Configurar'}
-                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>
