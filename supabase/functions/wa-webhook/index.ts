@@ -13,7 +13,7 @@
 // Segurança de credenciais: nenhum token/chave descriptografado é logado ou
 // devolvido em resposta. O access token da Meta nem é descriptografado nesta fase.
 //
-// Verify token: compartilhado, no secret WA_WEBHOOK_VERIFY_TOKEN (simples e único;
+// Verify token: compartilhado, no secret WA_WEBHOOK_VERIFY_TOKEN (simples e único; v2
 // cada cliente usa a MESMA URL de verificação com o agent_code dele na rota).
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
