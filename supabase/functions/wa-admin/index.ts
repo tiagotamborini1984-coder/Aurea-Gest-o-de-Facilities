@@ -9,7 +9,7 @@
 // Segurança: wa_access_token e ai_api_key são criptografados com AES-256-GCM
 // (chave derivada do secret CREDENTIALS_ENCRYPTION_KEY) e NUNCA retornados em
 // claro — a resposta só traz máscara "••••1234" (últimos 4 dígitos). Segredo
-// vazio na requisição = preserva o existente (permite trocar só um campo). v2
+// vazio na requisição = preserva o existente (permite trocar só um campo). v3
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from '../_shared/cors.ts'
