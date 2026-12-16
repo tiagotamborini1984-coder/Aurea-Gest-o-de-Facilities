@@ -81,6 +81,14 @@ export function AppSidebar() {
         path: '/admin/versoes',
       },
       {
+        // Agente WhatsApp — item EXCLUSIVO do perfil Master, gate por papel
+        // (precedente 'Versões e Features'): não entra em accessible_menus/
+        // ALL_MODULES nem tem toggle por perfil em /usuarios.
+        title: 'Agente WhatsApp',
+        icon: Bot,
+        path: '/admin/agente-whatsapp',
+      },
+      {
         title: 'Gestão de Terceiros',
         icon: Briefcase,
         subItems: [
@@ -317,6 +325,14 @@ export function AppSidebar() {
           if (item.title === 'Versões e Features') {
             // Exclusivo do papel Master (como 'Aurea Vista'), sem atribuição
             // por perfil — visível só quando o Master está no modo "todas".
+            if (role !== 'Master' || selectedMasterClient !== 'all') return null
+            return item
+          }
+
+          if (item.title === 'Agente WhatsApp') {
+            // Exclusivo do papel Master (como 'Versões e Features'), sem
+            // atribuição por perfil — visível só quando o Master está no modo
+            // "todas as empresas".
             if (role !== 'Master' || selectedMasterClient !== 'all') return null
             return item
           }
