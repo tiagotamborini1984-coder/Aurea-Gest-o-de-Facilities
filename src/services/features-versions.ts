@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase/client'
 
-// Arquitetura de Features e Versões (v0.0.1927).
+// Arquitetura de Features e Versões (v0.0.1926).
 // O catálogo de features (system_features) nasce VAZIO: features entram quando
 // implementadas em código — nunca criadas por esta tela (leitura-only).
 // REGRA DE OURO: tudo que existe hoje é BASE COMUM, presente em todas as
