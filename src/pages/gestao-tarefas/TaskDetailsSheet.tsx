@@ -36,6 +36,7 @@ import {
   Download,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
+import { triggerPedidoGeradoEmail } from './pedido-gerado-email'
 import { submitAuditExecution } from '@/services/audit'
 import {
   clearAuditDraft,
@@ -459,6 +460,12 @@ export function TaskDetailsSheet({
         content: `Data de geração do pedido registrada: ${format(new Date(extraPayload.po_generated_date), 'dd/MM/yyyy')}`,
         action_type: 'comment',
       })
+    }
+
+    // Feature 'chamados_email_pedido_gerado': dispara o e-mail ao solicitante
+    // (fire-and-forget — falha de e-mail NUNCA falha a operação do usuário).
+    if (status?.name === 'Pedido Gerado') {
+      triggerPedidoGeradoEmail(task.id)
     }
 
     onTaskUpdated()
