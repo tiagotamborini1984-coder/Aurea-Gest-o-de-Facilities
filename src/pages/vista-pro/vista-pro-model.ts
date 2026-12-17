@@ -75,6 +75,22 @@ export interface VistaProLayout {
   walls: VistaProWall[]
 }
 
+/** Paleta de swatches do seletor de cor de item da toolbar (2D e 3D). */
+export const VISTA_PRO_CORES_ITEM: { nome: string; valor: string }[] = [
+  { nome: 'Grafite', valor: '#334155' },
+  { nome: 'Cinza', valor: '#94a3b8' },
+  { nome: 'Azul', valor: '#3b82f6' },
+  { nome: 'Violeta', valor: '#8b5cf6' },
+  { nome: 'Rosa', valor: '#ec4899' },
+  { nome: 'Vermelho', valor: '#ef4444' },
+  { nome: 'Laranja', valor: '#f97316' },
+  { nome: 'Âmbar', valor: '#f59e0b' },
+  { nome: 'Verde', valor: '#22c55e' },
+  { nome: 'Ciano', valor: '#06b6d4' },
+  { nome: 'Marrom', valor: '#92400e' },
+  { nome: 'Branco', valor: '#f8fafc' },
+]
+
 export const VISTA_PRO_CATEGORIAS = [
   'Aberturas',
   'Escritório',

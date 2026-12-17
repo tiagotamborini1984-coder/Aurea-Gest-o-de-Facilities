@@ -82,7 +82,8 @@ describe('vista-pro-3d: porta sobre a parede no 2D cae na parede no 3D', () => {
   })
 
   it('a caixa da parede no 3D é centrada no eixo (± espessura/2), como o line do 2D', () => {
-    const w = caixa(cs, 'w-w1-0-0')
+    // sem aberturas: a parede inteira é um único trecho centrado no eixo
+    const w = caixa(caixasDoLayout({ items: [], walls: [parede] }), 'w-w1-0-0')
     expect(w.base).toEqual([
       [0, -7.5],
       [600, -7.5],
@@ -90,12 +91,15 @@ describe('vista-pro-3d: porta sobre a parede no 2D cae na parede no 3D', () => {
       [0, 7.5],
     ])
     expect(pontoDentroParede(300, -7.5, parede)).toBe(true)
-    expect(pontoDentroParede(300, 9, parede)).toBe(false)
+    // fora da faixa (tolerância de clique do 2D: espessura/2 + 4 = 11,5)
+    expect(pontoDentroParede(300, 12, parede)).toBe(false)
   })
 
   it('porta rotacionada 90° sobre parede vertical continua na faixa da parede', () => {
     const paredeV = wall({ x1: 300, y1: 0, x2: 300, y2: 500 })
-    const portaGirada = item({ x: 296, y: 200, rot: 90 })
+    // rot 90 gira em torno do CENTRO: para centrar no eixo x=300, o centro
+    // do item (x + w/2) tem que ser 300 → x = 255
+    const portaGirada = item({ x: 255, y: 200, rot: 90 })
     const csV = caixasDoLayout({ items: [portaGirada], walls: [paredeV] })
     const folha = caixa(csV, 'i-i1-folha0')
     expect(pontoDentroItem(300, 204, portaGirada)).toBe(true)
