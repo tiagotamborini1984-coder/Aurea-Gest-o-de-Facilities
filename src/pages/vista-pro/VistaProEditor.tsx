@@ -2,16 +2,22 @@
 // imagem e/ou desenho de paredes, paleta de itens, toolbar. Toda a interação
 // do ponteiro é UMA máquina de estados aqui (precedente do Vista atual); a
 // camada de itens é pointer-events-none e o hit-test vive em vista-pro-geom.
+// Paredes entram no hit-test: selecionar, excluir, editar comprimento e mover
+// extremidades (a/b), com medida ao desenhar (live) e persistente no canvas.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Loader2 } from 'lucide-react'
 import { VistaProToolbar } from './VistaProToolbar'
 import { VistaProPaleta } from './VistaProPaleta'
 import { VistaProItemLayer } from './VistaProItemLayer'
+import { VistaProWallLayer } from './VistaProWallLayer'
+import { VistaProMeasureLabel } from './VistaProMeasureLabel'
+import { VistaPro3D } from './VistaPro3D'
 import { vistaProService, type VistaProPlanta } from './vista-pro-service'
 import {
   criarItem,
   criarParede,
+  formatarMedida,
   isKind,
+  paredeComComprimento,
   snapValor,
   VISTA_PRO_DND_MIME,
   VISTA_PRO_GRID,
@@ -21,6 +27,8 @@ import {
 } from './vista-pro-model'
 import {
   alcaSobPonto,
+  comprimentoParede,
+  extremoParedeSobPonto,
   pontoDentroItem,
   pontoDentroParede,
   pontoPertoPonto,
@@ -38,6 +46,7 @@ type Estado =
   | { kind: 'rotacionar'; id: string; cx: number; cy: number }
   | { kind: 'parede' } // aguardando primeiro clique
   | { kind: 'parede-desenhando'; x1: number; y1: number }
+  | { kind: 'mover-extremo'; paredeId: string; extremo: 'a' | 'b' }
   | { kind: 'pan'; sx: number; sy: number; px: number; py: number }
 
 const ZOOM_MIN = 0.2
@@ -58,16 +67,20 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
   }))
   const [fundoPath, setFundoPath] = useState<string | null>(planta.fundo_path)
   const [fundoUrl, setFundoUrl] = useState<string | null>(null)
+  // seleção: item OU parede — um de cada vez
   const [selecionado, setSelecionado] = useState<string | null>(null)
+  const [paredeSel, setParedeSel] = useState<string | null>(null)
   const [estado, setEstado] = useState<Estado>({ kind: 'idle' })
   const [snap, setSnap] = useState(true)
   const [espessura, setEspessura] = useState<number>(15)
+  const [unidade, setUnidade] = useState<'m' | 'cm'>('m')
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState({ x: 40, y: 40 })
   const [salvando, setSalvando] = useState(false)
   const [sujo, setSujo] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [cursor, setCursor] = useState({ x: 0, y: 0 })
+  const [ver3D, setVer3D] = useState(false)
 
   const svgRef = useRef<SVGSVGElement>(null)
   const fundoImgRef = useRef<HTMLImageElement | null>(null)
@@ -107,6 +120,7 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
     (item: VistaProItem, mx: number, my: number) => {
       if (!podeEditar) return
       setSelecionado(item.id)
+      setParedeSel(null)
       setEstado({ kind: 'arrastar', id: item.id, dx: mx - item.x, dy: my - item.y })
     },
     [podeEditar],
@@ -131,7 +145,7 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
         return
       }
 
-      // hit-test: alça do selecionado → item → parede
+      // hit-test: alça do selecionado → item → extremos da parede selecionada → parede
       const sel = layout.items.find((i) => i.id === selecionado)
       if (sel) {
         const raioAlca = 10 / zoom
@@ -155,17 +169,40 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
           return
         }
       }
+      // extremos da parede selecionada: arrastar extremidade
+      const ps = layout.walls.find((w) => w.id === paredeSel)
+      if (ps) {
+        const ext = extremoParedeSobPonto(x, y, ps, 14 / zoom)
+        if (ext) {
+          setEstado({ kind: 'mover-extremo', paredeId: ps.id, extremo: ext })
+          return
+        }
+      }
+      // parede: seleciona (não inicia pan)
       for (const w of layout.walls) {
         if (pontoDentroParede(x, y, w)) {
           setSelecionado(null)
-          setEstado({ kind: 'pan', sx: e.clientX, sy: e.clientY, px: pan.x, py: pan.y })
+          setParedeSel(w.id)
+          setEstado({ kind: 'idle' })
           return
         }
       }
       setSelecionado(null)
+      setParedeSel(null)
       setEstado({ kind: 'pan', sx: e.clientX, sy: e.clientY, px: pan.x, py: pan.y })
     },
-    [podeEditar, paraMundo, estado.kind, snap, layout, selecionado, pan.x, pan.y, iniciarArrastar],
+    [
+      podeEditar,
+      paraMundo,
+      estado.kind,
+      snap,
+      layout,
+      selecionado,
+      paredeSel,
+      pan.x,
+      pan.y,
+      iniciarArrastar,
+    ],
   )
 
   const aoPointerMove = useCallback(
@@ -209,6 +246,20 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
           setLayoutSujo({
             ...layout,
             items: layout.items.map((i) => (i.id === estado.id ? { ...i, rot: norm } : i)),
+          })
+          break
+        }
+        case 'mover-extremo': {
+          const v = snapValor(x, snap)
+          setLayoutSujo({
+            ...layout,
+            walls: layout.walls.map((w) =>
+              w.id === estado.paredeId
+                ? estado.extremo === 'a'
+                  ? { ...w, x1: v, y1: snapValor(y, snap) }
+                  : { ...w, x2: v, y2: snapValor(y, snap) }
+                : w,
+            ),
           })
           break
         }
@@ -285,32 +336,42 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
     [zoom, pan],
   )
 
+  const excluirSelecionado = useCallback(() => {
+    if (selecionado) {
+      setLayoutSujo({ ...layout, items: layout.items.filter((i) => i.id !== selecionado) })
+      setSelecionado(null)
+      return
+    }
+    if (paredeSel) {
+      // excluir parede NÃO apaga os itens
+      setLayoutSujo({ ...layout, walls: layout.walls.filter((w) => w.id !== paredeSel) })
+      setParedeSel(null)
+    }
+  }, [selecionado, paredeSel, layout, setLayoutSujo])
+
   useEffect(() => {
     const aoTecla = (e: KeyboardEvent) => {
       if (e.key === 'Delete' || e.key === 'Backspace') {
         const alvo = e.target as HTMLElement | null
         if (alvo && (alvo.tagName === 'INPUT' || alvo.tagName === 'TEXTAREA')) return
-        if (selecionado) {
-          setLayoutSujo({ ...layout, items: layout.items.filter((i) => i.id !== selecionado) })
-          setSelecionado(null)
-        }
+        excluirSelecionado()
       }
       if (e.key === 'Escape') {
         setEstado({ kind: 'idle' })
         setSelecionado(null)
+        setParedeSel(null)
       }
     }
     window.addEventListener('keydown', aoTecla)
     return () => window.removeEventListener('keydown', aoTecla)
-  }, [selecionado, setLayoutSujo])
+  }, [excluirSelecionado])
 
   // centraliza/ajusta o fundo quando ele aparece
   useEffect(() => {
     if (!layout.fundo) return
     fundoImgRef.current = new Image()
     fundoImgRef.current.onload = () => {
-      // escala padrão: 50 cm por pixel? não — deixa a imagem em escala 1cm/px
-      // se for menor que o canvas, senão escala para caber em 1200cm
+      // escala padrão: 1cm/px se couber em 2000cm, senão escala para caber
       const larguraMundo = fundoImgRef.current?.naturalWidth ?? 800
       const escala = larguraMundo > 2000 ? 2000 / larguraMundo : 1
       setLayout((l) => ({ ...l, fundo: { ...l.fundo!, escala } }))
@@ -339,6 +400,7 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
     setFundoPath(planta.fundo_path)
     setSujo(false)
     setSelecionado(null)
+    setParedeSel(null)
     setEstado({ kind: 'idle' })
   }, [planta])
 
@@ -359,10 +421,38 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
   const fundoW = (layout.fundo?.w ?? 0) * fundoEscala
   const fundoH = (layout.fundo?.h ?? 0) * fundoEscala
 
+  // parede sob edição: comprimento digitado na toolbar
+  const paredeSelecionada = useMemo(
+    () => layout.walls.find((w) => w.id === paredeSel) ?? null,
+    [layout.walls, paredeSel],
+  )
+  const paredeSendoDesenhada = estado.kind === 'parede-desenhando'
+
+  // medida ao desenhar: comprimento do preview em tempo real
   const previewParede = useMemo(() => {
     if (estado.kind !== 'parede-desenhando') return null
     return { x1: estado.x1, y1: estado.y1 }
   }, [estado])
+
+  // --- ações de parede ---
+  const alterarComprimentoParede = useCallback(
+    (comprimento: number) => {
+      if (!paredeSel) return
+      setLayoutSujo({
+        ...layout,
+        walls: layout.walls.map((w) =>
+          w.id === paredeSel ? paredeComComprimento(w, comprimento) : w,
+        ),
+      })
+    },
+    [paredeSel, layout, setLayoutSujo],
+  )
+
+  const excluirParedeSel = useCallback(() => {
+    if (!paredeSel) return
+    setLayoutSujo({ ...layout, walls: layout.walls.filter((w) => w.id !== paredeSel) })
+    setParedeSel(null)
+  }, [paredeSel, layout, setLayoutSujo])
 
   return (
     <div className="flex h-dvh flex-col bg-slate-100">
@@ -396,6 +486,14 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
           setFundoPath(null)
           setLayoutSujo({ ...layout, fundo: undefined })
         }}
+        unidade={unidade}
+        onUnidade={setUnidade}
+        paredeSelecionada={paredeSelecionada}
+        comprimentoParede={paredeSelecionada ? comprimentoParede(paredeSelecionada) : 0}
+        onComprimentoParede={alterarComprimentoParede}
+        onExcluirParede={excluirParedeSel}
+        temItens={layout.items.length > 0 || layout.walls.length > 0}
+        onVer3D={() => setVer3D(true)}
       />
       <div className="flex min-h-0 flex-1">
         <VistaProPaleta disabled={!podeEditar} />
@@ -457,36 +555,52 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
                   pointerEvents="none"
                 />
               )}
-              {/* paredes */}
-              {layout.walls.map((w) => (
-                <line
-                  key={w.id}
-                  x1={w.x1}
-                  y1={w.y1}
-                  x2={w.x2}
-                  y2={w.y2}
-                  stroke="#334155"
-                  strokeWidth={w.espessura}
-                  strokeLinecap="square"
-                  pointerEvents="none"
-                />
-              ))}
-              {/* preview da parede sendo desenhada */}
-              {previewParede && (
-                <line
-                  x1={previewParede.x1}
-                  y1={previewParede.y1}
-                  x2={paraMundo(cursor.x, cursor.y).x}
-                  y2={paraMundo(cursor.x, cursor.y).y}
-                  stroke="#94a3b8"
-                  strokeWidth={espessura}
-                  strokeLinecap="square"
-                  strokeDasharray="8 6"
-                  pointerEvents="none"
-                />
-              )}
+              <VistaProWallLayer
+                walls={layout.walls}
+                paredeSelecionada={paredeSel}
+                unidade={unidade}
+                zoom={zoom}
+              />
+              {/* preview da parede sendo desenhada + medida ao vivo */}
+              {(() => {
+                if (!previewParede) return null
+                const cur = paraMundo(cursor.x, cursor.y)
+                const x2 = snapValor(cur.x, snap)
+                const y2 = snapValor(cur.y, snap)
+                const live: VistaProWall = {
+                  id: 'preview',
+                  x1: previewParede.x1,
+                  y1: previewParede.y1,
+                  x2,
+                  y2,
+                  espessura,
+                }
+                return (
+                  <g pointerEvents="none">
+                    <line
+                      x1={live.x1}
+                      y1={live.y1}
+                      x2={live.x2}
+                      y2={live.y2}
+                      stroke="#94a3b8"
+                      strokeWidth={espessura}
+                      strokeLinecap="square"
+                      strokeDasharray="8 6"
+                    />
+                    <VistaProMeasureLabel
+                      x1={live.x1}
+                      y1={live.y1}
+                      x2={live.x2}
+                      y2={live.y2}
+                      texto={formatarMedida(comprimentoParede(live), unidade)}
+                      zoom={zoom}
+                      destaque
+                    />
+                  </g>
+                )
+              })()}
               <VistaProItemLayer items={layout.items} />
-              {/* contorno de seleção + alças */}
+              {/* contorno de seleção + alças do item */}
               {(() => {
                 const sel = layout.items.find((i) => i.id === selecionado)
                 if (!sel) return null
@@ -556,6 +670,7 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
           )}
         </div>
       </div>
+      {ver3D && <VistaPro3D layout={layout} onClose={() => setVer3D(false)} />}
     </div>
   )
 }

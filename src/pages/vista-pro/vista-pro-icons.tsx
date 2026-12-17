@@ -183,10 +183,192 @@ function Divisoria({ className }: ShapeProps) {
   )
 }
 
+/** Porta: folha com arco de abertura (vista de planta). */
+function Porta({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <path d="M6 50 h88" stroke="currentColor" strokeWidth={7} />
+      <path d="M50 50 v-40 a40 40 0 0 1 40 40" {...stroke} strokeWidth={4} strokeDasharray="6 5" />
+      <rect x="48" y="46" width="4" height="42" fill="currentColor" />
+    </S>
+  )
+}
+
+/** Porta dupla: duas folhas com arcos opostos. */
+function PortaDupla({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <path d="M6 50 h88" stroke="currentColor" strokeWidth={7} />
+      <path d="M50 50 V10 a40 40 0 0 1 40 40" {...stroke} strokeWidth={4} strokeDasharray="6 5" />
+      <path d="M50 50 V90 a40 40 0 0 0 -40 -40" {...stroke} strokeWidth={4} strokeDasharray="6 5" />
+      <rect x="48" y="8" width="4" height="40" fill="currentColor" />
+      <rect x="48" y="52" width="4" height="40" fill="currentColor" />
+    </S>
+  )
+}
+
+/** Janela: parede com vidro (duas linhas paralelas). */
+function Janela({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <rect x="4" y="38" width="92" height="24" rx="3" {...stroke} strokeWidth={5} />
+      <line x1="4" y1="50" x2="96" y2="50" stroke="currentColor" strokeWidth={2} opacity={0.5} />
+    </S>
+  )
+}
+
+/** Sofá: encosto + assento com braços, vista de cima. */
+function Sofa({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <rect x="8" y="26" width="84" height="52" rx="10" {...stroke} />
+      <line x1="8" y1="44" x2="92" y2="44" stroke="currentColor" strokeWidth={2.5} opacity={0.6} />
+      <line x1="34" y1="44" x2="34" y2="78" stroke="currentColor" strokeWidth={2.5} opacity={0.6} />
+      <line x1="66" y1="44" x2="66" y2="78" stroke="currentColor" strokeWidth={2.5} opacity={0.6} />
+    </S>
+  )
+}
+
+/** Poltrona: assento quadrado com braços. */
+function Poltrona({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <rect x="14" y="20" width="72" height="62" rx="10" {...stroke} />
+      <rect x="28" y="38" width="44" height="30" rx="6" {...stroke} strokeWidth={3.5} />
+    </S>
+  )
+}
+
+/** TV / painel: barra fina com suporte. */
+function Televisao({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <rect x="4" y="34" width="92" height="20" rx="4" {...stroke} strokeWidth={5} />
+      <line x1="30" y1="54" x2="30" y2="70" stroke="currentColor" strokeWidth={3} />
+      <line x1="70" y1="54" x2="70" y2="70" stroke="currentColor" strokeWidth={3} />
+      <line x1="30" y1="70" x2="70" y2="70" stroke="currentColor" strokeWidth={3} />
+    </S>
+  )
+}
+
+/** Estação em L: dois retângulos em L com cadeira. */
+function EstacaoL({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <path d="M10 10 h52 v34 h28 v46 h-80 z" {...stroke} strokeLinejoin="round" />
+      <path d="M10 44 h28" stroke="currentColor" strokeWidth={2.5} opacity={0.5} />
+      <rect x="36" y="58" width="26" height="26" rx="5" {...stroke} strokeWidth={4} />
+    </S>
+  )
+}
+
+/** Pia de copa: bancada com cuba e torneira. */
+function PiaCopa({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <rect x="6" y="18" width="88" height="64" rx="6" {...stroke} />
+      <rect x="22" y="36" width="56" height="34" rx="8" {...stroke} strokeWidth={4} />
+      <circle cx="50" cy="28" r="4" fill="currentColor" />
+      <path d="M42 28 h16" stroke="currentColor" strokeWidth={3} />
+    </S>
+  )
+}
+
+/** Geladeira: quadrado com porta e puxador. */
+function Geladeira({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <rect x="16" y="10" width="68" height="80" rx="8" {...stroke} />
+      <line x1="16" y1="42" x2="84" y2="42" stroke="currentColor" strokeWidth={3} />
+      <line
+        x1="70"
+        y1="22"
+        x2="70"
+        y2="32"
+        stroke="currentColor"
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
+      <line
+        x1="70"
+        y1="52"
+        x2="70"
+        y2="66"
+        stroke="currentColor"
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
+    </S>
+  )
+}
+
+/** Micro-ondas: quadrado com "janela". */
+function MicroOndas({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <rect x="10" y="20" width="80" height="60" rx="6" {...stroke} />
+      <rect x="20" y="32" width="42" height="36" rx="3" {...stroke} strokeWidth={4} />
+      <rect x="68" y="32" width="14" height="16" rx="3" fill="currentColor" opacity={0.35} />
+    </S>
+  )
+}
+
+/** Impressora: corpo com bandeja de papel. */
+function Impressora({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <rect x="14" y="30" width="72" height="44" rx="6" {...stroke} />
+      <path d="M30 30 V14 h40 v16" {...stroke} strokeWidth={4} strokeLinejoin="round" />
+      <rect x="30" y="52" width="40" height="12" rx="2" fill="currentColor" opacity={0.3} />
+    </S>
+  )
+}
+
+/** Estante / prateleira: retângulo com divisões. */
+function Estante({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <rect x="8" y="24" width="84" height="52" rx="4" {...stroke} />
+      <line x1="36" y1="24" x2="36" y2="76" stroke="currentColor" strokeWidth={3} />
+      <line x1="64" y1="24" x2="64" y2="76" stroke="currentColor" strokeWidth={3} />
+    </S>
+  )
+}
+
+/** Placa de sinalização: losango com ponto. */
+function Placa({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <path d="M50 8 L92 50 L50 92 L8 50 Z" {...stroke} strokeWidth={5} strokeLinejoin="round" />
+      <circle cx="50" cy="50" r="10" fill="currentColor" opacity={0.4} />
+    </S>
+  )
+}
+
+/** Saída de emergência: retângulo com seta. */
+function SaidaEmergencia({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <rect x="4" y="26" width="92" height="48" rx="8" {...stroke} strokeWidth={5} />
+      <path
+        d="M24 50 h40 m-12 -14 l14 14 l-14 14"
+        {...stroke}
+        strokeWidth={6}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </S>
+  )
+}
+
 export const VISTA_PRO_SHAPES: Record<string, (p: ShapeProps) => ReactNode> = {
   mesa: Mesa,
   cadeira: Cadeira,
   estacao: Estacao,
+  estacao_l: EstacaoL,
+  sofa: Sofa,
+  poltrona: Poltrona,
+  televisao: Televisao,
   mesa_reuniao: MesaReuniao,
   cadeira_reuniao: CadeiraReuniao,
   vaso: Vaso,
@@ -195,7 +377,17 @@ export const VISTA_PRO_SHAPES: Record<string, (p: ShapeProps) => ReactNode> = {
   box: Box,
   balcao: Balcao,
   armario: Armario,
+  estante: Estante,
   planta: Planta,
   bebedouro: Bebedouro,
   divisoria: Divisoria,
+  porta: Porta,
+  porta_dupla: PortaDupla,
+  janela: Janela,
+  pia_copa: PiaCopa,
+  geladeira: Geladeira,
+  micro_ondas: MicroOndas,
+  impressora: Impressora,
+  placa: Placa,
+  saida_emergencia: SaidaEmergencia,
 }

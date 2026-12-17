@@ -49,6 +49,18 @@ export function pontoDentroParede(px: number, py: number, w: VistaProWall): bool
   return Math.hypot(px - projX, py - projY) <= w.espessura / 2 + 4
 }
 
+export function comprimentoParede(w: VistaProWall): number {
+  return Math.hypot(w.x2 - w.x1, w.y2 - w.y1)
+}
+
+/** Ajusta a parede para o comprimento dado (cm), mantendo o ponto inicial fixo. */
+export function paredeComComprimento(w: VistaProWall, comprimento: number): VistaProWall {
+  const len = comprimentoParede(w)
+  if (len <= 0 || comprimento <= 0) return w
+  const f = comprimento / len
+  return { ...w, x2: w.x1 + (w.x2 - w.x1) * f, y2: w.y1 + (w.y2 - w.y1) * f }
+}
+
 export function pontoPertoPonto(
   px: number,
   py: number,
@@ -57,6 +69,35 @@ export function pontoPertoPonto(
   raio: number,
 ): boolean {
   return Math.hypot(px - x, py - y) <= raio
+}
+
+/** Ponto extremo (início/fim) da parede sob o ponto, com raio em unidades do mundo. */
+export function extremoParedeSobPonto(
+  px: number,
+  py: number,
+  w: VistaProWall,
+  raioMundo: number,
+): 'a' | 'b' | null {
+  if (Math.hypot(px - w.x1, py - w.y1) <= raioMundo) return 'a'
+  if (Math.hypot(px - w.x2, py - w.y2) <= raioMundo) return 'b'
+  return null
+}
+
+/** Projeta o ponto no ponto médio da parede (para posicionar a etiqueta de medida). */
+export function centroParede(w: VistaProWall): { x: number; y: number } {
+  return { x: (w.x1 + w.x2) / 2, y: (w.y1 + w.y2) / 2 }
+}
+
+/** Deslocamento perpendicular à parede, na direção pedida, com comprimento dado. */
+export function offsetPerpendicular(
+  w: VistaProWall,
+  dist: number,
+  sinal: 1 | -1 = 1,
+): { x: number; y: number } {
+  const len = comprimentoParede(w) || 1
+  const nx = -(w.y2 - w.y1) / len
+  const ny = (w.x2 - w.x1) / len
+  return { x: nx * dist * sinal, y: ny * dist * sinal }
 }
 
 /** Alça de resize sob o ponto, no espaço local do item. */

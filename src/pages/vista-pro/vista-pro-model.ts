@@ -11,6 +11,10 @@ export const VISTA_PRO_KINDS = [
   'mesa',
   'cadeira',
   'estacao',
+  'estacao_l',
+  'sofa',
+  'poltrona',
+  'televisao',
   'mesa_reuniao',
   'cadeira_reuniao',
   'vaso',
@@ -19,9 +23,19 @@ export const VISTA_PRO_KINDS = [
   'box',
   'balcao',
   'armario',
+  'estante',
   'planta',
   'bebedouro',
   'divisoria',
+  'porta',
+  'porta_dupla',
+  'janela',
+  'pia_copa',
+  'geladeira',
+  'micro_ondas',
+  'impressora',
+  'placa',
+  'saida_emergencia',
 ] as const
 
 export type VistaProKind = (typeof VISTA_PRO_KINDS)[number]
@@ -53,11 +67,15 @@ export interface VistaProLayout {
 }
 
 export const VISTA_PRO_CATEGORIAS = [
+  'Aberturas',
   'Escritório',
   'Reunião',
   'Banheiro',
   'Recepção',
+  'Copa',
   'Armazenamento',
+  'Equipamentos',
+  'Sinalização',
   'Outros',
 ] as const
 
@@ -72,28 +90,127 @@ export interface VistaProCatalogoItem {
 }
 
 export const VISTA_PRO_CATALOGO: VistaProCatalogoItem[] = [
+  // Aberturas: posicionadas sobre paredes
+  { kind: 'porta', label: 'Porta', categoria: 'Aberturas', w: 90, h: 8 },
+  { kind: 'porta_dupla', label: 'Porta dupla', categoria: 'Aberturas', w: 160, h: 8 },
+  { kind: 'janela', label: 'Janela', categoria: 'Aberturas', w: 120, h: 8 },
+  // Escritório
   { kind: 'mesa', label: 'Mesa', categoria: 'Escritório', w: 140, h: 70 },
   { kind: 'cadeira', label: 'Cadeira', categoria: 'Escritório', w: 55, h: 55 },
   { kind: 'estacao', label: 'Estação de trabalho', categoria: 'Escritório', w: 160, h: 80 },
+  { kind: 'estacao_l', label: 'Estação em L', categoria: 'Escritório', w: 180, h: 180 },
+  // Reunião
   { kind: 'mesa_reuniao', label: 'Mesa de reunião', categoria: 'Reunião', w: 240, h: 120 },
   { kind: 'cadeira_reuniao', label: 'Cadeira de reunião', categoria: 'Reunião', w: 50, h: 50 },
+  // Banheiro
   { kind: 'vaso', label: 'Vaso sanitário', categoria: 'Banheiro', w: 40, h: 65 },
   { kind: 'pia', label: 'Pia', categoria: 'Banheiro', w: 55, h: 45 },
   { kind: 'mictorio', label: 'Mictório', categoria: 'Banheiro', w: 35, h: 40 },
   { kind: 'box', label: 'Box de chuveiro', categoria: 'Banheiro', w: 90, h: 90 },
+  // Recepção
   { kind: 'balcao', label: 'Balcão de recepção', categoria: 'Recepção', w: 200, h: 70 },
+  { kind: 'sofa', label: 'Sofá', categoria: 'Recepção', w: 200, h: 90 },
+  { kind: 'poltrona', label: 'Poltrona', categoria: 'Recepção', w: 90, h: 90 },
+  { kind: 'televisao', label: 'TV / Painel', categoria: 'Recepção', w: 140, h: 10 },
+  // Copa
+  { kind: 'pia_copa', label: 'Pia de copa', categoria: 'Copa', w: 120, h: 60 },
+  { kind: 'geladeira', label: 'Geladeira', categoria: 'Copa', w: 75, h: 70 },
+  { kind: 'micro_ondas', label: 'Micro-ondas', categoria: 'Copa', w: 55, h: 45 },
+  // Armazenamento
   { kind: 'armario', label: 'Armário', categoria: 'Armazenamento', w: 100, h: 50 },
+  { kind: 'estante', label: 'Estante / prateleira', categoria: 'Armazenamento', w: 120, h: 40 },
+  // Equipamentos
+  { kind: 'impressora', label: 'Impressora', categoria: 'Equipamentos', w: 50, h: 50 },
+  { kind: 'bebedouro', label: 'Bebedouro', categoria: 'Equipamentos', w: 40, h: 40 },
+  // Sinalização
+  { kind: 'placa', label: 'Placa de sinalização', categoria: 'Sinalização', w: 30, h: 30 },
+  {
+    kind: 'saida_emergencia',
+    label: 'Saída de emergência',
+    categoria: 'Sinalização',
+    w: 60,
+    h: 20,
+  },
+  // Outros
   { kind: 'planta', label: 'Planta decorativa', categoria: 'Outros', w: 60, h: 60 },
-  { kind: 'bebedouro', label: 'Bebedouro', categoria: 'Outros', w: 40, h: 40 },
   { kind: 'divisoria', label: 'Divisória', categoria: 'Outros', w: 120, h: 8 },
 ]
+
+/** Itens que "vivem" sobre a parede (aberturas). */
+export function isAbertura(kind: VistaProKind): boolean {
+  return kind === 'porta' || kind === 'porta_dupla' || kind === 'janela'
+}
+
+/**
+ * Formata um comprimento em cm do mundo para a unidade escolhida.
+ * O mundo do editor é em centímetros: 1 unidade do mundo = 1 cm real.
+ */
+export function formatarMedida(cm: number, unidade: 'm' | 'cm'): string {
+  if (unidade === 'm')
+    return `${(cm / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m`
+  return `${Math.round(cm)} cm`
+}
 
 export function catalogoPorKind(kind: VistaProKind): VistaProCatalogoItem {
   return VISTA_PRO_CATALOGO.find((c) => c.kind === kind) ?? VISTA_PRO_CATALOGO[0]
 }
 
+// --- cores/alturas por categoria (usadas pela camada 3D) ---
+export const VISTA_PRO_COR_PAREDE = '#94a3b8'
+export const VISTA_PRO_ALTURA_PAREDE = 280 // cm
+
+export const VISTA_PRO_COR_CATEGORIA: Record<VistaProCategoria, string> = {
+  Aberturas: '#d97706',
+  Escritório: '#3b82f6',
+  Reunião: '#8b5cf6',
+  Banheiro: '#06b6d4',
+  Recepção: '#ec4899',
+  Copa: '#f59e0b',
+  Armazenamento: '#64748b',
+  Equipamentos: '#10b981',
+  Sinalização: '#ef4444',
+  Outros: '#22c55e',
+}
+
+export const VISTA_PRO_ALTURA_CATEGORIA: Record<VistaProCategoria, number> = {
+  Aberturas: 210,
+  Escritório: 75,
+  Reunião: 75,
+  Banheiro: 80,
+  Recepção: 80,
+  Copa: 90,
+  Armazenamento: 200,
+  Equipamentos: 100,
+  Sinalização: 220,
+  Outros: 120,
+}
+
+export function corCategoria(categoria: VistaProCategoria): string {
+  return VISTA_PRO_COR_CATEGORIA[categoria]
+}
+
+/** Cor do item no 3D pela categoria do catálogo. */
+export function corDoItem(item: VistaProItem): string {
+  return corCategoria(catalogoPorKind(item.kind).categoria)
+}
+
+/** Altura aproximada do item no 3D pela categoria do catálogo. */
+export function alturaDoItem(item: VistaProItem): number {
+  return VISTA_PRO_ALTURA_CATEGORIA[catalogoPorKind(item.kind).categoria]
+}
+
 export function isKind(v: unknown): v is VistaProKind {
   return typeof v === 'string' && (VISTA_PRO_KINDS as readonly string[]).includes(v)
+}
+
+/** Ajusta a parede para o comprimento dado (cm), mantendo o ponto inicial (a) fixo. */
+export function paredeComComprimento(w: VistaProWall, comprimento: number): VistaProWall {
+  const dx = w.x2 - w.x1
+  const dy = w.y2 - w.y1
+  const len = Math.hypot(dx, dy)
+  if (len <= 0 || comprimento <= 0) return w
+  const f = comprimento / len
+  return { ...w, x2: w.x1 + dx * f, y2: w.y1 + dy * f }
 }
 
 export function snapValor(v: number, ativo: boolean): number {

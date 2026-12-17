@@ -1,5 +1,6 @@
 // Toolbar do editor do Vista Pro: voltar, salvar/descartar, upload de fundo,
-// modo desenhar paredes, espessura, snap, zoom/pan.
+// modo desenhar paredes, espessura, snap, zoom/pan, unidade de medida,
+// edição da parede selecionada (comprimento + excluir) e ver em 3D.
 import { useRef } from 'react'
 import {
   ArrowLeft,
@@ -13,9 +14,12 @@ import {
   ZoomOut,
   Maximize,
   Loader2,
+  Box,
+  Ruler,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import type { VistaProWall } from './vista-pro-model'
 
 interface Props {
   nome: string
@@ -28,6 +32,10 @@ interface Props {
   espessura: number
   desenhando: boolean
   zoom: number
+  unidade: 'm' | 'cm'
+  paredeSelecionada: VistaProWall | null
+  comprimentoParede: number
+  temItens: boolean
   onSnap: (v: boolean) => void
   onEspessura: (v: number) => void
   onDesenharParede: () => void
@@ -38,6 +46,10 @@ interface Props {
   onVoltar: () => void
   onEnviarFundo: (f: File) => void
   onRemoverFundo: () => void
+  onUnidade: (u: 'm' | 'cm') => void
+  onComprimentoParede: (cm: number) => void
+  onExcluirParede: () => void
+  onVer3D: () => void
 }
 
 const ZOOM_MIN = 0.2
@@ -146,6 +158,63 @@ export function VistaProToolbar(p: Props) {
           >
             <Magnet className="mr-2 h-4 w-4" /> Snap
           </Button>
+
+          {/* unidade de medida: m é a escala real do canvas (1 unidade = 1 cm) */}
+          <div
+            className="flex items-center gap-1 rounded-md border p-0.5"
+            role="group"
+            aria-label="Unidade de medida"
+          >
+            <Ruler className="ml-1 h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+            {(['m', 'cm'] as const).map((u) => (
+              <button
+                key={u}
+                type="button"
+                onClick={() => p.onUnidade(u)}
+                aria-pressed={p.unidade === u}
+                className={`rounded px-2 py-0.5 text-xs ${
+                  p.unidade === u ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
+                }`}
+              >
+                {u}
+              </button>
+            ))}
+          </div>
+
+          {/* painel da parede selecionada: comprimento editável + excluir */}
+          {p.paredeSelecionada && (
+            <>
+              <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+              <label className="flex items-center gap-1.5 rounded-md bg-blue-50 px-2 py-1 text-xs text-blue-900">
+                Comprimento da parede
+                <Input
+                  type="number"
+                  min={10}
+                  step={p.unidade === 'm' ? 0.1 : 1}
+                  value={
+                    p.unidade === 'm'
+                      ? +(p.comprimentoParede / 100).toFixed(2)
+                      : Math.round(p.comprimentoParede)
+                  }
+                  onChange={(e) => {
+                    const v = Number(e.target.value)
+                    if (!Number.isFinite(v) || v <= 0) return
+                    p.onComprimentoParede(p.unidade === 'm' ? v * 100 : v)
+                  }}
+                  className="h-7 w-20"
+                  aria-label="Comprimento da parede selecionada"
+                />
+              </label>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={p.onExcluirParede}
+                aria-label="Excluir parede selecionada"
+              >
+                <Trash className="mr-2 h-4 w-4" /> Excluir parede
+              </Button>
+            </>
+          )}
         </>
       )}
 
@@ -169,6 +238,15 @@ export function VistaProToolbar(p: Props) {
       </Button>
       <Button variant="ghost" size="icon" aria-label="Recentralizar vista" onClick={p.onPanReset}>
         <Maximize className="h-4 w-4" />
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={p.onVer3D}
+        disabled={!p.temItens}
+        aria-label="Ver planta em 3D"
+      >
+        <Box className="mr-2 h-4 w-4" /> Ver em 3D
       </Button>
       {p.sujo && <span className="ml-2 text-xs font-medium text-amber-600">• não salvo</span>}
     </div>
