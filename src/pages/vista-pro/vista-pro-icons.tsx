@@ -2,12 +2,19 @@
 // desenhado em código (sem assets externos). Renderizado dentro do item no
 // canvas e na paleta. Cada forma desenha num viewBox próprio (0 0 w h) e é
 // escalada pelo container.
-import type { JSX } from 'react'
+import type { ReactNode } from 'react'
 
-type ShapeProps = { className?: string }
+type ShapeProps = { className?: string; width?: number; height?: number }
 
-const S = ({ children, className }: { children: JSX.Element; className?: string }) => (
-  <svg viewBox="0 0 100 100" className={className} aria-hidden="true" focusable="false">
+const S = ({ children, className, width, height }: { children: ReactNode } & ShapeProps) => (
+  <svg
+    viewBox="0 0 100 100"
+    className={className}
+    width={width}
+    height={height}
+    aria-hidden="true"
+    focusable="false"
+  >
     {children}
   </svg>
 )
@@ -176,7 +183,7 @@ function Divisoria({ className }: ShapeProps) {
   )
 }
 
-export const VISTA_PRO_SHAPES: Record<string, (p: ShapeProps) => JSX.Element> = {
+export const VISTA_PRO_SHAPES: Record<string, (p: ShapeProps) => ReactNode> = {
   mesa: Mesa,
   cadeira: Cadeira,
   estacao: Estacao,
