@@ -1,5 +1,6 @@
 // Modelo do Aurea Vista Pro: tipos do layout (salvo em JSONB), catálogo de itens
 // corporativos e utilitários puros. Unidades do mundo: centímetros.
+import { isMaterialParede, isMaterialPiso } from './vista-pro-materiais'
 
 export const VISTA_PRO_FEATURE_KEY = 'aurea_vista_pro'
 export const VISTA_PRO_GRID = 10
@@ -16,7 +17,14 @@ export const VISTA_PRO_KINDS = [
   'poltrona',
   'televisao',
   'mesa_reuniao',
+  'mesa_redonda',
+  'mesa_quadrada',
+  'mesa_bistro',
+  'mesa_reuniao_grande',
   'cadeira_reuniao',
+  'cadeira_escritorio',
+  'banqueta',
+  'cadeira_estofada',
   'vaso',
   'pia',
   'mictorio',
@@ -50,6 +58,8 @@ export interface VistaProItem {
   rot: number
   /** Cor personalizada opcional (hex #rrggbb) — sobrepõe a cor da categoria no 2D e no 3D. */
   cor?: string
+  /** Material opcional do item (madeira, alumínio, vidro...) — aditivo, JSONB. */
+  material?: string
 }
 
 const COR_HEX_RE = /^#[0-9a-fA-F]{6}$/
@@ -73,6 +83,10 @@ export interface VistaProLayout {
   fundo?: { w: number; h: number; escala: number }
   items: VistaProItem[]
   walls: VistaProWall[]
+  /** Acabamento do piso (material + cor opcional) — aditivo, JSONB. */
+  piso?: { material: string; cor?: string }
+  /** Acabamento das paredes (material + cor opcional) — aditivo, JSONB. */
+  parede?: { material: string; cor?: string }
 }
 
 /** Paleta de swatches do seletor de cor de item da toolbar (2D e 3D). */
@@ -126,7 +140,27 @@ export const VISTA_PRO_CATALOGO: VistaProCatalogoItem[] = [
   { kind: 'estacao_l', label: 'Estação em L', categoria: 'Escritório', w: 180, h: 180 },
   // Reunião
   { kind: 'mesa_reuniao', label: 'Mesa de reunião', categoria: 'Reunião', w: 240, h: 120 },
+  {
+    kind: 'mesa_reuniao_grande',
+    label: 'Mesa de reunião grande',
+    categoria: 'Reunião',
+    w: 360,
+    h: 150,
+  },
   { kind: 'cadeira_reuniao', label: 'Cadeira de reunião', categoria: 'Reunião', w: 50, h: 50 },
+  // Escritório — variantes de mesa
+  { kind: 'mesa_redonda', label: 'Mesa redonda', categoria: 'Reunião', w: 100, h: 100 },
+  { kind: 'mesa_quadrada', label: 'Mesa quadrada', categoria: 'Reunião', w: 80, h: 80 },
+  { kind: 'mesa_bistro', label: 'Mesa alta (bistrô)', categoria: 'Reunião', w: 70, h: 70 },
+  {
+    kind: 'cadeira_escritorio',
+    label: 'Cadeira de escritório',
+    categoria: 'Escritório',
+    w: 60,
+    h: 60,
+  },
+  { kind: 'banqueta', label: 'Banqueta alta', categoria: 'Reunião', w: 40, h: 40 },
+  { kind: 'cadeira_estofada', label: 'Cadeira estofada', categoria: 'Recepção', w: 60, h: 60 },
   // Banheiro
   { kind: 'vaso', label: 'Vaso sanitário', categoria: 'Banheiro', w: 40, h: 65 },
   { kind: 'pia', label: 'Pia', categoria: 'Banheiro', w: 55, h: 45 },
@@ -283,7 +317,10 @@ function isItem(v: unknown): v is VistaProItem {
   )
     return false
   // cor personalizada opcional: aceita apenas hex #rrggbb (cor inválida é descartada)
-  return !('cor' in o) || o.cor === null || corValida(o.cor)
+  if ('cor' in o && o.cor !== null && !corValida(o.cor)) return false
+  // material opcional: só strings curtas (inválido é descartado)
+  if ('material' in o && o.material !== null && typeof o.material !== 'string') return false
+  return true
 }
 
 function isParede(v: unknown): v is VistaProWall {
@@ -304,5 +341,21 @@ export function parseLayout(raw: unknown): VistaProLayout {
     const f = o.fundo as Record<string, unknown>
     if (num(f.w) && num(f.h) && num(f.escala)) fundo = { w: f.w, h: f.h, escala: f.escala }
   }
-  return fundo ? { fundo, items, walls } : { items, walls }
+  let piso: VistaProLayout['piso']
+  if (o.piso && typeof o.piso === 'object') {
+    const p = o.piso as Record<string, unknown>
+    if (isMaterialPiso(p.material))
+      piso = { material: p.material, cor: corValida(p.cor) ? p.cor : undefined }
+  }
+  let parede: VistaProLayout['parede']
+  if (o.parede && typeof o.parede === 'object') {
+    const p = o.parede as Record<string, unknown>
+    if (isMaterialParede(p.material))
+      parede = { material: p.material, cor: corValida(p.cor) ? p.cor : undefined }
+  }
+  const layout: VistaProLayout = { items, walls }
+  if (fundo) layout.fundo = fundo
+  if (piso) layout.piso = piso
+  if (parede) layout.parede = parede
+  return layout
 }
