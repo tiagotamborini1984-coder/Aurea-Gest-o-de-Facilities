@@ -8,42 +8,32 @@
 // <line strokeWidth> do 2D) e item/partes rotacionadas em torno do CENTRO (como
 // o rotate(rot cx cy) do 2D). Assim, o que está sobre a parede no 2D aparece
 // inserido na parede no 3D, e a posição relativa aos vizinhos é preservada.
-// Este componente só projeta (mundo -> tela) e desenha.
+// Este componente só projeta (mundo -> tela) e desenha. A MATEMÁTICA DA ÓRBITA
+// (azimute + elevação) vive em vista-pro-orbita.
 import { useMemo, useRef, useState } from 'react'
-import { X, RotateCw } from 'lucide-react'
+import { X, RotateCw, MoveVertical } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import type { VistaProLayout } from './vista-pro-model'
 import { geometriaDoLayout, escurecer, type P3 } from './vista-pro-3d-partes'
-
-// projeção isométrica ÚNICA: mundo (x, y, z) -> tela. Usada por paredes e itens.
-function projetar(
-  p: P3,
-  centro: { x: number; y: number },
-  escala: number,
-  rot: number,
-  offsetX: number,
-  offsetY: number,
-): [number, number] {
-  const rad = (rot * Math.PI) / 180
-  const dx = p[0] - centro.x
-  const dy = p[1] - centro.y
-  const rx = dx * Math.cos(rad) - dy * Math.sin(rad)
-  const ry = dx * Math.sin(rad) + dy * Math.cos(rad)
-  const telaX = rx * escala
-  const telaY = ry * escala * 0.5 - p[2] * escala * 0.6
-  return [telaX + offsetX, telaY + offsetY]
-}
+import {
+  ELEV_PADRAO,
+  clampElevacao,
+  fatorChao,
+  profundidade as profundidadeOrbital,
+  projetar,
+} from './vista-pro-orbita'
 
 function poligono(
   pts: P3[],
   centro: { x: number; y: number },
   escala: number,
   rot: number,
+  elev: number,
   offX: number,
   offY: number,
 ): string {
-  return pts.map((p) => projetar(p, centro, escala, rot, offX, offY).join(',')).join(' ')
+  return pts.map((p) => projetar(p, centro, escala, rot, elev, offX, offY).join(',')).join(' ')
 }
 
 interface VistaPro3DProps {
@@ -64,10 +54,14 @@ interface Face {
 // mod 360 — cruzar 360° não pode dar salto visual, a cena continua girando.
 const ROT_MIN = -540
 const ROT_MAX = 540
+// ganho do arrasto: horizontal = azimute, vertical = elevação (graus/px)
+const GANHO_ROT = 0.4
+const GANHO_ELEV = 0.25
 
 export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
   const [rot, setRot] = useState(45)
-  const arrastando = useRef<{ x: number; rot: number } | null>(null)
+  const [elev, setElev] = useState(ELEV_PADRAO)
+  const arrastando = useRef<{ x: number; y: number; rot: number; elev: number } | null>(null)
   const { caixas, vidros } = useMemo(() => geometriaDoLayout(layout), [layout])
 
   // centro/alcance a partir dos cantos REAIS (já rotacionados) das caixas
@@ -96,13 +90,10 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
   const OFF_Y = 330
 
   // para cada caixa/vidro desenha o topo + as 4 laterais, ordenadas por
-  // profundidade média (painter's algorithm)
+  // profundidade média (painter's algorithm) — com a elevação, a ALTURA do
+  // mundo (z) participa da profundidade: um objeto alto à frente cobre o de trás.
   const faces = useMemo(() => {
-    const rad = (rot * Math.PI) / 180
-    const sin = Math.sin(rad)
-    const cos = Math.cos(rad)
-    const prof = (x: number, y: number) => (x - centro.x) * sin + (y - centro.y) * cos
-
+    const elevC = clampElevacao(elev)
     const todas: Face[] = []
     const face = (
       chave: string,
@@ -120,11 +111,10 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
       const B2 = [B[0], B[1], z0 + h] as P3
       const C2 = [C[0], C[1], z0 + h] as P3
       const D2 = [D[0], D[1], z0 + h] as P3
-      const profMed =
-        (prof(A[0], A[1]) + prof(B[0], B[1]) + prof(C[0], C[1]) + prof(D[0], D[1])) / 4
+      const profMed = profundidadeOrbital(base, z0 + h / 2, centro, rot, elevC)
       const empurra = (pts: P3[], c: string) =>
         todas.push({
-          pontos: poligono(pts, centro, escala, rot, OFF_X, OFF_Y),
+          pontos: poligono(pts, centro, escala, rot, elevC, OFF_X, OFF_Y),
           cor: c,
           chave: `${chave}-${c}-${A.join()}`,
           profundidade: profMed,
@@ -140,7 +130,7 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
     for (const c of caixas) face(c.chave, c.base, c.z0, c.h, c.cor, 1)
     for (const v of vidros) face(v.chave, v.base, v.z0, v.h, '#bae6fd', 0.35)
     return todas.sort((a, b) => a.profundidade - b.profundidade)
-  }, [caixas, vidros, centro, escala, rot])
+  }, [caixas, vidros, centro, escala, rot, elev])
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-slate-100">
@@ -153,14 +143,16 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
       <div
         className="relative min-h-0 flex-1"
         onPointerDown={(e) => {
-          arrastando.current = { x: e.clientX, rot }
+          arrastando.current = { x: e.clientX, y: e.clientY, rot, elev }
           e.currentTarget.setPointerCapture(e.pointerId)
         }}
         onPointerMove={(e) => {
           if (!arrastando.current) return
-          const dx = e.clientX - arrastando.current.x
-          // acumula além de 360° até ±540°, sem mod 360 (sem salto ao cruzar)
-          setRot(Math.min(ROT_MAX, Math.max(ROT_MIN, arrastando.current.rot + dx * 0.4)))
+          const d = arrastando.current
+          // acumula além de 360° até ±540°, sem mod 360 (sem salto ao cruzar);
+          // o arrasto VERTICAL inclina a câmera (elevação, clampada 10..85°)
+          setRot(Math.min(ROT_MAX, Math.max(ROT_MIN, d.rot + (e.clientX - d.x) * GANHO_ROT)))
+          setElev(clampElevacao(d.elev - (e.clientY - d.y) * GANHO_ELEV))
         }}
         onPointerUp={() => (arrastando.current = null)}
       >
@@ -169,7 +161,7 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
             cx={OFF_X}
             cy={OFF_Y}
             rx={alcance * escala * 0.7}
-            ry={alcance * escala * 0.35}
+            ry={alcance * escala * 0.7 * fatorChao(clampElevacao(elev))}
             fill="#e2e8f0"
             opacity={0.6}
           />
@@ -185,8 +177,8 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
             />
           ))}
         </svg>
-        <div className="pointer-events-auto absolute bottom-4 left-1/2 flex w-72 -translate-x-1/2 items-center gap-3 rounded-lg border bg-white px-3 py-2 shadow">
-          <RotateCw className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+        <div className="pointer-events-auto absolute bottom-4 left-1/2 flex w-[28rem] -translate-x-1/2 items-center gap-2 rounded-lg border bg-white px-3 py-2 shadow">
+          <RotateCw className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <Slider
             value={[rot]}
             min={ROT_MIN}
@@ -196,11 +188,21 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
             aria-label="Rotação da câmera"
           />
           <span className="w-10 text-right text-xs tabular-nums">{Math.round(rot)}°</span>
+          <MoveVertical className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <Slider
+            value={[elev]}
+            min={10}
+            max={85}
+            step={1}
+            onValueChange={(v) => setElev(clampElevacao(v[0]))}
+            aria-label="Elevação da câmera"
+          />
+          <span className="w-10 text-right text-xs tabular-nums">{Math.round(elev)}°</span>
         </div>
       </div>
       <p className="border-t bg-white px-4 py-1.5 text-center text-xs text-muted-foreground">
-        Arraste a cena ou use o controle para girar a câmera · janelas e box em vidro translúcido ·
-        itens com formas próprias e cores do editor
+        Arraste a cena para girar (horizontal) e inclinar (vertical) a câmera · janelas e box em
+        vidro translúcido · itens com formas próprias e cores do editor
       </p>
     </div>
   )
