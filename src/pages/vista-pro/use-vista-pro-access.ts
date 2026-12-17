@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
-import { supabase } from '@/lib/supabase/client'
 import { useAppStore } from '@/store/AppContext'
+import { useFeatureGate } from '@/hooks/use-feature-gate'
 import { VISTA_PRO_FEATURE_KEY } from './vista-pro-model'
 
-// Gate do Aurea Vista Pro. Usuário de cliente: a função client_has_feature
-// resolve clients.version_id → version_features → system_features no banco.
-// Master: precisa escolher uma empresa no seletor do topo (clientId).
+// Gate do Aurea Vista Pro. Usuário de cliente: feature resolvida da versão
+// contratada (clients.version_id → version_features → system_features), pelo
+// hook compartilhado com o sidebar (RPC client_has_feature com fallback de
+// consulta direta — use-feature-gate.ts). Master: precisa escolher uma
+// empresa no seletor do topo (clientId); no modo "todas" não há cliente
+// único para checar, então a página cai no aviso de selecionar empresa.
 export function useVistaProAccess() {
   const { profile, selectedMasterClient } = useAppStore()
   const role = profile?.role
@@ -17,33 +19,7 @@ export function useVistaProAccess() {
       : null
     : profileClientId
 
-  const [hasFeature, setHasFeature] = useState(false)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    let ativo = true
-    if (!role) return
-    if (isMaster && !clientId) {
-      setHasFeature(false)
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    ;(supabase as any)
-      .rpc('client_has_feature', {
-        p_feature_key: VISTA_PRO_FEATURE_KEY,
-        p_client_id: clientId,
-      })
-      .then(({ data, error }: { data: unknown; error: { message: string } | null }) => {
-        if (!ativo) return
-        if (error) console.error(`Erro ao verificar feature: ${error.message}`)
-        setHasFeature(!error && data === true)
-        setLoading(false)
-      })
-    return () => {
-      ativo = false
-    }
-  }, [role, isMaster, clientId])
+  const { hasFeature, loading } = useFeatureGate(clientId, VISTA_PRO_FEATURE_KEY)
 
   return {
     loading,

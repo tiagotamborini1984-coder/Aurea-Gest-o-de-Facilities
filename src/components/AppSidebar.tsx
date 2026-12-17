@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   Database,
@@ -46,7 +46,7 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/AppContext'
-import { supabase } from '@/lib/supabase/client'
+import { useFeatureGate } from '@/hooks/use-feature-gate'
 
 export function AppSidebar() {
   const location = useLocation()
@@ -69,34 +69,17 @@ export function AppSidebar() {
 
   // Gate da feature aurea_vista_pro (catálogo de features/versões): o cliente
   // ativo — empresa selecionada pelo Master, ou a do perfil — tem a feature?
-  // Resolve com a mesma função do gate da página (client_has_feature); sem a
-  // feature o item não existe no menu. Falha de rede esconde o item (defesa
-  // no sentido seguro).
+  // Hook compartilhado com o gate da página: RPC client_has_feature com
+  // fallback de consulta direta (use-feature-gate.ts). Sem a feature o item
+  // não existe no menu; falha de rede esconde o item (defesa no sentido
+  // seguro).
   const clientIdForFeature =
     profile?.role === 'Master'
       ? selectedMasterClient !== 'all'
         ? selectedMasterClient
         : null
       : (profile?.client_id ?? null)
-  const [vistaProFeatureOk, setVistaProFeatureOk] = useState(false)
-  useEffect(() => {
-    let ativo = true
-    if (!clientIdForFeature) {
-      setVistaProFeatureOk(false)
-      return
-    }
-    ;(supabase as any)
-      .rpc('client_has_feature', {
-        p_feature_key: 'aurea_vista_pro',
-        p_client_id: clientIdForFeature,
-      })
-      .then(({ data, error }: { data: unknown; error: { message: string } | null }) => {
-        if (ativo) setVistaProFeatureOk(!error && data === true)
-      })
-    return () => {
-      ativo = false
-    }
-  }, [clientIdForFeature])
+  const { hasFeature: vistaProFeatureOk } = useFeatureGate(clientIdForFeature, 'aurea_vista_pro')
 
   const navItems = useMemo(
     () => [
