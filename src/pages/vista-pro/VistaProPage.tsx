@@ -2,6 +2,7 @@
 // Sem a feature aurea_vista_pro (ou sem empresa escolhida, no caso do Master),
 // a rota fica bloqueada com mensagem clara.
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Loader2, Map as MapIcon, Plus, Pencil, Copy, Trash2, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -27,11 +28,11 @@ import { useAppStore } from '@/store/AppContext'
 import { vistaProService, type VistaProPlanta } from './vista-pro-service'
 import { useVistaProAccess } from './use-vista-pro-access'
 import { VistaProEditorPage } from './VistaProEditor'
-import { vistaProFeatures } from '@/services/features-versions'
 
 type Modo = { tela: 'lista' } | { tela: 'editor'; planta: VistaProPlanta }
 
 export default function VistaProPage() {
+  const navigate = useNavigate()
   const { toast } = useToast()
   const { clients, profile } = useAppStore()
   const { loading, isMaster, clientId, allowed } = useVistaProAccess()
@@ -64,7 +65,7 @@ export default function VistaProPage() {
   }, [modo.tela, allowed, clientId])
 
   const nomeCliente = useMemo(
-    () => clients?.find((c: { id: string }) => c.id === clientId)?.nome ?? null,
+    () => clients?.find((c: { id: string }) => c.id === clientId)?.name ?? null,
     [clients, clientId],
   )
 
@@ -131,9 +132,12 @@ export default function VistaProPage() {
           <h1 className="mb-2 text-xl font-semibold">Aurea Vista Pro</h1>
           <p className="text-muted-foreground">
             {isMaster
-              ? 'Escolha uma empresa no seletor do topo para abrir o Vista Pro.'
+              ? 'Escolha uma empresa no seletor do topo (fora do Vista Pro) para abrir o editor.'
               : 'A feature Aurea Vista Pro não está contratada para a sua empresa. Fale com o administrador do sistema.'}
           </p>
+          <Button variant="outline" className="mt-4" onClick={() => navigate('/')}>
+            <ArrowLeft className="mr-2 h-4 w-4" /> Voltar
+          </Button>
         </div>
       </div>
     )
@@ -154,11 +158,16 @@ export default function VistaProPage() {
     <div className="min-h-dvh bg-slate-50">
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <div>
-            <h1 className="text-lg font-semibold">Aurea Vista Pro</h1>
-            <p className="text-sm text-muted-foreground">
-              {nomeCliente ? `Plantas de ${nomeCliente}` : 'Plantas'}
-            </p>
+          <div className="flex min-w-0 items-center gap-3">
+            <Button variant="ghost" size="icon" aria-label="Voltar" onClick={() => navigate('/')}>
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+            <div>
+              <h1 className="text-lg font-semibold">Aurea Vista Pro</h1>
+              <p className="text-sm text-muted-foreground">
+                {nomeCliente ? `Plantas de ${nomeCliente}` : 'Plantas'}
+              </p>
+            </div>
           </div>
           {podeEditar && (
             <Button onClick={() => setDialogoNova(true)}>

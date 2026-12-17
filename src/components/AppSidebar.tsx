@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   Database,
@@ -30,6 +30,7 @@ import {
   Clock,
   Images,
   Layers,
+  Map as MapIcon,
 } from 'lucide-react'
 import {
   Sidebar,
@@ -45,6 +46,7 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/AppContext'
+import { supabase } from '@/lib/supabase/client'
 
 export function AppSidebar() {
   const location = useLocation()
@@ -64,6 +66,37 @@ export function AppSidebar() {
     }
     return Array.from(new Set(list.filter(Boolean)))
   }, [profile?.accessible_menus])
+
+  // Gate da feature aurea_vista_pro (catálogo de features/versões): o cliente
+  // ativo — empresa selecionada pelo Master, ou a do perfil — tem a feature?
+  // Resolve com a mesma função do gate da página (client_has_feature); sem a
+  // feature o item não existe no menu. Falha de rede esconde o item (defesa
+  // no sentido seguro).
+  const clientIdForFeature =
+    profile?.role === 'Master'
+      ? selectedMasterClient !== 'all'
+        ? selectedMasterClient
+        : null
+      : (profile?.client_id ?? null)
+  const [vistaProFeatureOk, setVistaProFeatureOk] = useState(false)
+  useEffect(() => {
+    let ativo = true
+    if (!clientIdForFeature) {
+      setVistaProFeatureOk(false)
+      return
+    }
+    ;(supabase as any)
+      .rpc('client_has_feature', {
+        p_feature_key: 'aurea_vista_pro',
+        p_client_id: clientIdForFeature,
+      })
+      .then(({ data, error }: { data: unknown; error: { message: string } | null }) => {
+        if (ativo) setVistaProFeatureOk(!error && data === true)
+      })
+    return () => {
+      ativo = false
+    }
+  }, [clientIdForFeature])
 
   const navItems = useMemo(
     () => [
@@ -314,6 +347,15 @@ export function AppSidebar() {
         icon: Images,
         path: '/beta/vista',
       },
+      {
+        // Aurea Vista Pro — feature do catálogo (aurea_vista_pro): o item só
+        // existe com a feature contratada; a checagem de permissão (rpc
+        // client_has_feature) vive no filtro de visibilidade abaixo. Sem
+        // atribuição por perfil em /usuarios e fora de ALL_MODULES.
+        title: 'Aurea Vista Pro',
+        icon: MapIcon,
+        path: '/vista-pro',
+      },
     ],
     [],
   )
@@ -357,6 +399,14 @@ export function AppSidebar() {
             // em accessible_menus/ALL_MODULES e não passa pelo filtro de
             // módulos habilitados da empresa (clients.modules).
             return role === 'Master' ? item : null
+          }
+
+          if (item.title === 'Aurea Vista Pro') {
+            // Feature do catálogo: visível quando o cliente ativo (ou o
+            // selecionado pelo Master) tem aurea_vista_pro contratada via
+            // versão. Consulta o banco uma vez ao abrir o menu; sem a feature
+            // o item não existe — nem por perfil, nem por módulo.
+            return vistaProFeatureOk ? item : null
           }
 
           if (item.title === 'Chaves de API (HE)') {

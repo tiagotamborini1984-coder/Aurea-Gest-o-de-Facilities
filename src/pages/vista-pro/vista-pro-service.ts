@@ -34,7 +34,7 @@ function checar(error: { message: string } | null) {
 }
 
 // Lê a dimensão de uma imagem local (usada ao enviar o fundo).
-export function medirImagem(file: File): Promise<{ w: number; h: number }> {
+function medirImagemArquivo(file: File): Promise<{ w: number; h: number }> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file)
     const img = new Image()
@@ -106,6 +106,11 @@ export const vistaProService = {
       .single()
     checar(error)
     return normalizar(data)
+  },
+
+  // Lê a dimensão natural de uma imagem de fundo (proporção ao renderizar).
+  async medirImagem(file: File): Promise<{ w: number; h: number }> {
+    return medirImagemArquivo(file)
   },
 
   // Caminho: <client_id>/<uuid>-<arquivo>. A pasta de primeiro nível é o tenant.

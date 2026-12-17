@@ -64,6 +64,11 @@ import { Loader2 } from 'lucide-react'
 // (ver src/pages/vista/vista-beta.ts). Carregada sob demanda (lazy).
 const VistaPage = lazy(() => import('./pages/vista/VistaPage'))
 
+// Aurea Vista Pro — feature do catálogo (aurea_vista_pro). Também FORA do
+// Layout (tela própria, como /beta/vista); o gate de acesso é a feature,
+// resolvido dentro da página por useVistaProAccess. Lazy, sob demanda.
+const VistaProPage = lazy(() => import('./pages/vista-pro/VistaProPage'))
+
 // Limpeza e Jardinagem Pages
 import MapaLJ from './pages/gestao-terceiros/limpeza-jardinagem/Mapa'
 import AreasLJ from './pages/gestao-terceiros/limpeza-jardinagem/Areas'
@@ -185,6 +190,26 @@ const App = () => (
                     }
                   />
                 </Route>
+              </Route>
+
+              {/* Aurea Vista Pro — feature aurea_vista_pro: rota protegida FORA
+                  do Layout (tela própria, como /beta/vista); o gate de feature
+                  vive dentro da página (useVistaProAccess). */}
+              <Route element={<ProtectedRoute />}>
+                <Route
+                  path="/vista-pro"
+                  element={
+                    <Suspense
+                      fallback={
+                        <div className="flex min-h-dvh items-center justify-center bg-slate-50">
+                          <Loader2 className="h-8 w-8 animate-spin text-brand-vividBlue" />
+                        </div>
+                      }
+                    >
+                      <VistaProPage />
+                    </Suspense>
+                  }
+                />
               </Route>
 
               <Route element={<ProtectedRoute />}>
