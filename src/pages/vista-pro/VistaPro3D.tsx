@@ -1,10 +1,11 @@
 // Visualização 3D do Aurea Vista Pro — projeção isométrica calculada em SVG,
 // SEM dependências novas. Paredes extrudadas para cima (altura 280 cm) e itens
-// como caixas coloridas por categoria. Rotação da câmera com slider + arrasto.
+// desenhados em PARTES, cada tipo com forma própria (porta = folhas finas,
+// mesa = tampo + pés, janela = vidro translúcido...).
 //
-// A GEOMETRIA DAS CAIXAS (paredes + itens) vive em vista-pro-3d-geom, na MESMA
-// convenção de mundo do editor 2D: parede = faixa centrada no eixo do segmento
-// (como o <line strokeWidth> do 2D) e item rotacionado em torno do CENTRO (como
+// A GEOMETRIA DAS PARTES vive em vista-pro-3d-partes, na MESMA convenção de
+// mundo do editor 2D: parede = faixa centrada no eixo do segmento (como o
+// <line strokeWidth> do 2D) e item/partes rotacionadas em torno do CENTRO (como
 // o rotate(rot cx cy) do 2D). Assim, o que está sobre a parede no 2D aparece
 // inserido na parede no 3D, e a posição relativa aos vizinhos é preservada.
 // Este componente só projeta (mundo -> tela) e desenha.
@@ -13,7 +14,7 @@ import { X, RotateCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import type { VistaProLayout } from './vista-pro-model'
-import { caixasDoLayout, type P3 } from './vista-pro-3d-geom'
+import { geometriaDoLayout, escurecer, type P3 } from './vista-pro-3d-partes'
 
 // projeção isométrica ÚNICA: mundo (x, y, z) -> tela. Usada por paredes e itens.
 function projetar(
@@ -45,25 +46,24 @@ function poligono(
   return pts.map((p) => projetar(p, centro, escala, rot, offX, offY).join(',')).join(' ')
 }
 
-function escurecer(cor: string, fator: number): string {
-  const m = cor.match(/^#([0-9a-f]{6})$/i)
-  if (!m) return cor
-  const n = parseInt(m[1], 16)
-  const r = Math.round(((n >> 16) & 255) * fator)
-  const g = Math.round(((n >> 8) & 255) * fator)
-  const b = Math.round((n & 255) * fator)
-  return `rgb(${r},${g},${b})`
-}
-
 interface VistaPro3DProps {
   layout: VistaProLayout
   onClose: () => void
 }
 
+// uma face desenhada (caixa sólida ou vidro)
+interface Face {
+  pontos: string
+  cor: string
+  chave: string
+  profundidade: number
+  opacidade: number
+}
+
 export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
   const [rot, setRot] = useState(45)
   const arrastando = useRef<{ x: number; rot: number } | null>(null)
-  const caixas = useMemo(() => caixasDoLayout(layout), [layout])
+  const { caixas, vidros } = useMemo(() => geometriaDoLayout(layout), [layout])
 
   // centro/alcance a partir dos cantos REAIS (já rotacionados) das caixas
   const { centro, alcance } = useMemo(() => {
@@ -90,44 +90,52 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
   const OFF_X = 400
   const OFF_Y = 330
 
-  // para cada caixa desenha o topo + as 4 laterais, ordenadas por profundidade
-  // média (painter's algorithm)
+  // para cada caixa/vidro desenha o topo + as 4 laterais, ordenadas por
+  // profundidade média (painter's algorithm)
   const faces = useMemo(() => {
     const rad = (rot * Math.PI) / 180
     const sin = Math.sin(rad)
     const cos = Math.cos(rad)
     const prof = (x: number, y: number) => (x - centro.x) * sin + (y - centro.y) * cos
 
-    const todas: { pontos: string; cor: string; chave: string; profundidade: number }[] = []
-    for (const c of caixas) {
-      const face = (a: P3, b: P3, cc: P3, d: P3, cor: string) => {
-        const profMed =
-          (prof(a[0], a[1]) + prof(b[0], b[1]) + prof(cc[0], cc[1]) + prof(d[0], d[1])) / 4
+    const todas: Face[] = []
+    const face = (
+      chave: string,
+      base: [number, number][],
+      z0: number,
+      h: number,
+      cor: string,
+      opacidade: number,
+    ) => {
+      const A = [base[0][0], base[0][1], z0] as P3
+      const B = [base[1][0], base[1][1], z0] as P3
+      const C = [base[2][0], base[2][1], z0] as P3
+      const D = [base[3][0], base[3][1], z0] as P3
+      const A2 = [A[0], A[1], z0 + h] as P3
+      const B2 = [B[0], B[1], z0 + h] as P3
+      const C2 = [C[0], C[1], z0 + h] as P3
+      const D2 = [D[0], D[1], z0 + h] as P3
+      const profMed =
+        (prof(A[0], A[1]) + prof(B[0], B[1]) + prof(C[0], C[1]) + prof(D[0], D[1])) / 4
+      const empurra = (pts: P3[], c: string) =>
         todas.push({
-          pontos: poligono([a, b, cc, d], centro, escala, rot, OFF_X, OFF_Y),
-          cor,
-          chave: `${c.chave}-${cor}-${a.join()}`,
+          pontos: poligono(pts, centro, escala, rot, OFF_X, OFF_Y),
+          cor: c,
+          chave: `${chave}-${c}-${A.join()}`,
           profundidade: profMed,
+          opacidade,
         })
-      }
-
-      const A = [c.base[0][0], c.base[0][1], c.z0] as P3
-      const B = [c.base[1][0], c.base[1][1], c.z0] as P3
-      const C = [c.base[2][0], c.base[2][1], c.z0] as P3
-      const D = [c.base[3][0], c.base[3][1], c.z0] as P3
-      const A2 = [A[0], A[1], c.z0 + c.h] as P3
-      const B2 = [B[0], B[1], c.z0 + c.h] as P3
-      const C2 = [C[0], C[1], c.z0 + c.h] as P3
-      const D2 = [D[0], D[1], c.z0 + c.h] as P3
-
-      face(A2, B2, C2, D2, c.cor) // topo
-      face(A, B, B2, A2, escurecer(c.cor, 0.7)) // lado 1
-      face(B, C, C2, B2, escurecer(c.cor, 0.85)) // lado 2
-      face(C, D, D2, C2, escurecer(c.cor, 0.75)) // lado 3
-      face(D, A, A2, D2, escurecer(c.cor, 0.9)) // lado 4
+      empurra([A2, B2, C2, D2], cor) // topo
+      empurra([A, B, B2, A2], escurecer(cor, 0.7)) // lado 1
+      empurra([B, C, C2, B2], escurecer(cor, 0.85)) // lado 2
+      empurra([C, D, D2, C2], escurecer(cor, 0.75)) // lado 3
+      empurra([D, A, A2, D2], escurecer(cor, 0.9)) // lado 4
     }
+
+    for (const c of caixas) face(c.chave, c.base, c.z0, c.h, c.cor, 1)
+    for (const v of vidros) face(v.chave, v.base, v.z0, v.h, '#bae6fd', 0.35)
     return todas.sort((a, b) => a.profundidade - b.profundidade)
-  }, [caixas, centro, escala, rot])
+  }, [caixas, vidros, centro, escala, rot])
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-slate-100">
@@ -164,6 +172,7 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
               key={`${f.chave}-${i}`}
               points={f.pontos}
               fill={f.cor}
+              fillOpacity={f.opacidade}
               stroke="#475569"
               strokeWidth={0.5}
               strokeOpacity={0.4}
@@ -184,8 +193,8 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
         </div>
       </div>
       <p className="border-t bg-white px-4 py-1.5 text-center text-xs text-muted-foreground">
-        Arraste a cena ou use o controle para girar a câmera · paredes em cinza claro, itens
-        coloridos por categoria
+        Arraste a cena ou use o controle para girar a câmera · janelas e box em vidro translúcido ·
+        itens com formas próprias e cores do editor
       </p>
     </div>
   )

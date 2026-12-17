@@ -19,7 +19,8 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import type { VistaProWall } from './vista-pro-model'
+import type { VistaProItem, VistaProWall } from './vista-pro-model'
+import { VISTA_PRO_CORES_ITEM } from './vista-pro-model'
 
 interface Props {
   nome: string
@@ -50,6 +51,8 @@ interface Props {
   onComprimentoParede: (cm: number) => void
   onExcluirParede: () => void
   onVer3D: () => void
+  itemSelecionado: VistaProItem | null
+  onCorItem: (cor: string | null) => void
 }
 
 const ZOOM_MIN = 0.2
@@ -215,6 +218,52 @@ export function VistaProToolbar(p: Props) {
               </Button>
             </>
           )}
+        </>
+      )}
+
+      {/* painel do item selecionado: cor (paleta + livre) */}
+      {p.itemSelecionado && (
+        <>
+          <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+          <div
+            className="flex items-center gap-1.5 rounded-md bg-slate-50 px-2 py-1"
+            role="group"
+            aria-label="Cor do item selecionado"
+          >
+            <span className="text-xs text-muted-foreground">Cor</span>
+            {VISTA_PRO_CORES_ITEM.map((c) => (
+              <button
+                key={c.valor}
+                type="button"
+                aria-label={`Cor ${c.nome}`}
+                aria-pressed={p.itemSelecionado!.cor === c.valor}
+                onClick={() => p.onCorItem(c.valor)}
+                className={`h-5 w-5 rounded-full border-2 ${
+                  p.itemSelecionado!.cor === c.valor ? 'border-foreground' : 'border-transparent'
+                }`}
+                style={{ backgroundColor: c.valor }}
+              />
+            ))}
+            <label className="flex items-center gap-1 text-xs text-muted-foreground">
+              <span className="sr-only">Cor livre do item</span>
+              <input
+                type="color"
+                value={p.itemSelecionado.cor ?? '#64748b'}
+                onChange={(e) => p.onCorItem(e.target.value)}
+                className="h-5 w-7 cursor-pointer rounded border"
+                aria-label="Cor personalizada do item"
+              />
+            </label>
+            {p.itemSelecionado.cor && (
+              <button
+                type="button"
+                onClick={() => p.onCorItem(null)}
+                className="text-xs text-muted-foreground underline"
+              >
+                padrão
+              </button>
+            )}
+          </div>
         </>
       )}
 

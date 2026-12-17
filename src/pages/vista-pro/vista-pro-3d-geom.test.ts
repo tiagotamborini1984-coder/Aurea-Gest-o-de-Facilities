@@ -1,16 +1,18 @@
-// Testes da geometria de caixas do 3D do Vista Pro: prova que a convenção de
+// Testes da geometria de PARTES do 3D do Vista Pro: prova que a convenção de
 // mundo do 3D é a MESMA do editor 2D — o teste-chave do bug do Tiago: porta
 // sobre a parede no 2D tem que cair na faixa da parede no 3D; item rotacionado
-// no 2D mantém o mesmo centro no 3D.
+// no 2D mantém o mesmo centro no 3D. E que cada tipo de item tem forma PRÓPRIA
+// (porta dupla = 2 folhas com folga; mesa = tampo + 4 pés; sofá = base+encosto+braços...)
+// e a cor personalizada (item.cor) sobrepõe a da categoria.
 import { describe, it, expect } from 'vitest'
 import {
   caixasDoLayout,
+  geometriaDoLayout,
+  partesDoItem,
   cantosDaParede,
   cantosDoItem,
-  alturaItem,
-  PEITORIL_JANELA,
-  type Caixa,
-} from './vista-pro-3d-geom'
+  escurecer,
+} from './vista-pro-3d-partes'
 import { pontoDentroItem, pontoDentroParede } from './vista-pro-geom'
 import type { VistaProLayout, VistaProItem, VistaProWall } from './vista-pro-model'
 
@@ -35,75 +37,75 @@ const wall = (over: Partial<VistaProWall> = {}): VistaProWall => ({
   ...over,
 })
 
-const caixa = (cs: Caixa[], chave: string): Caixa => {
+const caixa = (cs: ReturnType<typeof caixasDoLayout>, chave: string) => {
   const c = cs.find((x) => x.chave === chave)
   if (!c) throw new Error(`caixa ${chave} não encontrada`)
   return c
 }
 
-describe('vista-pro-3d-geom: porta sobre a parede no 2D cae na parede no 3D', () => {
+const centroDe = (base: [number, number][]) => ({
+  x: base.reduce((s, [x]) => s + x, 0) / base.length,
+  y: base.reduce((s, [y]) => s + y, 0) / base.length,
+})
+
+describe('vista-pro-3d: porta sobre a parede no 2D cae na parede no 3D', () => {
   // porta colocada no 2D em cima do eixo da parede (x=300 no meio da parede),
   // rotação 0: retângulo 90x8 com canto em (255, -4) — centrado no eixo y=0
   const porta = item({ x: 255, y: -4 })
   const parede = wall({ x1: 0, y1: 0, x2: 600, y2: 0, espessura: 15 })
   const cs = caixasDoLayout({ items: [porta], walls: [parede] })
 
-  it('a porta no 3D é a MESMA faixa de mundo que o retângulo da porta no 2D', () => {
-    const p = caixa(cs, 'i-i1')
-    // os 4 cantos da caixa 3D coincidem com os cantos do retângulo 2D da porta
-    expect(p.base).toEqual([
-      [255, -4],
-      [345, -4],
-      [345, 4],
-      [255, 4],
-    ])
+  it('a folha da porta no 3D é FINA (5 cm) e assenta no piso, não um muro', () => {
+    const folha = caixa(cs, 'i-i1-folha0')
+    expect(folha.h).toBe(205)
+    expect(folha.z0).toBe(0)
+    // espessura da folha no eixo y = 5 cm (fina), dentro da parede de 15
+    const ys = folha.base.map(([, y]) => y)
+    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(5, 5)
   })
 
-  it('todo ponto da porta no 3D está dentro da faixa da parede (pontoDentroParede do 2D)', () => {
-    const p = caixa(cs, 'i-i1')
-    for (const [x, y] of p.base) {
+  it('a parede tem VÃO aberto onde está a porta (recorte)', () => {
+    // não pode existir caixa de parede ocupando o trecho da porta na altura do vão
+    const noVao = cs.filter((c) => c.chave.startsWith('w-') && c.z0 < 205 && c.z0 + c.h > 0)
+    for (const c of noVao) {
+      const xs = c.base.map(([x]) => x)
+      const dentroDaPorta = xs.every((x) => x >= 255 - 0.5 && x <= 345 + 0.5)
+      expect(dentroDaPorta).toBe(false)
+    }
+  })
+
+  it('todo ponto da folha da porta está dentro da faixa da parede (pontoDentroParede do 2D)', () => {
+    const folha = caixa(cs, 'i-i1-folha0')
+    for (const [x, y] of folha.base) {
       expect(pontoDentroParede(x, y, parede)).toBe(true)
     }
-    // e o centro da porta também
-    expect(pontoDentroParede(300, 0, parede)).toBe(true)
   })
 
   it('a caixa da parede no 3D é centrada no eixo (± espessura/2), como o line do 2D', () => {
-    const w = caixa(cs, 'w-w1')
+    const w = caixa(cs, 'w-w1-0-0')
     expect(w.base).toEqual([
       [0, -7.5],
       [600, -7.5],
       [600, 7.5],
       [0, 7.5],
     ])
-    // hit-test do 2D aceita pontos da faixa 3D e recusa pontos fora dela
     expect(pontoDentroParede(300, -7.5, parede)).toBe(true)
     expect(pontoDentroParede(300, 9, parede)).toBe(false)
   })
 
   it('porta rotacionada 90° sobre parede vertical continua na faixa da parede', () => {
-    // parede vertical em x=300, porta 90x8 girada 90° (mesma rotação no 2D e 3D)
     const paredeV = wall({ x1: 300, y1: 0, x2: 300, y2: 500 })
-    // no 2D o usuário gira em torno do centro; porta em pé encostada à parede
     const portaGirada = item({ x: 296, y: 200, rot: 90 })
     const csV = caixasDoLayout({ items: [portaGirada], walls: [paredeV] })
-    const p = caixa(csV, 'i-i1')
-    // mesmo hit-test do 2D (pontoDentroItem com rotação em torno do centro)
+    const folha = caixa(csV, 'i-i1-folha0')
     expect(pontoDentroItem(300, 204, portaGirada)).toBe(true)
-    // cantos 3D da porta: centro (341,204) rotacionado 90° → (341±4, 204±45)
-    for (const [x, y] of p.base) {
-      expect(Math.hypot(x - 341, y - 204)).toBeCloseTo(Math.hypot(45, 4), 5)
+    for (const [x, y] of folha.base) {
+      expect(pontoDentroParede(x, y, paredeV)).toBe(true)
     }
-    // centro da porta permanece o mesmo (rotação em torno do CENTRO)
-    const cxs = p.base.reduce((s, [x]) => s + x, 0) / 4
-    const cys = p.base.reduce((s, [y]) => s + y, 0) / 4
-    expect(cxs).toBeCloseTo(341, 5)
-    expect(cys).toBeCloseTo(204, 5)
   })
 })
 
-describe('vista-pro-3d-geom: item solto no meio da sala mantém posição relativa', () => {
-  // sala 600x400 com 4 paredes; mesa no centro da sala
+describe('vista-pro-3d: item solto no meio da sala mantém posição relativa', () => {
   const sala: VistaProLayout = {
     items: [item({ kind: 'mesa', x: 240, y: 165, w: 120, h: 70, rot: 30 })],
     walls: [
@@ -114,90 +116,146 @@ describe('vista-pro-3d-geom: item solto no meio da sala mantém posição relati
     ],
   }
   const cs = caixasDoLayout(sala)
-  const mesa = caixa(cs, 'i-i1')
+  const tampo = caixa(cs, 'i-i1-tampo')
+  const cx = 240 + 60
+  const cy = 165 + 35
 
-  it('o centro da mesa rotacionada é o mesmo centro do retângulo 2D (pivô = centro)', () => {
-    const cxs = mesa.base.reduce((s, [x]) => s + x, 0) / 4
-    const cys = mesa.base.reduce((s, [y]) => s + y, 0) / 4
-    expect(cxs).toBeCloseTo(240 + 60, 5)
-    expect(cys).toBeCloseTo(165 + 35, 5)
+  it('o centro do tampo no 3D é o MESMO ponto que o hit-test do 2D enxerga', () => {
+    const c = centroDe(tampo.base)
+    expect(c.x).toBeCloseTo(cx, 5)
+    expect(c.y).toBeCloseTo(cy, 5)
+    expect(pontoDentroItem(cx, cy, sala.items[0])).toBe(true)
   })
 
-  it('o centro da mesa no 3D é o MESMO ponto que o hit-test do 2D enxerga', () => {
-    const cx = 240 + 60
-    const cy = 165 + 35
-    // o 2D considera o centro dentro do item (pontoDentroItem)
-    expect(pontoDentroItem(cx, cy, sala.items[0])).toBe(true)
-    // e no 3D o centro geométrico da caixa é esse mesmo ponto
-    const cxs = mesa.base.reduce((s, [x]) => s + x, 0) / 4
-    const cys = mesa.base.reduce((s, [y]) => s + y, 0) / 4
-    expect(cxs).toBeCloseTo(cx, 5)
-    expect(cys).toBeCloseTo(cy, 5)
+  it('a mesa tem 4 PÉS que assentam no piso (não um cubo)', () => {
+    for (let i = 0; i < 4; i++) {
+      const pe = caixa(cs, `i-i1-pe${i}`)
+      expect(pe.z0).toBe(0)
+      expect(pe.h).toBe(71)
+    }
+    expect(cs.filter((c) => c.chave.startsWith('i-i1-pe')).length).toBe(4)
   })
 
   it('distância do centro da mesa ao eixo de cada parede é preservada', () => {
-    const cx = 240 + 60
-    const cy = 165 + 35
-    const dParedeTopo = cy - 0
-    const dParedeBaixo = 400 - cy
-    const dParedeEsq = cx - 0
-    const dParedeDir = 600 - cx
-    expect(dParedeTopo).toBeCloseTo(200, 5)
-    expect(dParedeBaixo).toBeCloseTo(200, 5)
-    expect(dParedeEsq).toBeCloseTo(300, 5)
-    expect(dParedeDir).toBeCloseTo(300, 5)
-    // a caixa 3D não desloca a mesa: centro dos cantos = centro do 2D
-    const cxs = mesa.base.reduce((s, [x]) => s + x, 0) / 4
-    const cys = mesa.base.reduce((s, [y]) => s + y, 0) / 4
-    expect(cxs).toBeCloseTo(cx, 5)
-    expect(cys).toBeCloseTo(cy, 5)
+    expect(cy - 0).toBeCloseTo(200, 5)
+    expect(400 - cy).toBeCloseTo(200, 5)
+    expect(cx - 0).toBeCloseTo(300, 5)
+    expect(600 - cx).toBeCloseTo(300, 5)
   })
 })
 
-describe('vista-pro-3d-geom: alturas e janela', () => {
-  it('porta 210 cm, janela 110 cm elevada no peitoril, parede 280 cm', () => {
-    const cs = caixasDoLayout({
-      items: [item({ id: 'ip', kind: 'porta' }), item({ id: 'ij', kind: 'janela' })],
-      walls: [wall()],
-    })
-    const porta = caixa(cs, 'i-ip')
-    const janela = caixa(cs, 'i-ij')
-    expect(alturaItem(item({ kind: 'porta' }))).toBe(210)
-    expect(alturaItem(item({ kind: 'janela' }))).toBe(110)
-    expect(porta.h).toBe(210)
-    expect(porta.z0).toBe(0)
-    expect(janela.z0).toBe(PEITORIL_JANELA)
-    expect(janela.h).toBe(110)
-    const w = caixa(cs, 'w-w1')
-    expect(w.h).toBe(280)
-    expect(w.z0).toBe(0)
-  })
-
-  it('cantosDaParede de parede diagonal mantém espessura centrada no eixo', () => {
-    const w = wall({ x1: 0, y1: 0, x2: 300, y2: 300, espessura: 20 })
-    const base = cantosDaParede(w)
-    // normal unitária (-√2/2, √2/2), e = 10
-    const e = 10 * Math.SQRT1_2
-    expect(base[0][0]).toBeCloseTo(-e, 5)
-    expect(base[0][1]).toBeCloseTo(e, 5)
-    expect(base[2][0]).toBeCloseTo(300 + e, 5)
-    expect(base[2][1]).toBeCloseTo(300 - e, 5)
-    // os 4 cantos passam no hit-test do 2D
-    for (const [x, y] of base) {
-      expect(pontoDentroParede(x, y, w)).toBe(true)
+describe('vista-pro-3d: cada tipo de item tem forma própria', () => {
+  it('porta dupla = 2 folhas com folga central (não um muro)', () => {
+    const g = geometriaDoLayout({ items: [item({ kind: 'porta_dupla', w: 160, h: 8 })], walls: [] })
+    const folhas = g.caixas.filter((c) => c.chave.includes('-folha'))
+    expect(folhas.length).toBe(2)
+    // folga central: nenhum ponto das folhas cruza o centro (x=80 local)
+    for (const f of folhas) {
+      for (const [x] of f.base) {
+        expect(Math.abs(x - 80)).toBeGreaterThanOrEqual(2.4)
+      }
     }
   })
 
-  it('cantosDoItem com rotação coincide com rotacionarPonto do 2D', () => {
+  it('porta simples = 1 folha + puxador', () => {
+    const g = geometriaDoLayout({ items: [item({})], walls: [] })
+    expect(g.caixas.filter((c) => c.chave.includes('-folha')).length).toBe(1)
+    expect(g.caixas.filter((c) => c.chave.includes('-puxador')).length).toBe(1)
+  })
+
+  it('janela = vidro elevado no peitoril + peitoril/verga/caixilho', () => {
+    const g = geometriaDoLayout({ items: [item({ kind: 'janela', w: 120, h: 8 })], walls: [] })
+    const vidro = g.vidros.find((v) => v.chave === 'i-i1-vidro')
+    expect(vidro).toBeDefined()
+    expect(vidro!.z0).toBe(110)
+    expect(vidro!.h).toBe(110)
+    expect(g.caixas.some((c) => c.chave.includes('peitoril'))).toBe(true)
+    expect(g.caixas.some((c) => c.chave.includes('verga'))).toBe(true)
+    expect(g.caixas.some((c) => c.chave.includes('caixilho'))).toBe(true)
+  })
+
+  it('cadeira = assento + encosto + 4 pés', () => {
+    const g = geometriaDoLayout({ items: [item({ kind: 'cadeira', w: 55, h: 55 })], walls: [] })
+    expect(g.caixas.some((c) => c.chave.includes('assento'))).toBe(true)
+    expect(g.caixas.some((c) => c.chave.includes('encosto'))).toBe(true)
+    expect(g.caixas.filter((c) => c.chave.includes('-pe')).length).toBe(4)
+  })
+
+  it('sofá = base + encosto + 2 braços', () => {
+    const g = geometriaDoLayout({ items: [item({ kind: 'sofa', w: 200, h: 90 })], walls: [] })
+    expect(g.caixas.some((c) => c.chave.includes('-base'))).toBe(true)
+    expect(g.caixas.some((c) => c.chave.includes('encosto'))).toBe(true)
+    expect(g.caixas.some((c) => c.chave.includes('bracoE'))).toBe(true)
+    expect(g.caixas.some((c) => c.chave.includes('bracoD'))).toBe(true)
+  })
+
+  it('geladeira = corpo alto 200 + friso + puxador', () => {
+    const g = geometriaDoLayout({ items: [item({ kind: 'geladeira', w: 75, h: 70 })], walls: [] })
+    const corpo = g.caixas.find((c) => c.chave.includes('-corpo'))
+    expect(corpo!.h).toBe(200)
+    expect(g.caixas.some((c) => c.chave.includes('friso'))).toBe(true)
+    expect(g.caixas.some((c) => c.chave.includes('puxador'))).toBe(true)
+  })
+
+  it('armário = corpo 200 + friso; pia = cuba + torneira; planta = vaso + folhagem', () => {
+    const arm = geometriaDoLayout({ items: [item({ kind: 'armario', w: 100, h: 50 })], walls: [] })
+    expect(arm.caixas.some((c) => c.chave.includes('friso'))).toBe(true)
+    const pia = geometriaDoLayout({ items: [item({ kind: 'pia', w: 55, h: 45 })], walls: [] })
+    expect(pia.caixas.some((c) => c.chave.includes('cuba'))).toBe(true)
+    expect(pia.caixas.some((c) => c.chave.includes('torneira'))).toBe(true)
+    const planta = geometriaDoLayout({ items: [item({ kind: 'planta', w: 60, h: 60 })], walls: [] })
+    expect(planta.caixas.some((c) => c.chave.includes('-vaso'))).toBe(true)
+    expect(planta.caixas.filter((c) => c.chave.includes('folhagem')).length).toBe(2)
+  })
+
+  it('box = bandeja + 2 vidros; divisória = painel 180', () => {
+    const box = geometriaDoLayout({ items: [item({ kind: 'box', w: 90, h: 90 })], walls: [] })
+    expect(box.vidros.length).toBe(2)
+    const div = geometriaDoLayout({ items: [item({ kind: 'divisoria', w: 120, h: 8 })], walls: [] })
+    expect(div.caixas[0].h).toBe(180)
+  })
+})
+
+describe('vista-pro-3d: cor personalizada do item', () => {
+  it('item.cor sobrepõe a cor da categoria em TODAS as partes', () => {
+    const it = item({ kind: 'mesa', cor: '#ff0000' })
+    const g = geometriaDoLayout({ items: [it], walls: [] })
+    for (const c of g.caixas) {
+      if (c.chave.startsWith('i-i1')) {
+        expect(c.cor.startsWith('#ff0000') || c.cor === 'rgb(217,0,0)').toBe(true)
+      }
+    }
+  })
+
+  it('sem item.cor, usa a cor da categoria', () => {
+    const g = geometriaDoLayout({ items: [item({ kind: 'mesa' })], walls: [] })
+    expect(g.caixas.find((c) => c.chave === 'i-i1-tampo')!.cor).toBe('#3b82f6')
+  })
+
+  it('escurecer mantém a matiz (sombreamento)', () => {
+    expect(escurecer('#ff0000', 0.5)).toBe('rgb(128,0,0)')
+    expect(escurecer('nao-e-hex', 0.5)).toBe('nao-e-hex')
+  })
+
+  it('cantosDoItem/cantosDaParede mantêm a convenção de mundo do 2D', () => {
     const it = item({ x: 100, y: 50, w: 120, h: 70, rot: 30 })
     const base = cantosDoItem(it)
-    const cx = 100 + 60
-    const cy = 50 + 35
-    // canto "ne" local (hw, -hh) → mundo via mesma fórmula do 2D
     const r = (30 * Math.PI) / 180
-    const lx = 60
-    const ly = -35
-    expect(base[1][0]).toBeCloseTo(cx + lx * Math.cos(r) - ly * Math.sin(r), 5)
-    expect(base[1][1]).toBeCloseTo(cy + lx * Math.sin(r) + ly * Math.cos(r), 5)
+    const c = centroDe(base)
+    expect(c.x).toBeCloseTo(160, 5)
+    expect(c.y).toBeCloseTo(85, 5)
+    // canto "ne" local (hw,-hh) → mundo via mesma fórmula do 2D
+    expect(base[1][0]).toBeCloseTo(160 + 60 * Math.cos(r) + 35 * Math.sin(r), 5)
+    expect(base[1][1]).toBeCloseTo(85 + 60 * Math.sin(r) - 35 * Math.cos(r), 5)
+    const w = wall({ x1: 0, y1: 0, x2: 300, y2: 300, espessura: 20 })
+    const bp = cantosDaParede(w)
+    const e = 10 * Math.SQRT1_2
+    expect(bp[0][0]).toBeCloseTo(-e, 5)
+    expect(bp[0][1]).toBeCloseTo(e, 5)
+    for (const [x, y] of bp) expect(pontoDentroParede(x, y, w)).toBe(true)
+    // partesDoItem é exportada e roda sem erro
+    const g: { caixas: unknown[]; vidros: unknown[] } = { caixas: [], vidros: [] }
+    partesDoItem(it, g as never)
+    expect(g.caixas.length).toBeGreaterThan(0)
   })
 })

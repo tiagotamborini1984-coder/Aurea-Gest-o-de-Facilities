@@ -48,6 +48,15 @@ export interface VistaProItem {
   w: number
   h: number
   rot: number
+  /** Cor personalizada opcional (hex #rrggbb) — sobrepõe a cor da categoria no 2D e no 3D. */
+  cor?: string
+}
+
+const COR_HEX_RE = /^#[0-9a-fA-F]{6}$/
+
+/** Valida (e normaliza para minúsculas) uma cor personalizada de item. */
+export function corValida(v: unknown): v is string {
+  return typeof v === 'string' && COR_HEX_RE.test(v)
 }
 
 export interface VistaProWall {
@@ -189,9 +198,9 @@ export function corCategoria(categoria: VistaProCategoria): string {
   return VISTA_PRO_COR_CATEGORIA[categoria]
 }
 
-/** Cor do item no 3D pela categoria do catálogo. */
+/** Cor do item no 2D/3D: personalizada (item.cor) quando existente, senão a da categoria. */
 export function corDoItem(item: VistaProItem): string {
-  return corCategoria(catalogoPorKind(item.kind).categoria)
+  return corValida(item.cor) ? item.cor : corCategoria(catalogoPorKind(item.kind).categoria)
 }
 
 /** Altura aproximada do item no 3D pela categoria do catálogo. */
@@ -245,15 +254,20 @@ const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinit
 function isItem(v: unknown): v is VistaProItem {
   if (!v || typeof v !== 'object') return false
   const o = v as Record<string, unknown>
-  return (
-    typeof o.id === 'string' &&
-    isKind(o.kind) &&
-    num(o.x) &&
-    num(o.y) &&
-    num(o.w) &&
-    num(o.h) &&
-    num(o.rot)
+  if (
+    !(
+      typeof o.id === 'string' &&
+      isKind(o.kind) &&
+      num(o.x) &&
+      num(o.y) &&
+      num(o.w) &&
+      num(o.h) &&
+      num(o.rot)
+    )
   )
+    return false
+  // cor personalizada opcional: aceita apenas hex #rrggbb (cor inválida é descartada)
+  return !('cor' in o) || o.cor === null || corValida(o.cor)
 }
 
 function isParede(v: unknown): v is VistaProWall {

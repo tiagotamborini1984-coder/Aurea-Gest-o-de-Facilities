@@ -454,6 +454,27 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
     setParedeSel(null)
   }, [paredeSel, layout, setLayoutSujo])
 
+  // cor do item selecionado (paleta + cor livre); null volta ao padrão da categoria
+  const alterarCorItem = useCallback(
+    (cor: string | null) => {
+      if (!selecionado) return
+      setLayoutSujo({
+        ...layout,
+        items: layout.items.map((i) =>
+          i.id === selecionado
+            ? cor
+              ? { ...i, cor }
+              : (() => {
+                  const { cor: _desc, ...resto } = i
+                  return resto as VistaProItem
+                })()
+            : i,
+        ),
+      })
+    },
+    [selecionado, layout, setLayoutSujo],
+  )
+
   return (
     <div className="flex h-dvh flex-col bg-slate-100">
       <VistaProToolbar
@@ -494,6 +515,8 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
         onExcluirParede={excluirParedeSel}
         temItens={layout.items.length > 0 || layout.walls.length > 0}
         onVer3D={() => setVer3D(true)}
+        itemSelecionado={layout.items.find((i) => i.id === selecionado) ?? null}
+        onCorItem={alterarCorItem}
       />
       <div className="flex min-h-0 flex-1">
         <VistaProPaleta disabled={!podeEditar} />

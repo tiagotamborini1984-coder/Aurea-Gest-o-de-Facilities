@@ -3,7 +3,7 @@
 // editor (máquina de estados única, precedentes do Vista atual).
 // Aberturas (portas/janelas) têm render próprio: retângulo fino colorido
 // posicionado sobre a parede, sem o fundo branco dos móveis.
-import { isAbertura, type VistaProItem } from './vista-pro-model'
+import { corDoItem, isAbertura, type VistaProItem } from './vista-pro-model'
 import { VISTA_PRO_SHAPES } from './vista-pro-icons'
 
 interface Props {
@@ -16,6 +16,7 @@ export function VistaProItemLayer({ items }: Props) {
       {items.map((item) => {
         const Shape = VISTA_PRO_SHAPES[item.kind]
         const abertura = isAbertura(item.kind)
+        const cor = corDoItem(item)
         return (
           <g
             key={item.id}
@@ -31,8 +32,8 @@ export function VistaProItemLayer({ items }: Props) {
                   width={item.w}
                   height={item.h}
                   rx={2}
-                  fill="#fef3c7"
-                  stroke="#b45309"
+                  fill={item.cor ? `${item.cor}33` : '#fef3c7'}
+                  stroke={item.cor ?? '#b45309'}
                   strokeWidth={2}
                 />
                 {Shape && (
@@ -53,11 +54,15 @@ export function VistaProItemLayer({ items }: Props) {
                     height={item.h}
                     rx={4}
                     className="fill-white/70"
+                    style={item.cor ? { fill: `${item.cor}22` } : undefined}
                   />
                 )}
                 {Shape && (
                   <foreignObject x={item.x} y={item.y} width={item.w} height={item.h}>
-                    <div className="flex h-full w-full items-center justify-center text-slate-600">
+                    <div
+                      className="flex h-full w-full items-center justify-center text-slate-600"
+                      style={item.cor ? { color: cor } : undefined}
+                    >
                       <Shape className="h-full w-full" />
                     </div>
                   </foreignObject>
