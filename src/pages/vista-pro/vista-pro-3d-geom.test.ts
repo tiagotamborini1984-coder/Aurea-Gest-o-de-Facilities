@@ -161,6 +161,47 @@ describe('vista-pro-3d: cada tipo de item tem forma própria', () => {
     }
   })
 
+  it('porta dupla rotacionada 90°: folhas LADO A LADO ao longo da parede (não uma na frente da outra)', () => {
+    // centro do item em (280, 204), sobre a parede vertical x=280 (como no 2D)
+    const porta = item({ kind: 'porta_dupla', x: 200, y: 200, w: 160, h: 8, rot: 90 })
+    const paredeV = wall({ x1: 280, y1: 0, x2: 280, y2: 500 })
+    const g = geometriaDoLayout({ items: [porta], walls: [paredeV] })
+    const folhas = g.caixas.filter((c) => c.chave.includes('-folha'))
+    expect(folhas.length).toBe(2)
+    const centros = folhas.map((f) => centroDe(f.base))
+    // separadas AO LONGO do eixo da parede (y)...
+    expect(Math.abs(centros[0].y - centros[1].y)).toBeGreaterThan(70)
+    // ...e no MESMO plano transversal (x): nunca uma na frente da outra
+    expect(Math.abs(centros[0].x - centros[1].x)).toBeLessThan(1)
+    // cada folha fina (espessura no eixo transversal) e dentro do item e da parede
+    for (const f of folhas) {
+      const xs = f.base.map(([x]) => x)
+      expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(5, 5)
+      for (const [x, y] of f.base) {
+        expect(pontoDentroItem(x, y, porta)).toBe(true)
+        expect(pontoDentroParede(x, y, paredeV)).toBe(true)
+      }
+    }
+    // puxadores perto da folga central, girando junto com o item
+    const puxadores = g.caixas.filter((c) => c.chave.includes('-puxador'))
+    expect(puxadores.length).toBe(2)
+    for (const p of puxadores) {
+      for (const [x, y] of p.base) expect(pontoDentroItem(x, y, porta)).toBe(true)
+    }
+  })
+
+  it('porta dupla solta (sem parede) também fica com as folhas lado a lado quando girada', () => {
+    const porta = item({ kind: 'porta_dupla', x: 100, y: 100, w: 160, h: 8, rot: 90 })
+    const g = geometriaDoLayout({ items: [porta], walls: [] })
+    const folhas = g.caixas.filter((c) => c.chave.includes('-folha'))
+    const centros = folhas.map((f) => centroDe(f.base))
+    expect(Math.abs(centros[0].y - centros[1].y)).toBeGreaterThan(70)
+    expect(Math.abs(centros[0].x - centros[1].x)).toBeLessThan(1)
+    for (const f of folhas) {
+      for (const [x, y] of f.base) expect(pontoDentroItem(x, y, porta)).toBe(true)
+    }
+  })
+
   it('porta simples = 1 folha + puxador', () => {
     const g = geometriaDoLayout({ items: [item({})], walls: [] })
     expect(g.caixas.filter((c) => c.chave.includes('-folha')).length).toBe(1)

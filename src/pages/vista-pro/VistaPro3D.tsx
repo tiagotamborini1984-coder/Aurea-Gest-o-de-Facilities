@@ -60,6 +60,11 @@ interface Face {
   opacidade: number
 }
 
+// Giro da câmera acumula até ±540° (pedido do Tiago): SEM normalização
+// mod 360 — cruzar 360° não pode dar salto visual, a cena continua girando.
+const ROT_MIN = -540
+const ROT_MAX = 540
+
 export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
   const [rot, setRot] = useState(45)
   const arrastando = useRef<{ x: number; rot: number } | null>(null)
@@ -154,7 +159,8 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
         onPointerMove={(e) => {
           if (!arrastando.current) return
           const dx = e.clientX - arrastando.current.x
-          setRot(arrastando.current.rot + dx * 0.4)
+          // acumula além de 360° até ±540°, sem mod 360 (sem salto ao cruzar)
+          setRot(Math.min(ROT_MAX, Math.max(ROT_MIN, arrastando.current.rot + dx * 0.4)))
         }}
         onPointerUp={() => (arrastando.current = null)}
       >
@@ -183,8 +189,8 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
           <RotateCw className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <Slider
             value={[rot]}
-            min={0}
-            max={360}
+            min={ROT_MIN}
+            max={ROT_MAX}
             step={1}
             onValueChange={(v) => setRot(v[0])}
             aria-label="Rotação da câmera"

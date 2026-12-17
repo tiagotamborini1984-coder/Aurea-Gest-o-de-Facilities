@@ -75,7 +75,13 @@ export function cantosDaParede(w: VistaProWall): P2[] {
   ]
 }
 
-/** Cantos no mundo de um retângulo LOCAL do item (rotaciona em torno do centro). */
+/**
+ * Cantos no mundo de um retângulo LOCAL do item (rotaciona em torno do centro).
+ * (x, y, w, h) é a sub-caixa no espaço LOCAL do item (como no 2D); o CENTRO da
+ * sub-caixa é deslocado do centro do item e ESSE offset também rotaciona com o
+ * item — sem isso, numa porta dupla girada o deslocamento "lado a lado" das
+ * folhas sai no eixo errado (uma na frente da outra em vez de ao longo da parede).
+ */
 function cantosLocal(it: VistaProItem, x: number, y: number, w: number, h: number): P2[] {
   const cx = it.x + it.w / 2
   const cy = it.y + it.h / 2
@@ -84,6 +90,8 @@ function cantosLocal(it: VistaProItem, x: number, y: number, w: number, h: numbe
   const sin = Math.sin(rad)
   const ox = x + w / 2 - cx
   const oy = y + h / 2 - cy
+  const pcx = cx + ox * cos - oy * sin
+  const pcy = cy + ox * sin + oy * cos
   const hw = w / 2
   const hh = h / 2
   return (
@@ -93,7 +101,7 @@ function cantosLocal(it: VistaProItem, x: number, y: number, w: number, h: numbe
       [hw, hh],
       [-hw, hh],
     ] as const
-  ).map(([lx, ly]) => [cx + ox + lx * cos - ly * sin, cy + oy + lx * sin + ly * cos] as P2)
+  ).map(([lx, ly]) => [pcx + lx * cos - ly * sin, pcy + lx * sin + ly * cos] as P2)
 }
 
 function caixa(
