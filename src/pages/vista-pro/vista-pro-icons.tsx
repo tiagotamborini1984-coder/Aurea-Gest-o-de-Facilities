@@ -72,6 +72,25 @@ function CadeiraReuniao({ className }: ShapeProps) {
   return <Cadeira className={className} />
 }
 
+/** Mesa de reunião grande: retângulo longo com 8 cadeiras (3 + 3 + pontas). */
+function MesaReuniaoGrande({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <rect x="18" y="36" width="64" height="28" rx="14" {...stroke} />
+      <rect x="4" y="4" width="14" height="12" rx="4" {...stroke} strokeWidth={4} />
+      <rect x="28" y="4" width="14" height="12" rx="4" {...stroke} strokeWidth={4} />
+      <rect x="52" y="4" width="14" height="12" rx="4" {...stroke} strokeWidth={4} />
+      <rect x="4" y="84" width="14" height="12" rx="4" {...stroke} strokeWidth={4} />
+      <rect x="28" y="84" width="14" height="12" rx="4" {...stroke} strokeWidth={4} />
+      <rect x="52" y="84" width="14" height="12" rx="4" {...stroke} strokeWidth={4} />
+      <rect x="76" y="22" width="14" height="14" rx="4" {...stroke} strokeWidth={4} />
+      <rect x="76" y="64" width="14" height="14" rx="4" {...stroke} strokeWidth={4} />
+      <rect x="10" y="22" width="14" height="14" rx="4" {...stroke} strokeWidth={4} />
+      <rect x="10" y="64" width="14" height="14" rx="4" {...stroke} strokeWidth={4} />
+    </S>
+  )
+}
+
 /** Vaso sanitário: vista de cima (bacia + caixa). */
 function Vaso({ className }: ShapeProps) {
   return (
@@ -335,6 +354,96 @@ function Estante({ className }: ShapeProps) {
   )
 }
 
+/** Mesa redonda: círculo com cadeiras em volta. */
+function MesaRedonda({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <circle cx="50" cy="50" r="34" {...stroke} />
+      <circle
+        cx="50"
+        cy="50"
+        r="12"
+        stroke="currentColor"
+        strokeWidth="2"
+        opacity="0.4"
+        fill="none"
+      />
+      <rect x="14" y="4" width="16" height="12" rx="4" {...stroke} strokeWidth={4} />
+      <rect x="70" y="4" width="16" height="12" rx="4" {...stroke} strokeWidth={4} />
+      <rect x="14" y="84" width="16" height="12" rx="4" {...stroke} strokeWidth={4} />
+      <rect x="70" y="84" width="16" height="12" rx="4" {...stroke} strokeWidth={4} />
+    </S>
+  )
+}
+
+/** Mesa quadrada: quadrado com pés marcados. */
+function MesaQuadrada({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <rect x="16" y="16" width="68" height="68" rx="4" {...stroke} />
+      <rect
+        x="28"
+        y="28"
+        width="44"
+        height="44"
+        stroke="currentColor"
+        strokeWidth="2"
+        opacity="0.4"
+        fill="none"
+      />
+    </S>
+  )
+}
+
+/** Mesa alta (bistrô): círculo pequeno com marca de coluna central. */
+function MesaBistro({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <circle cx="50" cy="50" r="32" {...stroke} />
+      <circle cx="50" cy="50" r="6" fill="currentColor" opacity="0.5" />
+      <line x1="50" y1="18" x2="50" y2="30" stroke="currentColor" strokeWidth="2" opacity="0.5" />
+    </S>
+  )
+}
+
+/** Cadeira de escritório: assento com braços e base de rodízios. */
+function CadeiraEscritorio({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <rect x="26" y="30" width="48" height="44" rx="8" {...stroke} />
+      <path d="M30 30 v-14 h40 v14" {...stroke} strokeLinejoin="round" />
+      <line x1="14" y1="38" x2="14" y2="62" {...stroke} strokeWidth={4} />
+      <line x1="86" y1="38" x2="86" y2="62" {...stroke} strokeWidth={4} />
+      <circle cx="26" cy="82" r="5" fill="currentColor" opacity="0.6" />
+      <circle cx="74" cy="82" r="5" fill="currentColor" opacity="0.6" />
+      <circle cx="50" cy="86" r="5" fill="currentColor" opacity="0.6" />
+    </S>
+  )
+}
+
+/** Banqueta alta: assento redondo com base de coluna. */
+function Banqueta({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <circle cx="50" cy="38" r="22" {...stroke} />
+      <line x1="50" y1="60" x2="50" y2="80" stroke="currentColor" strokeWidth="4" />
+      <path d="M28 86 a22 8 0 0 0 44 0" {...stroke} strokeWidth={4} />
+    </S>
+  )
+}
+
+/** Cadeira estofada: assento largo com capitonê. */
+function CadeiraEstofada({ className }: ShapeProps) {
+  return (
+    <S className={className}>
+      <rect x="18" y="30" width="64" height="56" rx="12" {...stroke} />
+      <path d="M26 30 v-12 h48 v12" {...stroke} strokeLinejoin="round" />
+      <circle cx="38" cy="54" r="4" fill="currentColor" opacity="0.4" />
+      <circle cx="62" cy="54" r="4" fill="currentColor" opacity="0.4" />
+    </S>
+  )
+}
+
 /** Placa de sinalização: losango com ponto. */
 function Placa({ className }: ShapeProps) {
   return (
@@ -364,12 +473,19 @@ function SaidaEmergencia({ className }: ShapeProps) {
 export const VISTA_PRO_SHAPES: Record<string, (p: ShapeProps) => ReactNode> = {
   mesa: Mesa,
   cadeira: Cadeira,
+  mesa_redonda: MesaRedonda,
+  mesa_quadrada: MesaQuadrada,
+  mesa_bistro: MesaBistro,
+  cadeira_escritorio: CadeiraEscritorio,
+  banqueta: Banqueta,
+  cadeira_estofada: CadeiraEstofada,
   estacao: Estacao,
   estacao_l: EstacaoL,
   sofa: Sofa,
   poltrona: Poltrona,
   televisao: Televisao,
   mesa_reuniao: MesaReuniao,
+  mesa_reuniao_grande: MesaReuniaoGrande,
   cadeira_reuniao: CadeiraReuniao,
   vaso: Vaso,
   pia: Pia,
