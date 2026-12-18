@@ -1,53 +1,30 @@
 // Visualização 3D do Aurea Vista Pro — projeção isométrica calculada em SVG,
-// SEM dependências novas. Paredes extrudadas para cima (altura 280 cm) e itens
-// desenhados em PARTES, cada tipo com forma própria (porta = folhas finas,
-// mesa = tampo + pés, janela = vidro translúcido...).
-//
-// A GEOMETRIA DAS PARTES vive em vista-pro-3d-partes, na MESMA convenção de
-// mundo do editor 2D: parede = faixa centrada no eixo do segmento (como o
-// <line strokeWidth> do 2D) e item/partes rotacionadas em torno do CENTRO (como
-// o rotate(rot cx cy) do 2D). Assim, o que está sobre a parede no 2D aparece
-// inserido na parede no 3D, e a posição relativa aos vizinhos é preservada.
-// Este componente só projeta (mundo -> tela) e desenha. A MATEMÁTICA DA ÓRBITA
-// (azimute + elevação) vive em vista-pro-orbita.
+// SEM dependências novas. Paredes extrudadas para cima e itens desenhados em
+// PARTES (geometria em vista-pro-3d-partes, mesma convenção de mundo do 2D).
+// Este componente só projeta e desenha: a MATEMÁTICA DA ÓRBITA vive em
+// vista-pro-orbita e a APARÊNCIA (materiais, texturas, luz, sombras, PNG) em
+// vista-pro-3d-render. Nenhuma normalização da câmera aqui (±540° sem salto).
 import { useMemo, useRef, useState } from 'react'
-import { X, RotateCw, MoveVertical } from 'lucide-react'
+import { X, RotateCw, MoveVertical, Download, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
+import { Switch } from '@/components/ui/switch'
 import type { VistaProLayout } from './vista-pro-model'
-import { geometriaDoLayout, escurecer, type P3 } from './vista-pro-3d-partes'
+import { geometriaDoLayout, type Caixa } from './vista-pro-3d-partes'
+import { corPiso, pisoDoLayout } from './vista-pro-materiais'
 import {
-  ELEV_PADRAO,
-  clampElevacao,
-  fatorChao,
-  profundidade as profundidadeOrbital,
-  projetar,
-} from './vista-pro-orbita'
-
-function poligono(
-  pts: P3[],
-  centro: { x: number; y: number },
-  escala: number,
-  rot: number,
-  elev: number,
-  offX: number,
-  offY: number,
-): string {
-  return pts.map((p) => projetar(p, centro, escala, rot, elev, offX, offY).join(',')).join(' ')
-}
+  PadroesTextura,
+  construirFaces,
+  padraoPiso,
+  poligonoPiso,
+  poligonoSombra,
+  exportarPng,
+} from './vista-pro-3d-render'
+import { ELEV_PADRAO, clampElevacao, fatorChao } from './vista-pro-orbita'
 
 interface VistaPro3DProps {
   layout: VistaProLayout
   onClose: () => void
-}
-
-// uma face desenhada (caixa sólida ou vidro)
-interface Face {
-  pontos: string
-  cor: string
-  chave: string
-  profundidade: number
-  opacidade: number
 }
 
 // Giro da câmera acumula até ±540° (pedido do Tiago): SEM normalização
@@ -61,8 +38,14 @@ const GANHO_ELEV = 0.25
 export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
   const [rot, setRot] = useState(45)
   const [elev, setElev] = useState(ELEV_PADRAO)
+  const [render, setRender] = useState(false)
+  const [exportando, setExportando] = useState(false)
+  const svgRef = useRef<SVGSVGElement>(null)
   const arrastando = useRef<{ x: number; y: number; rot: number; elev: number } | null>(null)
+
   const { caixas, vidros } = useMemo(() => geometriaDoLayout(layout), [layout])
+  const piso = pisoDoLayout(layout)
+  const elevC = clampElevacao(elev)
 
   // centro/alcance a partir dos cantos REAIS (já rotacionados) das caixas
   const { centro, alcance } = useMemo(() => {
@@ -89,56 +72,86 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
   const OFF_X = 400
   const OFF_Y = 330
 
-  // para cada caixa/vidro desenha o topo + as 4 laterais, ordenadas por
-  // profundidade média (painter's algorithm) — com a elevação, a ALTURA do
-  // mundo (z) participa da profundidade: um objeto alto à frente cobre o de trás.
-  const faces = useMemo(() => {
-    const elevC = clampElevacao(elev)
-    const todas: Face[] = []
-    const face = (
-      chave: string,
-      base: [number, number][],
-      z0: number,
-      h: number,
-      cor: string,
-      opacidade: number,
-    ) => {
-      const A = [base[0][0], base[0][1], z0] as P3
-      const B = [base[1][0], base[1][1], z0] as P3
-      const C = [base[2][0], base[2][1], z0] as P3
-      const D = [base[3][0], base[3][1], z0] as P3
-      const A2 = [A[0], A[1], z0 + h] as P3
-      const B2 = [B[0], B[1], z0 + h] as P3
-      const C2 = [C[0], C[1], z0 + h] as P3
-      const D2 = [D[0], D[1], z0 + h] as P3
-      const profMed = profundidadeOrbital(base, z0 + h / 2, centro, rot, elevC)
-      const empurra = (pts: P3[], c: string) =>
-        todas.push({
-          pontos: poligono(pts, centro, escala, rot, elevC, OFF_X, OFF_Y),
-          cor: c,
-          chave: `${chave}-${c}-${A.join()}`,
-          profundidade: profMed,
-          opacidade,
-        })
-      empurra([A2, B2, C2, D2], cor) // topo
-      empurra([A, B, B2, A2], escurecer(cor, 0.7)) // lado 1
-      empurra([B, C, C2, B2], escurecer(cor, 0.85)) // lado 2
-      empurra([C, D, D2, C2], escurecer(cor, 0.75)) // lado 3
-      empurra([D, A, A2, D2], escurecer(cor, 0.9)) // lado 4
-    }
+  // faces ordenadas por profundidade (painter's algorithm): material por item
+  // via aparencia(), texturas, iluminação Lambert por face e vidro translúcido;
+  // no modo RENDERIZAR, luz mais rica + sombras + céu em degradê.
+  const faces = useMemo(
+    () => construirFaces(caixas, vidros, centro, escala, rot, elevC, OFF_X, OFF_Y, render),
+    [caixas, vidros, centro, escala, rot, elevC, render],
+  )
 
-    for (const c of caixas) face(c.chave, c.base, c.z0, c.h, c.cor, 1)
-    for (const v of vidros) face(v.chave, v.base, v.z0, v.h, '#bae6fd', 0.35)
-    return todas.sort((a, b) => a.profundidade - b.profundidade)
-  }, [caixas, vidros, centro, escala, rot, elev])
+  // retângulo do piso: bounding box das paredes (ou das caixas, se não houver)
+  const chao = useMemo(() => {
+    const fontes = layout.walls.length
+      ? layout.walls.map((w) => [w.x1, w.y1, w.x2, w.y2] as const)
+      : caixas.flatMap((c: Caixa) => c.base.map(([x, y]) => [x, y, x, y] as const))
+    let minX = Infinity
+    let maxX = -Infinity
+    let minY = Infinity
+    let maxY = -Infinity
+    for (const [x1, y1, x2, y2] of fontes) {
+      minX = Math.min(minX, x1, x2)
+      maxX = Math.max(maxX, x1, x2)
+      minY = Math.min(minY, y1, y2)
+      maxY = Math.max(maxY, y1, y2)
+    }
+    if (!Number.isFinite(minX)) return null
+    const m = 30
+    return { minX: minX - m, minY: minY - m, maxX: maxX + m, maxY: maxY + m }
+  }, [layout.walls, caixas])
+
+  const sombras = useMemo(
+    () =>
+      render
+        ? caixas
+            .filter((c) => c.tipo !== 'parede' && c.z0 < 10)
+            .map((c) => poligonoSombra(c, centro, escala, rot, elevC, OFF_X, OFF_Y))
+        : [],
+    [render, caixas, centro, escala, rot, elevC],
+  )
+
+  const baixarPng = async () => {
+    if (!svgRef.current) return
+    setExportando(true)
+    try {
+      await exportarPng(svgRef.current)
+    } finally {
+      setExportando(false)
+    }
+  }
+  // (sem lógica extra aqui: aparência 100% no módulo de render)
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-slate-100">
       <div className="flex items-center justify-between border-b bg-white px-4 py-2">
         <h2 className="text-sm font-semibold">Visualização 3D da planta</h2>
-        <Button variant="ghost" size="icon" aria-label="Fechar visualização 3D" onClick={onClose}>
-          <X className="h-4 w-4" />
-        </Button>
+        <div className="flex items-center gap-2">
+          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span id="vp3d-render-label">Renderizar</span>
+            <Switch
+              checked={render}
+              onCheckedChange={setRender}
+              aria-labelledby="vp3d-render-label"
+            />
+          </label>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={baixarPng}
+            disabled={exportando}
+            aria-label="Baixar imagem PNG da cena 3D"
+          >
+            {exportando ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="mr-2 h-4 w-4" />
+            )}
+            PNG
+          </Button>
+          <Button variant="ghost" size="icon" aria-label="Fechar visualização 3D" onClick={onClose}>
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
       <div
         className="relative min-h-0 flex-1"
@@ -156,25 +169,69 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
         }}
         onPointerUp={() => (arrastando.current = null)}
       >
-        <svg viewBox="0 0 800 560" className="h-full w-full cursor-grab active:cursor-grabbing">
-          <ellipse
-            cx={OFF_X}
-            cy={OFF_Y}
-            rx={alcance * escala * 0.7}
-            ry={alcance * escala * 0.7 * fatorChao(clampElevacao(elev))}
-            fill="#e2e8f0"
-            opacity={0.6}
-          />
-          {faces.map((f, i) => (
+        <svg
+          ref={svgRef}
+          viewBox="0 0 800 560"
+          className="h-full w-full cursor-grab active:cursor-grabbing"
+        >
+          <PadroesTextura />
+          <rect x={0} y={0} width={800} height={560} fill={render ? 'url(#vp-ceu)' : '#f1f5f9'} />
+          {chao && (
+            <>
+              <polygon
+                points={poligonoPiso(
+                  chao.minX,
+                  chao.minY,
+                  chao.maxX,
+                  chao.maxY,
+                  centro,
+                  escala,
+                  rot,
+                  elevC,
+                  OFF_X,
+                  OFF_Y,
+                )}
+                fill={piso.cor ?? corPiso(piso.material)}
+                fillOpacity={0.95}
+              />
+              <polygon
+                points={poligonoPiso(
+                  chao.minX,
+                  chao.minY,
+                  chao.maxX,
+                  chao.maxY,
+                  centro,
+                  escala,
+                  rot,
+                  elevC,
+                  OFF_X,
+                  OFF_Y,
+                )}
+                fill={padraoPiso(piso.material)}
+                fillOpacity={0.9}
+              />
+            </>
+          )}
+          {sombras.map((pts, i) => (
             <polygon
-              key={`${f.chave}-${i}`}
-              points={f.pontos}
-              fill={f.cor}
-              fillOpacity={f.opacidade}
-              stroke="#475569"
-              strokeWidth={0.5}
-              strokeOpacity={0.4}
+              key={`sombra-${i}`}
+              points={pts}
+              fill="rgba(15,23,42,0.22)"
+              filter="url(#vp-blur)"
             />
+          ))}
+          {faces.map((f, i) => (
+            <g key={`${f.chave}-${i}`}>
+              <polygon
+                points={f.pontos}
+                fill={f.cor}
+                fillOpacity={f.opacidade}
+                stroke="#475569"
+                strokeWidth={0.5}
+                strokeOpacity={0.4}
+              />
+              {f.padrao && <polygon points={f.pontos} fill={f.padrao} fillOpacity={f.opacidade} />}
+            </g>
           ))}
         </svg>
         <div className="pointer-events-auto absolute bottom-4 left-1/2 flex w-[28rem] -translate-x-1/2 items-center gap-2 rounded-lg border bg-white px-3 py-2 shadow">
@@ -201,8 +258,9 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
         </div>
       </div>
       <p className="border-t bg-white px-4 py-1.5 text-center text-xs text-muted-foreground">
-        Arraste a cena para girar (horizontal) e inclinar (vertical) a câmera · janelas e box em
-        vidro translúcido · itens com formas próprias e cores do editor
+        Arraste a cena para girar (horizontal) e inclinar (vertical) a câmera · materiais por item
+        (madeira, alumínio, vidro, tecido, laca) · piso e paredes com acabamento do editor ·
+        Renderizar: sombras + luz rica · PNG exporta a imagem
       </p>
     </div>
   )

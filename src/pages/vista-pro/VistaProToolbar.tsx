@@ -21,6 +21,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { VistaProItem, VistaProWall } from './vista-pro-model'
 import { VISTA_PRO_CORES_ITEM } from './vista-pro-model'
+import { VistaProAcabamentos } from './VistaProAcabamentos'
+import { materiaisParaKind, materialDoItem, type MaterialItem } from './vista-pro-materiais'
+import type { MaterialPiso, MaterialParede } from './vista-pro-materiais'
 
 interface Props {
   nome: string
@@ -53,6 +56,15 @@ interface Props {
   onVer3D: () => void
   itemSelecionado: VistaProItem | null
   onCorItem: (cor: string | null) => void
+  onMaterialItem: (m: MaterialItem | null) => void
+  piso: MaterialPiso
+  parede: MaterialParede
+  corParede?: string
+  onAcabamentos: (p: {
+    piso: MaterialPiso
+    paredes: { material: MaterialParede; cor?: string }
+  }) => void
+  podeAcabamentos: boolean
 }
 
 const ZOOM_MIN = 0.2
@@ -264,7 +276,41 @@ export function VistaProToolbar(p: Props) {
               </button>
             )}
           </div>
+
+          {/* seletor de material do item selecionado (porta/janela etc.) */}
+          <div
+            className="flex items-center gap-1.5 rounded-md bg-slate-50 px-2 py-1"
+            role="group"
+            aria-label="Material do item selecionado"
+          >
+            <span className="text-xs text-muted-foreground">Material</span>
+            <select
+              value={materialDoItem(p.itemSelecionado)}
+              onChange={(e) =>
+                p.onMaterialItem(e.target.value ? (e.target.value as MaterialItem) : null)
+              }
+              aria-label="Material do item"
+              className="h-7 rounded border bg-white px-1.5 text-xs"
+            >
+              <option value="">padrão</option>
+              {materiaisParaKind(p.itemSelecionado.kind).map((m) => (
+                <option key={m.valor} value={m.valor}>
+                  {m.nome}
+                </option>
+              ))}
+            </select>
+          </div>
         </>
+      )}
+
+      {/* acabamentos (piso/paredes): sempre acessível, sem item selecionado */}
+      {p.podeAcabamentos && (
+        <VistaProAcabamentos
+          piso={p.piso}
+          paredes={{ material: p.parede, cor: p.corParede }}
+          onChange={p.onAcabamentos}
+          disabled={!p.podeEditar}
+        />
       )}
 
       <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />

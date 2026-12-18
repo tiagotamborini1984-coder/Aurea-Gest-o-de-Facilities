@@ -1,6 +1,11 @@
 // Modelo do Aurea Vista Pro: tipos do layout (salvo em JSONB), catálogo de itens
 // corporativos e utilitários puros. Unidades do mundo: centímetros.
-import { isMaterialParede, isMaterialPiso } from './vista-pro-materiais'
+import {
+  isMaterialParede,
+  isMaterialPiso,
+  type MaterialParede,
+  type MaterialPiso,
+} from './vista-pro-materiais'
 
 export const VISTA_PRO_FEATURE_KEY = 'aurea_vista_pro'
 export const VISTA_PRO_GRID = 10
@@ -84,9 +89,9 @@ export interface VistaProLayout {
   items: VistaProItem[]
   walls: VistaProWall[]
   /** Acabamento do piso (material + cor opcional) — aditivo, JSONB. */
-  piso?: { material: string; cor?: string }
+  piso?: { material: MaterialPiso; cor?: string }
   /** Acabamento das paredes (material + cor opcional) — aditivo, JSONB. */
-  parede?: { material: string; cor?: string }
+  parede?: { material: MaterialParede; cor?: string }
 }
 
 /** Paleta de swatches do seletor de cor de item da toolbar (2D e 3D). */

@@ -12,6 +12,7 @@ import { VistaProWallLayer } from './VistaProWallLayer'
 import { VistaProMeasureLabel } from './VistaProMeasureLabel'
 import { VistaPro3D } from './VistaPro3D'
 import { vistaProService, type VistaProPlanta } from './vista-pro-service'
+import type { MaterialItem, MaterialPiso, MaterialParede } from './vista-pro-materiais'
 import {
   criarItem,
   criarParede,
@@ -61,8 +62,11 @@ interface Props {
 
 export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: Props) {
   const [layout, setLayout] = useState<VistaProLayout>(() => ({
+    ...planta.layout,
     items: planta.layout.items,
     walls: planta.layout.walls,
+    ...(planta.layout.piso ? { piso: planta.layout.piso } : {}),
+    ...(planta.layout.parede ? { parede: planta.layout.parede } : {}),
     ...(planta.layout.fundo ? { fundo: planta.layout.fundo } : {}),
   }))
   const [fundoPath, setFundoPath] = useState<string | null>(planta.fundo_path)
@@ -393,8 +397,11 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
 
   const descartar = useCallback(() => {
     setLayout({
+      ...planta.layout,
       items: planta.layout.items,
       walls: planta.layout.walls,
+      ...(planta.layout.piso ? { piso: planta.layout.piso } : {}),
+      ...(planta.layout.parede ? { parede: planta.layout.parede } : {}),
       ...(planta.layout.fundo ? { fundo: planta.layout.fundo } : {}),
     })
     setFundoPath(planta.fundo_path)
@@ -454,6 +461,38 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
     setParedeSel(null)
   }, [paredeSel, layout, setLayoutSujo])
 
+  // material do item selecionado; null volta ao padrão da categoria
+  const alterarMaterialItem = useCallback(
+    (mat: MaterialItem | null) => {
+      if (!selecionado) return
+      setLayoutSujo({
+        ...layout,
+        items: layout.items.map((i) => {
+          if (i.id !== selecionado) return i
+          if (!mat) {
+            const copia: VistaProItem = { ...i }
+            delete copia.material
+            return copia
+          }
+          return { ...i, material: mat }
+        }),
+      })
+    },
+    [selecionado, layout, setLayoutSujo],
+  )
+
+  // acabamentos: piso e paredes (aditivo no layout)
+  const alterarAcabamentos = useCallback(
+    (p: { piso: MaterialPiso; paredes: { material: MaterialParede; cor?: string } }) => {
+      setLayoutSujo({
+        ...layout,
+        piso: { material: p.piso, cor: layout.piso?.cor },
+        parede: { material: p.paredes.material, cor: p.paredes.cor },
+      })
+    },
+    [layout, setLayoutSujo],
+  )
+
   // cor do item selecionado (paleta + cor livre); null volta ao padrão da categoria
   const alterarCorItem = useCallback(
     (cor: string | null) => {
@@ -465,8 +504,9 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
             ? cor
               ? { ...i, cor }
               : (() => {
-                  const { cor: _desc, ...resto } = i
-                  return resto as VistaProItem
+                  const copia: VistaProItem = { ...i }
+                  delete copia.cor
+                  return copia
                 })()
             : i,
         ),
@@ -517,6 +557,12 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
         onVer3D={() => setVer3D(true)}
         itemSelecionado={layout.items.find((i) => i.id === selecionado) ?? null}
         onCorItem={alterarCorItem}
+        onMaterialItem={alterarMaterialItem}
+        piso={layout.piso?.material ?? 'porcelanato_claro'}
+        parede={layout.parede?.material ?? 'lisa'}
+        corParede={layout.parede?.cor}
+        onAcabamentos={alterarAcabamentos}
+        podeAcabamentos={podeEditar}
       />
       <div className="flex min-h-0 flex-1">
         <VistaProPaleta disabled={!podeEditar} />
