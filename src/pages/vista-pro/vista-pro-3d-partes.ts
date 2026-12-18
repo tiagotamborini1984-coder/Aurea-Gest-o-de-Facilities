@@ -9,6 +9,12 @@
 // aparece inserido na parede no 3D e a posição relativa é preservada.
 import type { VistaProItem, VistaProLayout, VistaProWall } from './vista-pro-model'
 import { corDoItem, VISTA_PRO_COR_PAREDE } from './vista-pro-model'
+import {
+  materialDoItem,
+  paredeDoLayout,
+  type MaterialItem,
+  type MaterialParede,
+} from './vista-pro-materiais'
 
 export const ALTURA_PAREDE_3D = 280 // cm
 export const PEITORIL_JANELA = 110 // cm: vidro da janela vai do peitoril até +110
@@ -28,6 +34,9 @@ export interface Caixa {
   z0: number
   h: number
   cor: string
+  material?: MaterialItem
+  materialParede?: MaterialParede
+  tipo?: 'parede' | 'item'
 }
 
 // --- caixa translúcida (vidro de janela/box) ---
@@ -115,8 +124,17 @@ function caixa(
   z0: number,
   altura: number,
   cor: string,
+  mat?: MaterialItem,
 ): void {
-  partes.caixas.push({ chave, base: cantosLocal(it, x, y, w, h), z0, h: altura, cor })
+  partes.caixas.push({
+    chave,
+    base: cantosLocal(it, x, y, w, h),
+    z0,
+    h: altura,
+    cor,
+    material: mat ?? materialDoItem(it),
+    tipo: 'item',
+  })
 }
 
 function vidro(
@@ -158,7 +176,11 @@ export function aberturasNaParede(w: VistaProWall, items: VistaProItem[]): Vista
  * parede fica vazio na altura do vão (a folha/vidro da abertura preenche) e
  * sobra sólido abaixo (peitoril da janela) e acima (verga).
  */
-export function caixasDaParede(w: VistaProWall, items: VistaProItem[]): Caixa[] {
+export function caixasDaParede(
+  w: VistaProWall,
+  items: VistaProItem[],
+  paredeInfo?: { material: MaterialParede; cor?: string },
+): Caixa[] {
   const dx = w.x2 - w.x1
   const dy = w.y2 - w.y1
   const comp = Math.hypot(dx, dy)
@@ -200,7 +222,9 @@ export function caixasDaParede(w: VistaProWall, items: VistaProItem[]): Caixa[] 
       base: trecho(s, e),
       z0,
       h,
-      cor: VISTA_PRO_COR_PAREDE,
+      cor: paredeInfo?.cor ?? VISTA_PRO_COR_PAREDE,
+      materialParede: paredeInfo?.material ?? 'lisa',
+      tipo: 'parede',
     })
   }
   for (const r of faixas) {
@@ -328,17 +352,260 @@ export function partesDoItem(it: VistaProItem, g: Geometria3D): void {
     case 'mesa':
     case 'estacao':
     case 'estacao_l':
-    case 'mesa_reuniao': {
-      // tampo fino no nível 75 + 4 pés (não um cubo)
-      const espTampo = 4
-      caixa(g, `${chave}-tampo`, it, it.x, it.y, it.w, it.h, 75 - espTampo, espTampo, cor)
-      for (const [i, pe] of pes(it, 6, 75 - espTampo).entries()) {
+    case 'mesa_quadrada':
+    case 'mesa_reuniao':
+    case 'mesa_reuniao_grande': {
+      // tampo fino no nível 75 + pés estilizados
+      const espTampo = it.kind === 'mesa_reuniao_grande' ? 6 : 4
+      const altMesa = 75
+      caixa(g, `${chave}-tampo`, it, it.x, it.y, it.w, it.h, altMesa - espTampo, espTampo, cor)
+
+      if (it.kind === 'mesa_reuniao_grande') {
+        // mesa de reunião grande: 3 pares de pés robustos + calha central
+        const numPares = 3
+        const stepX = (it.w - 40) / (numPares - 1)
+        for (let i = 0; i < numPares; i++) {
+          const px = it.x + 20 + i * stepX - 5
+          caixa(
+            g,
+            `${chave}-baseA${i}`,
+            it,
+            px,
+            it.y + 12,
+            10,
+            8,
+            0,
+            altMesa - espTampo,
+            escurecer(cor, 0.82),
+          )
+          caixa(
+            g,
+            `${chave}-baseB${i}`,
+            it,
+            px,
+            it.y + it.h - 20,
+            10,
+            8,
+            0,
+            altMesa - espTampo,
+            escurecer(cor, 0.82),
+          )
+        }
+        // calha central de conectividade
+        caixa(
+          g,
+          `${chave}-calha`,
+          it,
+          cx - it.w * 0.25,
+          cy - 6,
+          it.w * 0.5,
+          12,
+          altMesa - 1,
+          1.5,
+          '#1e293b',
+          'metal',
+        )
+      } else {
+        for (const [i, pe] of pes(it, 6, altMesa - espTampo).entries()) {
+          g.caixas.push({
+            chave: `${chave}-pe${i}`,
+            base: pe.base,
+            z0: 0,
+            h: altMesa - espTampo,
+            cor: escurecer(cor, 0.85),
+            material: materialDoItem(it),
+            tipo: 'item',
+          })
+        }
+      }
+      break
+    }
+    case 'mesa_redonda': {
+      // Mesa redonda: tampo octogonal / cruzado no nível 75 + pedestal central
+      const esp = 4
+      const r = Math.min(it.w, it.h) / 2
+      // cruzeta octogonal do tampo: retângulo horizontal + vertical formando octógono
+      caixa(g, `${chave}-tampoH`, it, cx - r, cy - r * 0.72, r * 2, r * 1.44, 75 - esp, esp, cor)
+      caixa(g, `${chave}-tampoV`, it, cx - r * 0.72, cy - r, r * 1.44, r * 2, 75 - esp, esp, cor)
+      // coluna central cilíndrica (caixa central)
+      caixa(
+        g,
+        `${chave}-coluna`,
+        it,
+        cx - 6,
+        cy - 6,
+        12,
+        12,
+        4,
+        71 - esp,
+        escurecer(cor, 0.8),
+        'metal',
+      )
+      // base disco no chão
+      caixa(
+        g,
+        `${chave}-discoChao`,
+        it,
+        cx - r * 0.55,
+        cy - r * 0.55,
+        r * 1.1,
+        r * 1.1,
+        0,
+        4,
+        escurecer(cor, 0.85),
+        'metal',
+      )
+      break
+    }
+    case 'mesa_bistro': {
+      // Mesa alta (bistrô): altura 105 cm, tampo 70x70, coluna esguia metálica
+      const esp = 3.5
+      const altBistro = 105
+      const r = Math.min(it.w, it.h) / 2
+      caixa(
+        g,
+        `${chave}-tampoH`,
+        it,
+        cx - r,
+        cy - r * 0.72,
+        r * 2,
+        r * 1.44,
+        altBistro - esp,
+        esp,
+        cor,
+      )
+      caixa(
+        g,
+        `${chave}-tampoV`,
+        it,
+        cx - r * 0.72,
+        cy - r,
+        r * 1.44,
+        r * 2,
+        altBistro - esp,
+        esp,
+        cor,
+      )
+      caixa(
+        g,
+        `${chave}-coluna`,
+        it,
+        cx - 4,
+        cy - 4,
+        8,
+        8,
+        3,
+        altBistro - esp - 3,
+        escurecer(cor, 0.82),
+        'metal',
+      )
+      caixa(
+        g,
+        `${chave}-base`,
+        it,
+        cx - r * 0.5,
+        cy - r * 0.5,
+        r,
+        r,
+        0,
+        3,
+        escurecer(cor, 0.88),
+        'metal',
+      )
+      break
+    }
+    case 'banqueta': {
+      // Banqueta alta: assento a 78 cm + 4 pernas esguias com aro
+      const altAssento = 78
+      caixa(g, `${chave}-assento`, it, cx - 18, cy - 18, 36, 36, altAssento, 6, cor)
+      for (const [i, pe] of pes(it, 4, altAssento).entries()) {
         g.caixas.push({
           chave: `${chave}-pe${i}`,
           base: pe.base,
           z0: 0,
-          h: 75 - espTampo,
-          cor: escurecer(cor, 0.85),
+          h: altAssento,
+          cor: escurecer(cor, 0.78),
+          material: 'metal',
+          tipo: 'item',
+        })
+      }
+      // aro apoio de pés
+      caixa(g, `${chave}-aro`, it, cx - 16, cy - 16, 32, 32, 28, 3, escurecer(cor, 0.75), 'metal')
+      break
+    }
+    case 'cadeira_escritorio': {
+      // Cadeira de escritório: assento + encosto curvo + pistão central + estrela de rodízios
+      caixa(g, `${chave}-assento`, it, it.x + 4, it.y + 4, it.w - 8, it.h - 8, 46, 6, cor)
+      caixa(
+        g,
+        `${chave}-encosto`,
+        it,
+        it.x + 6,
+        it.y + 4,
+        it.w - 12,
+        8,
+        52,
+        48,
+        escurecer(cor, 0.92),
+      )
+      // braços
+      caixa(g, `${chave}-bracoE`, it, it.x + 2, it.y + 12, 4, it.h - 20, 52, 16, '#334155', 'metal')
+      caixa(
+        g,
+        `${chave}-bracoD`,
+        it,
+        it.x + it.w - 6,
+        it.y + 12,
+        4,
+        it.h - 20,
+        52,
+        16,
+        '#334155',
+        'metal',
+      )
+      // pistão a gás
+      caixa(g, `${chave}-pistao`, it, cx - 3.5, cy - 3.5, 7, 7, 12, 34, '#475569', 'metal')
+      // aranha / estrela de base
+      caixa(g, `${chave}-baseX`, it, cx - 22, cy - 4, 44, 8, 8, 4, '#1e293b', 'metal')
+      caixa(g, `${chave}-baseY`, it, cx - 4, cy - 22, 8, 44, 8, 4, '#1e293b', 'metal')
+      // rodízios
+      const radRod = 18
+      const rodd: [number, number][] = [
+        [cx - radRod, cy],
+        [cx + radRod, cy],
+        [cx, cy - radRod],
+        [cx, cy + radRod],
+      ]
+      for (const [i, [rx, ry]] of rodd.entries()) {
+        caixa(g, `${chave}-rod${i}`, it, rx - 2.5, ry - 2.5, 5, 5, 0, 8, '#0f172a', 'metal')
+      }
+      break
+    }
+    case 'cadeira_estofada': {
+      // Cadeira estofada nobre: assento macio z=42..50 + encosto estofado z=50..88 + pernas madeira/metal
+      caixa(g, `${chave}-assento`, it, it.x + 3, it.y + 3, it.w - 6, it.h - 6, 42, 8, cor, 'tecido')
+      caixa(
+        g,
+        `${chave}-encosto`,
+        it,
+        it.x + 3,
+        it.y + 3,
+        it.w - 6,
+        10,
+        50,
+        42,
+        escurecer(cor, 0.94),
+        'tecido',
+      )
+      for (const [i, pe] of pes(it, 4.5, 42).entries()) {
+        g.caixas.push({
+          chave: `${chave}-pe${i}`,
+          base: pe.base,
+          z0: 0,
+          h: 42,
+          cor: escurecer(cor, 0.75),
+          material: materialDoItem(it),
+          tipo: 'item',
         })
       }
       break
@@ -697,9 +964,10 @@ export function partesDoItem(it: VistaProItem, g: Geometria3D): void {
 /** Geometria completa do layout: paredes recortadas + itens em partes. */
 export function geometriaDoLayout(layout: VistaProLayout): Geometria3D {
   const g: Geometria3D = { caixas: [], vidros: [] }
+  const paredeInfo = paredeDoLayout(layout)
   for (const w of layout.walls) {
     if (Math.hypot(w.x2 - w.x1, w.y2 - w.y1) < 1) continue
-    g.caixas.push(...caixasDaParede(w, layout.items))
+    g.caixas.push(...caixasDaParede(w, layout.items, paredeInfo))
   }
   for (const it of layout.items) partesDoItem(it, g)
   return g
