@@ -192,24 +192,28 @@ const App = () => (
                 </Route>
               </Route>
 
-              {/* Aurea Vista Pro — feature aurea_vista_pro: rota protegida FORA
-                  do Layout (tela própria, como /beta/vista); o gate de feature
-                  vive dentro da página (useVistaProAccess). */}
+              {/* Aurea Vista Pro — feature aurea_vista_pro: rota protegida
+                  DENTRO do Layout (sidebar/cabeçalho do sistema presentes,
+                  como nas outras telas). O gate de feature vive dentro da
+                  página (useVistaProAccess), fora do AccessGuard de propósito:
+                  o módulo não depende de accessible_menus/clients.modules. */}
               <Route element={<ProtectedRoute />}>
-                <Route
-                  path="/vista-pro"
-                  element={
-                    <Suspense
-                      fallback={
-                        <div className="flex min-h-dvh items-center justify-center bg-slate-50">
-                          <Loader2 className="h-8 w-8 animate-spin text-brand-vividBlue" />
-                        </div>
-                      }
-                    >
-                      <VistaProPage />
-                    </Suspense>
-                  }
-                />
+                <Route element={<Layout />}>
+                  <Route
+                    path="/vista-pro"
+                    element={
+                      <Suspense
+                        fallback={
+                          <div className="flex min-h-dvh items-center justify-center bg-slate-50">
+                            <Loader2 className="h-8 w-8 animate-spin text-brand-vividBlue" />
+                          </div>
+                        }
+                      >
+                        <VistaProPage />
+                      </Suspense>
+                    }
+                  />
+                </Route>
               </Route>
 
               <Route element={<ProtectedRoute />}>

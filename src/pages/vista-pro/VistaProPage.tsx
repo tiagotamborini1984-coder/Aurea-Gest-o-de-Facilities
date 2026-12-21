@@ -1,8 +1,16 @@
 // Página do Aurea Vista Pro: lista de plantas + editor, com gate da feature.
 // Sem a feature aurea_vista_pro (ou sem empresa escolhida, no caso do Master),
 // a rota fica bloqueada com mensagem clara.
+//
+// A rota /vista-pro vive DENTRO do Layout (sidebar/cabeçalho do sistema
+// presentes, como nas outras telas) — portanto esta página NÃO cria shell
+// próprio (sem min-h-dvh de tela cheia, sem header concorrente): a área
+// útil é a <main> do Layout. "Voltar" usa navigate(-1) (histórico real) —
+// navigate('/') caía na tela de Login, que devolve à última rota salva
+// (= a própria /vista-pro): a seta parecia não fazer nada.
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { SidebarTrigger } from '@/components/ui/sidebar'
 import { Loader2, Map as MapIcon, Plus, Pencil, Copy, Trash2, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -132,10 +140,10 @@ export default function VistaProPage() {
           <h1 className="mb-2 text-xl font-semibold">Aurea Vista Pro</h1>
           <p className="text-muted-foreground">
             {isMaster
-              ? 'Escolha uma empresa no seletor do topo (fora do Vista Pro) para abrir o editor.'
+              ? 'Escolha uma empresa no seletor do topo para abrir o editor.'
               : 'A feature Aurea Vista Pro não está contratada para a sua empresa. Fale com o administrador do sistema.'}
           </p>
-          <Button variant="outline" className="mt-4" onClick={() => navigate('/')}>
+          <Button variant="outline" className="mt-4" onClick={() => navigate(-1)}>
             <ArrowLeft className="mr-2 h-4 w-4" /> Voltar
           </Button>
         </div>
@@ -159,7 +167,8 @@ export default function VistaProPage() {
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
           <div className="flex min-w-0 items-center gap-3">
-            <Button variant="ghost" size="icon" aria-label="Voltar" onClick={() => navigate('/')}>
+            <SidebarTrigger className="text-muted-foreground hover:text-foreground hover:bg-muted" />
+            <Button variant="ghost" size="icon" aria-label="Voltar" onClick={() => navigate(-1)}>
               <ArrowLeft className="h-4 w-4" />
             </Button>
             <div>

@@ -122,7 +122,9 @@ export function VistaPro3D({ layout, onClose }: VistaPro3DProps) {
   // (sem lógica extra aqui: aparência 100% no módulo de render)
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-100">
+    // overlay sobre a área do editor, não sobre o shell (sidebar/cabeçalho
+    // continuam acessíveis — h-[calc(100dvh-4rem)] espelha VistaProEditor)
+    <div className="fixed bottom-0 left-0 right-0 top-14 z-40 flex flex-col bg-slate-100 lg:top-16">
       <div className="flex items-center justify-between border-b bg-white px-4 py-2">
         <h2 className="text-sm font-semibold">Visualização 3D da planta</h2>
         <div className="flex items-center gap-2">

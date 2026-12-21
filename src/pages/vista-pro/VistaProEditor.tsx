@@ -516,7 +516,7 @@ export function VistaProEditorPage({ planta, clientId, podeEditar, onVoltar }: P
   )
 
   return (
-    <div className="flex h-dvh flex-col bg-slate-100">
+    <div className="flex h-[calc(100dvh-4rem)] flex-col bg-slate-100">
       <VistaProToolbar
         nome={planta.nome}
         podeEditar={podeEditar}
