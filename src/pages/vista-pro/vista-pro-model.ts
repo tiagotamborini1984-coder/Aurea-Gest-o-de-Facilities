@@ -65,6 +65,75 @@ export interface VistaProItem {
   cor?: string
   /** Material opcional do item (madeira, alumínio, vidro...) — aditivo, JSONB. */
   material?: string
+  /**
+   * Altura do VÃO em cm (portas e janelas) — aditiva, JSONB. Ausente = padrão
+   * do kind (porta 210, janela 110). Só faz sentido para aberturas; móveis têm
+   * altura pela categoria (alturaDoItem).
+   */
+  altura?: number
+}
+
+export interface LimitesTamanho {
+  largMin: number
+  largMax: number
+  profMin: number
+  profMax: number
+}
+
+/** Limites de largura/profundidade (cm) por tipo de item — campos da toolbar. */
+export function limitesTamanho(kind: VistaProKind): LimitesTamanho {
+  if (kind === 'porta') return { largMin: 60, largMax: 200, profMin: 8, profMax: 30 }
+  if (kind === 'porta_dupla') return { largMin: 120, largMax: 360, profMin: 8, profMax: 30 }
+  if (kind === 'janela') return { largMin: 40, largMax: 400, profMin: 8, profMax: 30 }
+  return {
+    largMin: VISTA_PRO_MIN_TAM,
+    largMax: 600,
+    profMin: VISTA_PRO_MIN_TAM,
+    profMax: 600,
+  }
+}
+
+export interface LimitesAltura {
+  min: number
+  max: number
+}
+
+/** Limites da altura do vão (cm) das aberturas — a verga vive na parede de 280. */
+export function limitesAlturaVao(kind: VistaProKind): LimitesAltura {
+  if (kind === 'janela') return { min: 40, max: 160 }
+  return { min: 190, max: 260 } // porta e porta_dupla
+}
+
+/** Altura de vão padrão do kind (quando item.altura não está salvo). */
+export function alturaVaoPadrao(kind: VistaProKind): number {
+  return kind === 'janela' ? 110 : 210
+}
+
+/** Altura de vão efetiva da abertura: salva quando válida, senão o padrão. */
+export function alturaVaoDoItem(it: Pick<VistaProItem, 'kind' | 'altura'>): number {
+  const lim = limitesAlturaVao(it.kind)
+  if (typeof it.altura === 'number' && Number.isFinite(it.altura))
+    return Math.min(lim.max, Math.max(lim.min, it.altura))
+  return alturaVaoPadrao(it.kind)
+}
+
+/**
+ * Redimensiona um item pelos campos da toolbar (cm), clampado nos limites do
+ * kind. Aberturas mantêm o CENTRO fixo — a porta/janela continua assentada na
+ * parede — e recebem item.altura (altura do vão); móveis mudam w×h ancorados.
+ */
+export function redimensionarItem(it: VistaProItem, largura: number, altura: number): VistaProItem {
+  const lim = limitesTamanho(it.kind)
+  const w = Math.min(lim.largMax, Math.max(lim.largMin, largura))
+  if (isAbertura(it.kind)) {
+    const la = limitesAlturaVao(it.kind)
+    const altVao = Math.min(la.max, Math.max(la.min, altura))
+    const cx = it.x + it.w / 2
+    const cy = it.y + it.h / 2
+    return { ...it, x: cx - w / 2, y: cy - it.h / 2, w, altura: altVao }
+  }
+  const h = Math.min(lim.profMax, Math.max(lim.profMin, altura))
+  return { ...it, w, h }
 }
 
 const COR_HEX_RE = /^#[0-9a-fA-F]{6}$/
@@ -325,6 +394,8 @@ function isItem(v: unknown): v is VistaProItem {
   if ('cor' in o && o.cor !== null && !corValida(o.cor)) return false
   // material opcional: só strings curtas (inválido é descartado)
   if ('material' in o && o.material !== null && typeof o.material !== 'string') return false
+  // altura do vão opcional (aberturas): número finito (inválida é descartada)
+  if ('altura' in o && o.altura !== null && !num(o.altura)) return false
   return true
 }
 
