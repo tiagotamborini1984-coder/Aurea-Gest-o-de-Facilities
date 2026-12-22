@@ -794,9 +794,7 @@ Deno.serve(async (req) => {
     const { data: ccProfiles } = await supabase.from('profiles').select('id, email').in('id', ccIds)
     for (const p of ccProfiles || []) {
       const email = String((p as { email?: string | null }).email || '').trim()
-      const isAlreadyRecipient = companyRecipients.some(
-        (r) => r.toLowerCase() === email.toLowerCase(),
-      )
+      const isAlreadyRecipient = companyRecipients.some((r) => r.toLowerCase() === email.toLowerCase())
       if (email && EMAIL_RE.test(email) && !isAlreadyRecipient && !cc.includes(email)) {
         cc.push(email)
       }

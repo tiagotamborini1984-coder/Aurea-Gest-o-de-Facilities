@@ -108,10 +108,10 @@ Deno.serve(async (req) => {
     .single()
 
   if (keyError || !keyData || !keyData.is_active || keyData.revoked_at) {
-    return new Response(JSON.stringify({ error: 'Chave de API inválida, inativa ou revogada.' }), {
-      status: 401,
-      headers: CORS,
-    })
+    return new Response(
+      JSON.stringify({ error: 'Chave de API inválida, inativa ou revogada.' }),
+      { status: 401, headers: CORS },
+    )
   }
 
   // Qualquer chave ativa do módulo Chaves API serve para leitura por IA:
@@ -173,11 +173,7 @@ Deno.serve(async (req) => {
   }
 
   // Consulta SEMPRE filtrada pelo client_id da chave (nunca por parâmetro do chamador)
-  let query = supabase
-    .from(table)
-    .select('*')
-    .eq('client_id', clientId)
-    .range(offset, offset + limit - 1)
+  let query = supabase.from(table).select('*').eq('client_id', clientId).range(offset, offset + limit - 1)
 
   // Filtros opcionais simples (coluna=valor, apenas em colunas seguras e existentes)
   const safeColumns: Record<string, string[]> = {
@@ -214,10 +210,10 @@ Deno.serve(async (req) => {
 
   if (queryError) {
     console.error('Erro na consulta:', queryError)
-    return new Response(JSON.stringify({ error: 'Erro interno ao consultar o recurso.' }), {
-      status: 500,
-      headers: CORS,
-    })
+    return new Response(
+      JSON.stringify({ error: 'Erro interno ao consultar o recurso.' }),
+      { status: 500, headers: CORS },
+    )
   }
 
   return new Response(
