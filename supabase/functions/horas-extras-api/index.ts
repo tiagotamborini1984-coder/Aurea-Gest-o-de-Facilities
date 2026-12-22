@@ -257,13 +257,14 @@ Deno.serve(async (req) => {
         aprovado_por: aprovadorNome,
         observacao_gestor: item.manager_observation,
         // Objeto aditivo enriquecido (quando houver aprovação/reprovação com aprovador identificado)
-        aprovador: aprovadorNome || aprovadorEmail
-          ? {
-              id: item.approved_by || null,
-              nome: aprovadorNome,
-              email: aprovadorEmail,
-            }
-          : null,
+        aprovador:
+          aprovadorNome || aprovadorEmail
+            ? {
+                id: item.approved_by || null,
+                nome: aprovadorNome,
+                email: aprovadorEmail,
+              }
+            : null,
       },
       atualizado_em: item.updated_at,
     }

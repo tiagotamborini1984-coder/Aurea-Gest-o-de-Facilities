@@ -265,7 +265,9 @@ Deno.serve(async (req) => {
 
   if (!featureEnabled) {
     // Cliente sem a feature: NADA é enviado — comportamento atual preservado.
-    console.log(`[${task.task_number}] Feature ${FEATURE_KEY} inativa para o cliente — nada enviado.`)
+    console.log(
+      `[${task.task_number}] Feature ${FEATURE_KEY} inativa para o cliente — nada enviado.`,
+    )
     return jsonBody({ sent: false, skipped: 'feature_off' })
   }
 
@@ -396,7 +398,9 @@ Deno.serve(async (req) => {
     recipient_email: requesterEmail,
     pos_found: pos,
     sent: result.ok,
-    error_message: result.ok ? null : `Falha ao enviar (HTTP ${result.status || 'n/a'}): ${result.detail.slice(0, 500)}`,
+    error_message: result.ok
+      ? null
+      : `Falha ao enviar (HTTP ${result.status || 'n/a'}): ${result.detail.slice(0, 500)}`,
     created_by: callerProfile.id,
   })
 
