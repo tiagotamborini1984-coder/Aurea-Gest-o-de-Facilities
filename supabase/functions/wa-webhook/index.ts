@@ -1,20 +1,23 @@
-// Edge function: wa-webhook — FASE 1 do Agente WhatsApp do Aurea (INERTE).
+// Edge function: wa-webhook — Agente WhatsApp do Aurea (FASE 2).
 //
 // Rota: /functions/v1/wa-webhook/{agent_code}
 //   GET  → verificação do webhook da Meta Cloud API (hub.challenge / hub.verify_token)
-//   POST → payload de mensagens da Meta; fase 1 apenas REGISTRA em wa_message_log
-//          e responde 200. NÃO chama IA, NÃO responde mensagem (nenhum comportamento
-//          novo para usuários finais).
+//   POST → payload de mensagens da Meta; REGISTRA em wa_message_log (Fase 1, intocada)
+//          e, se o agente do cliente está ativo com IA configurada, gera resposta via
+//          Groq (API-compatível com OpenAI) e envia de volta pela Cloud API do WhatsApp.
+//
+// Fase 1 preservada: logging primeiro (nunca perder registro), verificação,
+// 404 genérico quando agente inativo/sem feature, e 200 rápido à Meta.
+// A resposta automática roda DEPOIS do insert no log — erros de IA/envio são só
+// console.error + linha 'out' com status send_failed; nunca mudam a resposta à Meta.
 //
 // Isolamento multi-tenant: o agent_code na URL identifica o cliente. A função usa a
-// service role (contorna RLS) mas SEMPRE filtra por client_id/agent_code — mesma
-// abordagem da ai-api e da horas-extras-api.
+// service role (contorna RLS) mas SEMPRE filtra por client_id/agent_code.
 //
 // Segurança de credenciais: nenhum token/chave descriptografado é logado ou
-// devolvido em resposta. O access token da Meta nem é descriptografado nesta fase.
+// devolvido em resposta.
 //
-// Verify token: compartilhado, no secret WA_WEBHOOK_VERIFY_TOKEN (simples e único; v3
-// cada cliente usa a MESMA URL de verificação com o agent_code dele na rota).
+// Verify token: compartilhado, no secret WA_WEBHOOK_VERIFY_TOKEN.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from '../_shared/cors.ts'
@@ -22,6 +25,32 @@ import { clientHasWaFeature } from '../_shared/wa-feature.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? ''
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+
+// IA/envio têm tempo limitado para não prender a função por muito tempo.
+const AI_TIMEOUT_MS = 15_000
+const WA_SEND_TIMEOUT_MS = 15_000
+
+// Prompt padrão embutido — usado quando a config não tem instruções personalizadas.
+// Pronto para personalização futura (coluna de prompt na config; sem tela nova aqui).
+const DEFAULT_SYSTEM_PROMPT = [
+  'Você é o assistente virtual da empresa no WhatsApp. Tom profissional e prestativo,',
+  'em português do Brasil. Responda de forma curta e direta (no máximo 3 parágrafos',
+  'curtos), sem markdown. Se não souber a informação ou ela depender de atendimento',
+  'humano, diga com educação que a equipe responsável entrará em contato e evite',
+  'inventar dados.',
+].join(' ')
+
+type WaConfig = {
+  id: string
+  client_id: string
+  is_active: boolean
+  wa_phone_number_id: string | null
+  wa_access_token: string | null
+  ai_provider: string | null
+  ai_api_key: string | null
+  ai_model: string | null
+  agent_code: string
+}
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -40,7 +69,34 @@ function slugify(value: string): string {
     .slice(0, 40)
 }
 
-// Extrai a primeira mensagem do payload padrão da Meta Cloud API.
+// ---------- Criptografia AES-256-GCM (mesma chave/da wa-admin) ----------
+
+const encoder = new TextEncoder()
+
+async function getKey(): Promise<CryptoKey | null> {
+  const raw = Deno.env.get('CREDENTIALS_ENCRYPTION_KEY')
+  if (!raw) return null
+  // String arbitrária → chave de 32 bytes via SHA-256 (determinística)
+  const digest = await crypto.subtle.digest('SHA-256', encoder.encode(raw))
+  return crypto.subtle.importKey('raw', digest, { name: 'AES-GCM' }, false, ['decrypt'])
+}
+
+async function decrypt(stored: string): Promise<string | null> {
+  try {
+    const key = await getKey()
+    if (!key) return null
+    const bytes = Uint8Array.from(atob(stored), (c) => c.charCodeAt(0))
+    const iv = bytes.slice(0, 12)
+    const data = bytes.slice(12)
+    const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data)
+    return new TextDecoder().decode(plaintext)
+  } catch {
+    return null
+  }
+}
+
+// ---------- Extração da mensagem (Fase 1, intocada) ----------
+
 function extractMessage(payload: any): {
   from: string | null
   to: string | null
@@ -84,6 +140,208 @@ function extractMessage(payload: any): {
   return null
 }
 
+// ---------- FASE 2: resposta automática ----------
+
+// Base URL da IA por provedor. Groq é API-compatível com OpenAI (chat/completions).
+function aiBaseUrl(provider: string | null): string | null {
+  switch (provider) {
+    case 'groq':
+      return 'https://api.groq.com/openai/v1'
+    case 'openai':
+      return 'https://api.openai.com/v1'
+    default:
+      return null
+  }
+}
+
+async function generateAiReply(opts: {
+  baseUrl: string
+  apiKey: string
+  model: string
+  systemPrompt: string
+  incomingText: string
+}): Promise<string | null> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS)
+  try {
+    const res = await fetch(`${opts.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${opts.apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: opts.model,
+        messages: [
+          { role: 'system', content: opts.systemPrompt },
+          { role: 'user', content: opts.incomingText },
+        ],
+        temperature: 0.4,
+        max_tokens: 600,
+      }),
+      signal: controller.signal,
+    })
+    if (!res.ok) {
+      console.error(`IA chat/completions HTTP ${res.status}`)
+      return null
+    }
+    const data = await res.json()
+    const text = data?.choices?.[0]?.message?.content
+    return typeof text === 'string' && text.trim() ? text.trim() : null
+  } catch (e) {
+    console.error('Chamada de IA falhou:', e instanceof Error ? e.message : e)
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function sendWhatsAppText(opts: {
+  phoneNumberId: string
+  accessToken: string
+  to: string
+  body: string
+}): Promise<boolean> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), WA_SEND_TIMEOUT_MS)
+  try {
+    const res = await fetch(`https://graph.facebook.com/v21.0/${opts.phoneNumberId}/messages`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${opts.accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to: opts.to,
+        type: 'text',
+        text: { preview_url: false, body: opts.body },
+      }),
+      signal: controller.signal,
+    })
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '')
+      console.error(
+        `WhatsApp Cloud API HTTP ${res.status} ao enviar resposta: ${detail.slice(0, 500)}`,
+      )
+      return false
+    }
+    return true
+  } catch (e) {
+    console.error('Envio WhatsApp falhou:', e instanceof Error ? e.message : e)
+    return false
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+// Registra a resposta (direction 'out') — o log 'in' da Fase 1 fica intacto.
+async function logOutgoingMessage(
+  supabase: ReturnType<typeof createClient>,
+  clientId: string,
+  from: string | null,
+  to: string | null,
+  body: string,
+  sendOk: boolean,
+): Promise<void> {
+  const { error } = await supabase.from('wa_message_log').insert({
+    client_id: clientId,
+    direction: 'out',
+    wa_from: from,
+    wa_to: to,
+    body: body || null,
+    message_id: null,
+    status: sendOk ? 'sent' : 'send_failed',
+  })
+  if (error) {
+    console.error('wa_message_log insert (out) failed:', error.message)
+  }
+}
+
+// Fluxo completo da resposta automática. Roda DEPOIS que a Meta recebeu 200
+// (via EdgeRuntime.waitUntil) e NUNCA lança erro: todo falha é console.error
+// e, quando aplicável, linha 'out' com status send_failed.
+async function processAutoReply(
+  supabase: ReturnType<typeof createClient>,
+  config: WaConfig,
+  incomingText: string,
+  fromNumber: string,
+  waTo: string | null,
+): Promise<void> {
+  try {
+    const provider = (config.ai_provider ?? '').trim() || null
+    const model = (config.ai_model ?? '').trim() || null
+    const phoneNumberId = (config.wa_phone_number_id ?? '').trim() || null
+
+    if (!provider || !model || !phoneNumberId) {
+      console.error('Auto-resposta abortada: provedor/modelo/phone_number_id ausentes')
+      return
+    }
+
+    const baseUrl = aiBaseUrl(provider)
+    if (!baseUrl) {
+      console.error(`Auto-resposta abortada: provedor de IA sem suporte (${provider})`)
+      return
+    }
+
+    const [apiKey, accessToken] = await Promise.all([
+      decrypt(String(config.ai_api_key ?? '')),
+      decrypt(String(config.wa_access_token ?? '')),
+    ])
+    if (!apiKey) {
+      console.error('Auto-resposta abortada: ai_api_key indisponível/descriptografia falhou')
+      return
+    }
+    if (!accessToken) {
+      console.error('Auto-resposta abortada: wa_access_token indisponível/descriptografia falhou')
+      return
+    }
+
+    const reply = await generateAiReply({
+      baseUrl,
+      apiKey,
+      model,
+      systemPrompt: DEFAULT_SYSTEM_PROMPT,
+      incomingText,
+    })
+    if (!reply) {
+      await logOutgoingMessage(supabase, config.client_id, null, fromNumber, '', false)
+      return
+    }
+
+    const sendOk = await sendWhatsAppText({
+      phoneNumberId,
+      accessToken,
+      to: fromNumber,
+      body: reply,
+    })
+
+    await logOutgoingMessage(
+      supabase,
+      config.client_id,
+      null,
+      fromNumber,
+      sendOk ? reply : `[falha no envio] ${reply}`,
+      sendOk,
+    )
+  } catch (e) {
+    console.error('processAutoReply erro inesperado:', e instanceof Error ? e.message : e)
+    try {
+      await logOutgoingMessage(
+        supabase,
+        config.client_id,
+        null,
+        fromNumber,
+        '[erro inesperado na auto-resposta]',
+        false,
+      )
+    } catch {
+      // nada mais a fazer — a Meta já recebeu 200
+    }
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -102,7 +360,7 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false },
   })
 
-  // GET → verificação da Meta Cloud API
+  // GET → verificação da Meta Cloud API (Fase 1, intocada)
   if (req.method === 'GET') {
     const mode = url.searchParams.get('hub.mode')
     const token = url.searchParams.get('hub.verify_token')
@@ -134,7 +392,7 @@ Deno.serve(async (req: Request) => {
     return json(405, { error: 'method_not_allowed' })
   }
 
-  // POST → fase 1: apenas registra a mensagem recebida (inerte)
+  // POST → registra a mensagem recebida (Fase 1) e, se configurado, responde com IA
   let payload: any = null
   try {
     payload = await req.json()
@@ -145,7 +403,9 @@ Deno.serve(async (req: Request) => {
   // Identifica o cliente pelo agent_code — se não existir ou inativo, 404 genérico
   const { data: config, error: configError } = await supabase
     .from('client_whatsapp_config')
-    .select('id, client_id, is_active, wa_phone_number_id, agent_code')
+    .select(
+      'id, client_id, is_active, wa_phone_number_id, wa_access_token, ai_provider, ai_api_key, ai_model, agent_code',
+    )
     .eq('agent_code', agentCode)
     .maybeSingle()
 
@@ -153,6 +413,8 @@ Deno.serve(async (req: Request) => {
     return json(404, { error: 'not_found' })
   }
 
+  // Toggle is_active controla a resposta automática: desligado → NÃO responde
+  // (a mensagem nem é gravada, comportamento idêntico ao agente inexistente).
   if (!config.is_active) {
     return json(404, { error: 'not_found' })
   }
@@ -167,7 +429,8 @@ Deno.serve(async (req: Request) => {
 
   const message = extractMessage(payload)
 
-  // Registra a mensagem (auditoria para a fase 2) — nunca loga credenciais
+  // FASE 1 (intocada): registra a mensagem recebida — SEMPRE, antes de qualquer
+  // tentativa de resposta; sem log, sem resposta automática.
   const { error: insertError } = await supabase.from('wa_message_log').insert({
     client_id: config.client_id,
     direction: 'in',
@@ -184,13 +447,33 @@ Deno.serve(async (req: Request) => {
     return json(500, { error: 'internal_error' })
   }
 
-  // Meta espera 200 rápido; fase 1 NÃO responde nada ao remetente
+  // FASE 2: resposta automática — só para mensagens RECEBIDAS com texto, e sempre
+  // DEPOIS do log. Roda em background (EdgeRuntime.waitUntil) para a Meta receber
+  // 200 imediatamente; se waitUntil não existir no runtime, roda de forma síncrona
+  // antes do return (ainda 200, apenas um pouco mais lento).
+  const waConfig = config as unknown as WaConfig
+  if (message?.status === 'received' && message.body?.trim() && message.from) {
+    const autoReply = processAutoReply(
+      supabase,
+      waConfig,
+      message.body.trim(),
+      message.from,
+      message.to,
+    )
+    // @ts-expect-error — EdgeRuntime existe no runtime das edge functions Supabase
+    if (typeof EdgeRuntime !== 'undefined' && EdgeRuntime?.waitUntil) {
+      // @ts-expect-error
+      EdgeRuntime.waitUntil(autoReply)
+    } else {
+      await autoReply
+    }
+  }
+
   return json(200, { received: true })
 })
 
 // Export auxiliar: gera um agent_code a partir do nome do cliente (usado pela
-// tela Master quando o slug desejado já estiver tomado). Mantido no mesmo arquivo
-// para reaproveitamento futuro (fase 2).
+// tela Master quando o slug desejado já estiver tomado).
 export function suggestedAgentCode(clientName: string): string {
   return slugify(clientName)
 }
