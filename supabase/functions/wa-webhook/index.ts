@@ -11,6 +11,10 @@
 // A resposta automática roda DEPOIS do insert no log — erros de IA/envio são só
 // console.error + linha 'out' com status send_failed; nunca mudam a resposta à Meta.
 //
+// Diagnóstico de falha (novo): a linha 'out' guarda em body SEMPRE o texto gerado
+// pela IA (mesmo quando o envio falha) e, em payload, um JSON com o estágio
+// (ia|send|excecao) e o erro estruturado devolvido pela API — sem tokens nem chaves.
+//
 // Isolamento multi-tenant: o agent_code na URL identifica o cliente. A função usa a
 // service role (contorna RLS) mas SEMPRE filtra por client_id/agent_code.
 //
@@ -22,6 +26,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from '../_shared/cors.ts'
 import { clientHasWaFeature } from '../_shared/wa-feature.ts'
+import type { AiSendDetail } from '../_shared/wa-detail.ts'
+import { sanitizeAiDetail, sanitizeWaDetail } from '../_shared/wa-detail.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? ''
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -160,7 +166,7 @@ async function generateAiReply(opts: {
   model: string
   systemPrompt: string
   incomingText: string
-}): Promise<string | null> {
+}): Promise<{ reply: string | null; detail: AiSendDetail }> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS)
   try {
@@ -182,15 +188,30 @@ async function generateAiReply(opts: {
       signal: controller.signal,
     })
     if (!res.ok) {
-      console.error(`IA chat/completions HTTP ${res.status}`)
-      return null
+      const raw = await res.text().catch(() => '')
+      console.error(`IA chat/completions HTTP ${res.status}: ${raw.slice(0, 500)}`)
+      return {
+        reply: null,
+        detail: sanitizeAiDetail({ stage: 'ia', status: res.status, raw }),
+      }
     }
     const data = await res.json()
     const text = data?.choices?.[0]?.message?.content
-    return typeof text === 'string' && text.trim() ? text.trim() : null
+    const reply = typeof text === 'string' && text.trim() ? text.trim() : null
+    return reply
+      ? { reply, detail: null }
+      : {
+          reply: null,
+          detail: sanitizeAiDetail({
+            stage: 'ia',
+            status: 200,
+            error: { message: 'resposta da IA sem texto utilizável' },
+          }),
+        }
   } catch (e) {
-    console.error('Chamada de IA falhou:', e instanceof Error ? e.message : e)
-    return null
+    const message = e instanceof Error ? e.message : String(e)
+    console.error('Chamada de IA falhou:', message)
+    return { reply: null, detail: { stage: 'ia', error: { message } } }
   } finally {
     clearTimeout(timer)
   }
@@ -201,7 +222,7 @@ async function sendWhatsAppText(opts: {
   accessToken: string
   to: string
   body: string
-}): Promise<boolean> {
+}): Promise<{ ok: boolean; detail: AiSendDetail | null }> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), WA_SEND_TIMEOUT_MS)
   try {
@@ -221,22 +242,25 @@ async function sendWhatsAppText(opts: {
       signal: controller.signal,
     })
     if (!res.ok) {
-      const detail = await res.text().catch(() => '')
+      const raw = await res.text().catch(() => '')
       console.error(
-        `WhatsApp Cloud API HTTP ${res.status} ao enviar resposta: ${detail.slice(0, 500)}`,
+        `WhatsApp Cloud API HTTP ${res.status} ao enviar resposta: ${raw.slice(0, 500)}`,
       )
-      return false
+      return { ok: false, detail: sanitizeWaDetail({ stage: 'send', status: res.status, raw }) }
     }
-    return true
+    return { ok: true, detail: null }
   } catch (e) {
-    console.error('Envio WhatsApp falhou:', e instanceof Error ? e.message : e)
-    return false
+    const message = e instanceof Error ? e.message : String(e)
+    console.error('Envio WhatsApp falhou:', message)
+    return { ok: false, detail: { stage: 'send', error: { message } } }
   } finally {
     clearTimeout(timer)
   }
 }
 
 // Registra a resposta (direction 'out') — o log 'in' da Fase 1 fica intacto.
+// body recebe SEMPRE o texto gerado pela IA (mesmo quando o envio falha);
+// payload recebe o detalhe estruturado do erro (sanitizado, sem tokens/chaves).
 async function logOutgoingMessage(
   supabase: ReturnType<typeof createClient>,
   clientId: string,
@@ -244,6 +268,7 @@ async function logOutgoingMessage(
   to: string | null,
   body: string,
   sendOk: boolean,
+  detail: AiSendDetail | null,
 ): Promise<void> {
   const { error } = await supabase.from('wa_message_log').insert({
     client_id: clientId,
@@ -253,6 +278,7 @@ async function logOutgoingMessage(
     body: body || null,
     message_id: null,
     status: sendOk ? 'sent' : 'send_failed',
+    payload: sendOk ? null : sanitizeWaDetail(detail),
   })
   if (error) {
     console.error('wa_message_log insert (out) failed:', error.message)
@@ -261,7 +287,7 @@ async function logOutgoingMessage(
 
 // Fluxo completo da resposta automática. Roda DEPOIS que a Meta recebeu 200
 // (via EdgeRuntime.waitUntil) e NUNCA lança erro: todo falha é console.error
-// e, quando aplicável, linha 'out' com status send_failed.
+// e, quando aplicável, linha 'out' com status send_failed + payload de detalhe.
 async function processAutoReply(
   supabase: ReturnType<typeof createClient>,
   config: WaConfig,
@@ -276,12 +302,25 @@ async function processAutoReply(
 
     if (!provider || !model || !phoneNumberId) {
       console.error('Auto-resposta abortada: provedor/modelo/phone_number_id ausentes')
+      await logOutgoingMessage(supabase, config.client_id, null, fromNumber, '', false, {
+        stage: 'config',
+        error: {
+          message: 'config incompleta: provedor/modelo/phone_number_id ausentes',
+          provider,
+          model,
+          has_phone_number_id: Boolean(phoneNumberId),
+        },
+      })
       return
     }
 
     const baseUrl = aiBaseUrl(provider)
     if (!baseUrl) {
       console.error(`Auto-resposta abortada: provedor de IA sem suporte (${provider})`)
+      await logOutgoingMessage(supabase, config.client_id, null, fromNumber, '', false, {
+        stage: 'config',
+        error: { message: `provedor de IA sem suporte (${provider})` },
+      })
       return
     }
 
@@ -291,14 +330,22 @@ async function processAutoReply(
     ])
     if (!apiKey) {
       console.error('Auto-resposta abortada: ai_api_key indisponível/descriptografia falhou')
+      await logOutgoingMessage(supabase, config.client_id, null, fromNumber, '', false, {
+        stage: 'config',
+        error: { message: 'ai_api_key indisponível/descriptografia falhou' },
+      })
       return
     }
     if (!accessToken) {
       console.error('Auto-resposta abortada: wa_access_token indisponível/descriptografia falhou')
+      await logOutgoingMessage(supabase, config.client_id, null, fromNumber, '', false, {
+        stage: 'config',
+        error: { message: 'wa_access_token indisponível/descriptografia falhou' },
+      })
       return
     }
 
-    const reply = await generateAiReply({
+    const { reply, detail: iaDetail } = await generateAiReply({
       baseUrl,
       apiKey,
       model,
@@ -306,11 +353,19 @@ async function processAutoReply(
       incomingText,
     })
     if (!reply) {
-      await logOutgoingMessage(supabase, config.client_id, null, fromNumber, '', false)
+      await logOutgoingMessage(
+        supabase,
+        config.client_id,
+        null,
+        fromNumber,
+        '',
+        false,
+        iaDetail ?? { stage: 'ia', error: { message: 'IA não retornou texto' } },
+      )
       return
     }
 
-    const sendOk = await sendWhatsAppText({
+    const { ok: sendOk, detail: sendDetail } = await sendWhatsAppText({
       phoneNumberId,
       accessToken,
       to: fromNumber,
@@ -322,8 +377,9 @@ async function processAutoReply(
       config.client_id,
       null,
       fromNumber,
-      sendOk ? reply : `[falha no envio] ${reply}`,
+      reply,
       sendOk,
+      sendDetail,
     )
   } catch (e) {
     console.error('processAutoReply erro inesperado:', e instanceof Error ? e.message : e)
@@ -335,6 +391,10 @@ async function processAutoReply(
         fromNumber,
         '[erro inesperado na auto-resposta]',
         false,
+        {
+          stage: 'excecao',
+          error: { message: e instanceof Error ? e.message : String(e) },
+        },
       )
     } catch {
       // nada mais a fazer — a Meta já recebeu 200
