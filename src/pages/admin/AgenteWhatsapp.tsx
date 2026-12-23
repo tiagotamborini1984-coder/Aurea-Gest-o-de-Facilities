@@ -354,6 +354,7 @@ export default function AgenteWhatsapp() {
                   <SelectItem value="none">— (nenhum)</SelectItem>
                   <SelectItem value="openai">OpenAI</SelectItem>
                   <SelectItem value="gemini">Gemini</SelectItem>
+                  <SelectItem value="groq">Groq</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -367,7 +368,7 @@ export default function AgenteWhatsapp() {
                 placeholder={
                   getConfig(editingClientId || '')?.has_ai_key
                     ? 'Deixe vazio para manter a chave atual'
-                    : 'Cole a chave da OpenAI ou Gemini'
+                    : 'Cole a chave da OpenAI, Gemini ou Groq'
                 }
                 autoComplete="new-password"
               />
@@ -378,9 +379,14 @@ export default function AgenteWhatsapp() {
                 id="wa-ai-model"
                 value={form.ai_model}
                 onChange={(e) => setForm({ ...form, ai_model: e.target.value })}
-                placeholder="Ex.: gpt-4o-mini, gemini-2.0-flash"
+                placeholder="Ex.: gpt-4o-mini, gemini-2.0-flash, llama-3.3-70b-versatile"
                 autoComplete="off"
               />
+              {form.ai_provider === 'groq' && (
+                <p className="text-xs text-slate-500">
+                  Groq: API compatível com OpenAI — modelo sugerido: llama-3.3-70b-versatile
+                </p>
+              )}
             </div>
           </div>
           <DialogFooter>

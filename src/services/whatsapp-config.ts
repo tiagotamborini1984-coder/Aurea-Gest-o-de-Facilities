@@ -6,7 +6,8 @@ import { supabase } from '@/lib/supabase/client'
 // memória e devolve máscara ("••••1234"). A tabela client_whatsapp_config tem
 // RLS só-Master; wa_message_log é Master/Admin (uso na fase 2).
 
-export type AiProvider = 'openai' | 'gemini'
+// 'groq' é API-compatível com OpenAI (base URL https://api.groq.com/openai/v1)
+export type AiProvider = 'openai' | 'gemini' | 'groq'
 
 export type WhatsappConfig = {
   id: string

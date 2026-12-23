@@ -262,7 +262,9 @@ Deno.serve(async (req: Request) => {
   }
   if ('ai_provider' in body) {
     updates.ai_provider =
-      body.ai_provider === 'openai' || body.ai_provider === 'gemini' ? body.ai_provider : null
+      body.ai_provider === 'openai' || body.ai_provider === 'gemini' || body.ai_provider === 'groq'
+        ? body.ai_provider
+        : null
   }
   if (typeof body.ai_model === 'string') {
     updates.ai_model = body.ai_model.trim() || null
